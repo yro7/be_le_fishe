@@ -39,8 +39,7 @@ CONFIG <- list(
 
   # 03 : niveau et puissance du test d'adéquation
   gof = list(
-    B              = 4000, # taille de la table de Lilliefors (loi nulle de D)
-    null_seed_base = 1969, # graine de la table de taille m : null_seed_base + m
+    B              = 4000, # nreps de LcKS : une simulation par taille m, mise en cache
     min_m          = 3,    # taille minimale de l'échantillon exponentiel testé
     min_n          = 3,    # trajectoires avec moins d'événements : retirées
     mean_N_values  = c(5, 10, 20, 40, 80, 150),
@@ -58,5 +57,12 @@ CONFIG <- list(
     shape_values = c(0.5, 2, 3),      # renouvellement de Weibull
     # Diagrammes des fractiles d'exemple
     examples = list(seed = 7, beta = 1.5, mean_N = 30, delta = -3, rho = 0.25)
+  ),
+
+  # 04 : données de Proschan
+  proschan = list(
+    file     = "data/proschan1963.csv",
+    seed     = 2028,   # p-valeurs calibrées par Monte-Carlo
+    examples = c("7907", "7912", "7913")  # segments des diagrammes des fractiles
   )
 )

@@ -16,19 +16,24 @@ sim_power_law_process <- function(alpha, beta, T_end) {
     stop("alpha, beta et T_end doivent être strictement positifs.")
   }
   
-  # 1. Nombre total d'événements N(T) ~ Poisson( (T / alpha)^beta
-  mean_N <- (T_end / alpha)^beta
-  n <- rpois(1, lambda = mean_N)
-  
-  if (n == 0) {
-    return(numeric(0))
+  # Changement de temps (Proposition 4.8 du poly) : si S_1 < S_2 < ... sont les temps
+  # d'arrivée d'un hPP d'intensité 1, alors les Lambda^{-1}(S_k) sont ceux d'un iPP
+  # d'intensité lambda, avec ici Lambda^{-1}(s) = alpha * s^(1 / beta).
+
+  # 1. hPP d'intensité 1 sur [0, Lambda(T)] : S_k = E_1 + ... + E_k, E_j i.i.d. Exp(1).
+  #    On tire les E_j par blocs jusqu'à dépasser Lambda(T) (pr éviter un 2eme while), puis on tronque.
+  Lambda_T <- (T_end / alpha)^beta
+  block_size <- ceiling(Lambda_T + 4 * sqrt(Lambda_T)) + 10  
+  s <- numeric(0)
+  s_last <- 0
+  while (s_last <= Lambda_T) {
+    s <- c(s, s_last + cumsum(rexp(block_size, rate = 1)))
+    s_last <- s[length(s)]
   }
-  
-  # 2. Conditionnellement à N(T) = n, (W_i / T)^beta sont des statistiques
-  #    d'ordre de variables uniformes U(0, 1) i.i.d. (cf algo poly cours)
-  #    => W_i = T * U_(i)^(1 / beta)
-  u <- sort(runif(n, min = 0, max = 1))
-  w <- T_end * (u^(1 / beta))
+  s <- s[s <= Lambda_T]  # S_k <= Lambda(T) <=> W_k <= T
+
+  # 2. Retour à l'échelle de temps d'origine : W_k = Lambda^{-1}(S_k)
+  w <- alpha * s^(1 / beta)
   return(w)
 }
 
@@ -130,6 +135,52 @@ confint_power_law <- function(n, beta_hat, alpha_hat, T_end, level = CONFIG$conf
   ))
 }
 
+#' Loi exacte de beta_hat * log(alpha_hat / alpha) à n fixé (CT97, Proposition 3.21)
+#'
+#' Elle ne dépend que de n. Avec U_n = (T_n / alpha)^beta ~ Gamma(n, 1), indépendant de
+#' R = beta / beta_hat ~ Gamma(n - 1, n), on a :
+#'   P(beta_hat * log(alpha_hat / alpha) <= x) = E[ F_{2n}(2 * exp(R * (x + log(n)))) ]
+#' où F_{2n} est la fonction de répartition du χ²(2n).
+#' L'espérance est intégrée sur les quantiles de R (intégrale sur ]0, 1[).
+#'
+#' @param x Point d'évaluation (scalaire)
+#' @param n Nombre d'événements observés (n >= 2)
+p_alpha_pivot <- function(x, n) {
+  integrand <- function(u) {
+    r <- qgamma(u, shape = n - 1, rate = n)
+    pchisq(2 * exp(r * (x + log(n))), df = 2 * n)
+  }
+  integrate(integrand, 0, 1, rel.tol = 1e-8, subdivisions = 1000L)$value
+}
+
+#' Quantile du pivot de alpha (inverse numérique de p_alpha_pivot)
+q_alpha_pivot <- function(p, n) {
+  uniroot(function(x) p_alpha_pivot(x, n) - p, interval = c(-5, 5),
+          extendInt = "upX", tol = 1e-8)$root
+}
+
+#' Intervalle de confiance EXACT pour alpha quand on observe les n premiers points (T = T_n)
+#'
+#' P(q_low <= beta_hat * log(alpha_hat / alpha) <= q_up) = level, d'où
+#'   alpha dans [alpha_hat * exp(-q_up / beta_hat), alpha_hat * exp(-q_low / beta_hat)].
+#' Contrairement à alpha_log et alpha_lin, l'IC ne dépend pas de l'unité de temps.
+#'
+#' @param n         Nombre d'événements observés (n >= 2)
+#' @param beta_hat  MLE de beta, avec T = T_n
+#' @param alpha_hat MLE de alpha, avec T = T_n
+#' @param level     Niveau de confiance nominal
+#' @return Vecteur c(lower, upper)
+confint_alpha_exact <- function(n, beta_hat, alpha_hat, level = CONFIG$conf_level) {
+  if (is.na(n) || n < 2 || is.na(beta_hat) || is.na(alpha_hat)) {
+    return(c(lower = NA_real_, upper = NA_real_))
+  }
+  risk <- 1 - level
+  c(
+    lower = alpha_hat * exp(-q_alpha_pivot(1 - risk / 2, n) / beta_hat),
+    upper = alpha_hat * exp(-q_alpha_pivot(risk / 2, n) / beta_hat)
+  )
+}
+
 # 3. Test d'adéquation
 
 #' Transforme les instants de défaillance en échantillon exponentiel (Théorème 1)
@@ -149,50 +200,15 @@ gof_transform <- function(w, T_end = NULL) {
   sort(y)
 }
 
-#' Statistique de Kolmogorov-Smirnov avec paramètre estimé 
-#'
-#' @param y Échantillon (supposé exponentiel)
-#' @return Liste : D (statistique) et beta_hat (MLE du taux exponentiel)
-ks_exp_stat <- function(y) {
-  y <- sort(y)
-  m <- length(y)
-  beta_hat <- m / sum(y)
-  F_hat <- 1 - exp(-beta_hat * y)
-  i <- seq_len(m)
-  D <- max(i / m - F_hat, F_hat - (i - 1) / m)
-  list(D = D, beta_hat = beta_hat)
-}
-
-# Cache des lois nulles simulées, indexé par (m, B)
-.gof_null_cache <- new.env(parent = emptyenv())
-
-#' Loi nulle de D pour un échantillon exponentiel de taille m (paramètre estimé)
-#'
-#' La loi est pivotale (indépendante de beta) : on simule sous Exp(1).
-#'
-#' @param m Taille de l'échantillon exponentiel
-#' @param B Nombre de simulations
-#' @return Vecteur de B réalisations de D sous H0
-gof_null_distribution <- function(m, B = CONFIG$gof$B) {
-  key <- paste(m, B, sep = "_")
-  if (!is.null(.gof_null_cache[[key]])) {
-    return(.gof_null_cache[[key]])
-  }
-
-  old_seed <- if (exists(".Random.seed", envir = globalenv())) get(".Random.seed", envir = globalenv()) else NULL
-  set.seed(CONFIG$gof$null_seed_base + m)
-  y_mat <- matrix(rexp(m * B), nrow = m)
-  d_null <- apply(y_mat, 2, function(y) ks_exp_stat(y)$D)
-  if (!is.null(old_seed)) assign(".Random.seed", old_seed, envir = globalenv())
-  .gof_null_cache[[key]] <- d_null
-  d_null
-}
-
 #' Test d'adéquation au Processus de Weibull (Møller, 1976)
+#'
+#' Les Y_i sont testés par KScorrect::LcKS : KS contre Exp(beta) avec beta estimé,
+#' p-valeur calibrée par Monte-Carlo (Lilliefors). Sous H0 la loi de D ne dépend
+#' que de m : cache = TRUE (fork du package) réutilise D.sim d'un appel à l'autre.
 #'
 #' @param w     Vecteur des instants de sauts observés
 #' @param T_end Horizon d'observation T (NULL = troncature par le n-ième défaut)
-#' @param B     Nombre de simulations pour la calibration de Lilliefors
+#' @param B     Nombre de simulations de LcKS (nreps)
 #' @param risk  Risque de première espèce du test (défaut : 1 - CONFIG$conf_level)
 #' @return Liste : m, beta_hat, D, p-valeur calibrée, p-valeur naïve (loi de
 #'         Kolmogorov sans correction), valeur critique calibrée au risque risk
@@ -203,23 +219,20 @@ gof_power_law <- function(w, T_end = NULL, B = CONFIG$gof$B, risk = 1 - CONFIG$c
     return(list(m = m, beta_hat = NA_real_, D = NA_real_, p_value = NA_real_,
                 p_value_naive = NA_real_, crit_value = NA_real_))
   }
-  st <- ks_exp_stat(y)
-  d_null <- gof_null_distribution(m, B)
-
-  # p-valeur Monte-Carlo
-  p_value <- (1 + sum(d_null >= st$D)) / (B + 1)
+  beta_hat <- 1 / mean(y)  # MLE du taux exponentiel (non renvoyé par LcKS)
+  lc <- KScorrect::LcKS(y, cdf = "pexp", nreps = B, cache = TRUE)
 
   # p-valeur naïve : on fait comme on connaissait β 
   p_value_naive <- suppressWarnings(
-    ks.test(y, "pexp", rate = st$beta_hat, exact = (m < 100))$p.value
+    ks.test(y, "pexp", rate = beta_hat, exact = (m < 100))$p.value
   )
 
   list(
     m = m,
-    beta_hat = st$beta_hat,
-    D = st$D,
-    p_value = p_value,
+    beta_hat = beta_hat,
+    D = lc$D.obs,
+    p_value = lc$p.value,
     p_value_naive = p_value_naive,
-    crit_value = unname(quantile(d_null, 1 - risk, type = 1))
+    crit_value = unname(quantile(lc$D.sim, 1 - risk, type = 1))
   )
 }

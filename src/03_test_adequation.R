@@ -66,7 +66,7 @@ sim_weibull_renewal <- function(shape, T_end) {
 #' @param sim_fun Fonction sans argument renvoyant un vecteur d'instants sur [0, T]
 #' @param T_end   Horizon d'observation
 #' @param M       Nombre de réplications
-#' @param B       Taille de la table de calibration
+#' @param B       Nombre de simulations de LcKS (nreps)
 #' @param risk    Risque de première espèce du test
 #' @param min_n   Nombre minimal d'événements (rejet des trajectoires trop courtes)
 #' @return Liste : résumé (taux de rejet, n moyen) et p-valeurs brutes
