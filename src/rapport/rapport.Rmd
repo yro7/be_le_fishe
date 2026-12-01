@@ -43,7 +43,12 @@ for (f in src_files) source(f)
 # Fingerprint of the code and parameters: any change to src/*.R invalidates
 # the cache of the simulation chunks (cache.extra option).
 src_hash <- unname(tools::md5sum(src_files))
+
+# Real-data part (no cached chunk: kept out of src_hash so that editing it does not
+# rerun the simulations)
+source(file.path(root_dir, "src", "04_proschan.R"))
 ```
+
 
 
 
@@ -108,6 +113,7 @@ cat(
 
 
 
+
 # Numerical Simulations
 
 ## Code
@@ -138,6 +144,7 @@ gof_power_law
 
 
 
+
 ## Simulation on $[0, T]$
 
 We use the time change (Proposition 4.8 of the lecture notes). We simulate the arrival times $S_k = E_1 + \dots + E_k$ of an hPP with intensity 1, where the $E_j$ are i.i.d. with distribution $\mathcal{E}(1)$, until they exceed $\Lambda(T) = (T/\alpha)^\beta$. We then set $T_k = \Lambda^{-1}(S_k) = \alpha\, S_k^{1/\beta}$ for all $S_k \le \Lambda(T)$.
@@ -151,6 +158,7 @@ cat("First arrival times T_i:", round(head(w_test, 6), 3), "...\n")
 
 
 
+
 ## Convergence and Bias of the MLE
 
 We illustrate Propositions 3.7, 3.11 and 3.12 of Cocozza-Thivent (1997).
@@ -161,6 +169,7 @@ sim_outputs <- run_all_illustrations(save_figs = FALSE)
 
 
 
+
 ### Almost Sure Convergence (Proposition 3.7)
 
 Along a single trajectory, $\hat{\beta}(t)$ and $\hat{\alpha}(t)$ converge a.s. to $\beta$ and $\alpha$ as $t \to +\infty$. The theoretical part only proves convergence in probability.
@@ -168,6 +177,7 @@ Along a single trajectory, $\hat{\beta}(t)$ and $\hat{\alpha}(t)$ converge a.s. 
 ```{r q6-fig-ps, fig.width=8.5, fig.height=6.5}
 sim_outputs$plots$p_as
 ```
+
 
 
 
@@ -184,6 +194,7 @@ sim_outputs$plots$p_beta_norm
 
 
 
+
 At $T = 10$ ($\mathbb{E}[N(T)] \approx 32$), $Z_\beta$ has mean 0.22 and standard deviation 1.09: the distribution is shifted to the right, which reflects the bias of $\hat{\beta}$ (see below). At $T = 150$, the mean is 0.03 and the standard deviation 0.99.
 
 For $\alpha$, the rate is divided by $\ln t$:
@@ -192,6 +203,7 @@ $$Z_{\alpha}(t) = \frac{\sqrt{N(t)}}{\ln t}\left(\frac{\hat{\alpha}}{\alpha} - 1
 ```{r q6-fig-alpha-norm, fig.width=8.5, fig.height=7}
 sim_outputs$plots$p_alpha_norm
 ```
+
 
 
 
@@ -207,6 +219,7 @@ sim_outputs$plots$p_joint
 
 
 
+
 At $T = 150$, the empirical correlations are $-0.992$ (form 3.a) and $0.990$ (form 3.b). Asymptotically, $\alpha$ is therefore overestimated exactly when $\beta$ is overestimated.
 
 ### Finite-Sample Bias of $\hat{\beta}$
@@ -216,6 +229,7 @@ Given $N(T) = n$, $2n\beta/\hat{\beta} \sim \chi^2(2n)$, so $\mathbb{E}[\hat{\be
 ```{r q6-fig-bias, fig.width=8, fig.height=4.5}
 sim_outputs$plots$p_bias
 ```
+
 
 
 
@@ -231,6 +245,7 @@ ci_outputs <- run_all_ci_validation(save_figs = FALSE)
 
 
 
+
 ### CIs for $\beta$: Exact or Asymptotic
 
 We compare the exact CI derived from the $\chi^2(2n)$ distribution (Corollary 3.6) with the asymptotic Gaussian CI (Corollary 3.13).
@@ -238,6 +253,7 @@ We compare the exact CI derived from the $\chi^2(2n)$ distribution (Corollary 3.
 ```{r q7-fig-beta, fig.width=8.5, fig.height=7}
 ci_outputs$plots$p_beta
 ```
+
 
 
 
@@ -253,6 +269,7 @@ ci_outputs$plots$p_alpha
 
 
 
+
 The log form covers between 93.6% and 94.9%. The linear form under-covers at small horizons (88.1% at $T = 3$, 91.2% at $T = 10$), and its lower bound is negative in 40% of cases at $T = 3$ and 33% at $T = 5$. The two forms meet around $T = 40$ ($\mathbb{E}[N(T)] \approx 250$). In every case, the CI for $\alpha$ remains wide: at $T = 150$ ($\mathbb{E}[N(T)] \approx 1800$), its width is 0.46 for $\alpha = 1$, against 0.14 for $\beta = 1.5$.
 
 ### Intervals for $\beta$ on a Small Sample
@@ -262,6 +279,7 @@ Intervals for $\beta$ obtained over 45 replications at $T = 5$ ($\mathbb{E}[N(T)
 ```{r q7-fig-segments, fig.width=9.5, fig.height=4.5}
 ci_outputs$plots$p_segments
 ```
+
 
 
 
@@ -281,6 +299,7 @@ gof_outputs <- run_all_gof_validation(save_figs = FALSE)
 
 
 
+
 ### Level under $H_0$: Calibrated Test and Naive Test
 
 Rejection rate at the 5% level on data simulated under $H_0$, for $\beta = 0.5$, $1$ and $2$. Bottom: distribution of the p-values for $\mathbb{E}[N(T)] = 20$.
@@ -288,6 +307,7 @@ Rejection rate at the 5% level on data simulated under $H_0$, for $\beta = 0.5$,
 ```{r q8-fig-level, fig.width=9, fig.height=8}
 gof_outputs$plots$p_level
 ```
+
 
 
 
@@ -304,6 +324,7 @@ Three families of processes that are not Weibull processes:
 ```{r q8-fig-power, fig.width=11, fig.height=4.5}
 gof_outputs$plots$p_power
 ```
+
 
 
 
@@ -326,6 +347,7 @@ gof_outputs$plots$p_examples
 
 
 
+
 Under $H_0$, the points stay inside the band (p-value 0.72). For the log-linear intensity ($\delta = -3$) and for the intensity change ($\rho = 0.25$), some points leave the band and the test rejects (p-values 0.004 and below 0.001).
 
 # Application to Real Data (Proschan, 1963)
@@ -341,6 +363,7 @@ head(df_proschan)
 ```
 
 
+
 Proschan gives the intervals between failures, but not the end of the observation period of each aircraft. We therefore take the time of the last failure as the horizon, $T = T_n$.
 
 This choice introduces a bias: $T$ should be fixed independently of the data, whereas $T_n$ is random. If observation stops at the $n$-th failure:
@@ -354,16 +377,41 @@ This bias could be avoided by truncating the data at a fixed horizon before the 
 
 ## Fitting the Model per Aircraft over the Horizon $T$
 
-<!-- 
-TODO:
-- Estimate alpha and beta for each aircraft of the fleet over the horizon T_aircraft.
-- Compute the exact 95% confidence intervals for beta.
-- Does the value beta = 1 (no wear-out / hPP) belong to the confidence intervals?
--->
+Proschan separates, for some aircraft, the failures observed before and after a major overhaul (MO). The overhaul can change the state of the air conditioning system, so we treat each part as a separate *segment*, with its clock reset to $0$ at the start of the segment. This gives 17 segments for 13 aircraft. For each segment, $T = T_n$ is its last failure.
+
+Each segment is first tested for goodness of fit (see the next section). The model is fitted only to the *kept* segments, those where the test does not reject at the 5% level. Segments with $n \leq 3$ failures leave fewer than 3 variables for the test, and we mark them as *untestable*. For a kept segment we compute:
+
+- the MLE $(\hat{\alpha}, \hat{\beta})$ over $[0, T_n]$;
+- the "exact" 95% CI for $\beta$ over a fixed horizon (Corollary 3.6), whose actual coverage is a bit lower here (see above);
+- the exact 95% CI for $\alpha$ when the first $n$ points are observed (Proposition 3.21). Unlike the asymptotic CIs, it does not depend on the time unit.
 
 ```{r q10-proschan-fit}
-# TODO: Estimation and CIs per aircraft
+segments_proschan <- load_segments(file.path(root_dir, CONFIG$proschan$file))
+res_proschan <- analyze_proschan(segments_proschan)
+options(knitr.kable.NA = "–")  # not estimated: segment rejected or untestable
+
+knitr::kable(
+  res_proschan[, c("segment", "n", "T_n", "status", "beta_hat", "beta_low", "beta_up",
+                   "alpha_hat", "alpha_low", "alpha_up", "trend")],
+  digits = c(0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0),
+  col.names = c("Segment", "$n$", "$T_n$ (h)", "Status", "$\\hat{\\beta}$",
+                "$\\beta$ low", "$\\beta$ up", "$\\hat{\\alpha}$ (h)",
+                "$\\alpha$ low", "$\\alpha$ up", "Position of 1"),
+  caption = "MLE and 95% CIs per segment (MO: after major overhaul)."
+)
 ```
+
+```{r q10-proschan-beta, fig.width=8.5, fig.height=6}
+plot_proschan_beta(res_proschan)
+```
+
+<!-- 
+TODO (interpretation):
+- Does beta = 1 (hPP) belong to the CIs? For which segments not?
+- Compare beta_hat to 1 taking into account the bias of beta_hat with T = T_n.
+- Before / after overhaul.
+-->
+
 
 
 
@@ -378,6 +426,7 @@ TODO:
 ```{r q11-proschan-diagnostics}
 # TODO: Graphical diagnostics and p-values of the goodness-of-fit test
 ```
+
 
 
 
@@ -398,7 +447,7 @@ TODO: Overall summary of the theoretical, empirical and applied results over a f
 
 # References
 
-- **Albert, M. (2026).** *Poisson processes and application to reliability theory and actuarial science*. Lecture notes, INSA Toulouse, 5ModIA, 2026-2027 ("the lecture notes").
+- **Albert, M. (2026).** *Poisson processes and application to reliability theory and actuarial science*. Lecture notes, INSA Toulouse, 5ModIA, 2026-2027
 - **Cocozza-Thivent, C. (1997).** *Processus stochastiques et fiabilité des systèmes*, volume 28. Springer.
 - **Cox, D. R. & Lewis, P. A. W. (1966).** *The statistical analysis of series of events*. Methuen, London.
 - **Crow, L. H. (1974).** *Reliability analysis for complex, repairable systems*. Reliability and Biometry: Statistical Analysis of Lifelength, SIAM, pages 379–410.

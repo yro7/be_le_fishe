@@ -41,7 +41,7 @@ load_segments <- function(file = CONFIG$proschan$file) {
   lapply(split(df, factor(df$segment, levels = unique(df$segment))), function(d) {
     list(
       plane = d$plane[1],
-      phase = if (d$after_overhaul[1]) "après" else "avant",
+      phase = if (d$after_overhaul[1]) "after" else "before",
       w = cumsum(d$interval)
     )
   })
@@ -51,7 +51,7 @@ load_segments <- function(file = CONFIG$proschan$file) {
 
 #' Test d'adéquation puis, si le modèle est retenu, estimation et IC
 #'
-#' Statut : "non testable" (trop peu de pannes), "rejeté" (p-valeur <= risk) ou "retenu".
+#' Statut : "untestable" (trop peu de pannes), "rejected" (p-valeur <= risk) ou "kept".
 #' Les colonnes d'estimation valent NA si le modèle n'est pas retenu.
 #'
 #' @param w     Instants de pannes du segment
@@ -62,29 +62,29 @@ analyze_segment <- function(w, level = CONFIG$conf_level, risk = 1 - CONFIG$conf
   T_end <- max(w)
   gof <- gof_power_law(w, risk = risk)  # sans T_end : T = T_n, la dernière panne est retirée
   status <- if (is.na(gof$p_value)) {
-    "non testable"
+    "untestable"
   } else if (gof$p_value <= risk) {
-    "rejeté"
+    "rejected"
   } else {
-    "retenu"
+    "kept"
   }
 
   # Estimation seulement si le modèle est retenu
   est <- list(beta_hat = NA_real_, alpha_hat = NA_real_)
-  if (status == "retenu") est <- mle_power_law(w, T_end)
+  if (status == "kept") est <- mle_power_law(w, T_end)
   # confint_* renvoient des NA si les estimateurs sont NA
   ci_beta <- confint_power_law(length(w), est$beta_hat, est$alpha_hat, T_end, level)$beta_exact
   ci_alpha <- confint_alpha_exact(length(w), est$beta_hat, est$alpha_hat, level)
 
   # Position de 1 par rapport à l'IC de beta
-  trend <- if (status != "retenu") {
+  trend <- if (status != "kept") {
     NA_character_
   } else if (ci_beta["lower"] > 1) {
-    "usure"
+    "wear-out"
   } else if (ci_beta["upper"] < 1) {
-    "amélioration"
+    "improvement"
   } else {
-    "hPP possible"
+    "hPP plausible"
   }
 
   data.frame(
@@ -117,14 +117,14 @@ analyze_proschan <- function(segments = load_segments(), level = CONFIG$conf_lev
 
 # 3. graphs
 
-phase_colors <- c("avant" = "#2b8cbe", "après" = "#e6550d")
+phase_colors <- c("before" = "#2b8cbe", "after" = "#e6550d")
 
 #' beta_hat et IC par segment, avec la référence beta = 1 (hPP)
 plot_proschan_beta <- function(res, level = CONFIG$conf_level) {
   res$label <- factor(sprintf("%s (n = %d)", res$segment, res$n),
                       levels = rev(sprintf("%s (n = %d)", res$segment, res$n)))
-  kept <- res[res$status == "retenu", ]
-  dropped <- res[res$status != "retenu", ]
+  kept <- res[res$status == "kept", ]
+  dropped <- res[res$status != "kept", ]
 
   ggplot(kept, aes(x = beta_hat, y = label, color = phase)) +
     geom_vline(xintercept = 1, linetype = "dashed") +
@@ -136,19 +136,19 @@ plot_proschan_beta <- function(res, level = CONFIG$conf_level) {
     scale_y_discrete(drop = FALSE) +
     scale_color_manual(values = phase_colors) +
     labs(
-      title = expression("Estimation de " ~ beta ~ " par segment"),
-      subtitle = sprintf("IC « exact » à %g%% avec T = T_n ; MO : après révision majeure", 100 * level),
-      x = expression(hat(beta) ~ " (échelle log)"),
+      title = expression("Estimate of " ~ beta ~ " per segment"),
+      subtitle = sprintf("\"Exact\" %g%% CI with T = T_n; MO: after major overhaul", 100 * level),
+      x = expression(hat(beta) ~ " (log scale)"),
       y = NULL,
-      color = "Révision"
+      color = "Overhaul"
     ) +
     theme_gof()
 }
 
 #' Nombre de pannes observé et moyenne cumulée estimée, pour chaque segment retenu
 plot_proschan_counts <- function(segments, res) {
-  kept <- res[res$status == "retenu", ]
-  make_label <- function(i) sprintf("%s : beta_hat = %.2f", kept$segment[i], kept$beta_hat[i])
+  kept <- res[res$status == "kept", ]
+  make_label <- function(i) sprintf("%s: beta_hat = %.2f", kept$segment[i], kept$beta_hat[i])
   labels <- vapply(seq_len(nrow(kept)), make_label, character(1))
 
   obs <- do.call(rbind, lapply(seq_len(nrow(kept)), function(i) {
@@ -163,18 +163,18 @@ plot_proschan_counts <- function(segments, res) {
   fit$label <- factor(fit$label, levels = labels)
 
   ggplot() +
-    geom_step(data = obs, aes(x = t, y = N, color = "Observé"), linewidth = 0.7) +
-    geom_line(data = fit, aes(x = t, y = Lambda, color = "Estimé"), linewidth = 0.8) +
+    geom_step(data = obs, aes(x = t, y = N, color = "Observed"), linewidth = 0.7) +
+    geom_line(data = fit, aes(x = t, y = Lambda, color = "Fitted"), linewidth = 0.8) +
     facet_wrap(~ label, scales = "free", ncol = 4) +
     scale_color_manual(
-      values = c("Observé" = "grey25", "Estimé" = "firebrick"),
-      labels = c("Observé" = expression(N[t] ~ " observé"),
-                 "Estimé" = expression(hat(Lambda)(t) ~ " estimée"))
+      values = c("Observed" = "grey25", "Fitted" = "firebrick"),
+      labels = c("Observed" = expression(N[t] ~ " observed"),
+                 "Fitted" = expression(hat(Lambda)(t) ~ " fitted"))
     ) +
     labs(
-      title = "Nombre cumulé de pannes : observé et modèle ajusté",
-      subtitle = "Segments retenus ; la courbe passe par (T_n, n) par construction",
-      x = "Temps depuis le début du segment (h)", y = "Pannes cumulées", color = NULL
+      title = "Cumulative number of failures: observed and fitted model",
+      subtitle = "Kept segments; by construction the curve goes through (T_n, n)",
+      x = "Time since the start of the segment (h)", y = "Cumulative failures", color = NULL
     ) +
     theme_gof()
 }
@@ -184,7 +184,7 @@ plot_proschan_fractiles <- function(segments, res, examples = CONFIG$proschan$ex
   plots <- lapply(examples, function(id) {
     r <- res[res$segment == id, ]
     plot_gof_fractile(segments[[id]]$w, title = paste0("Segment ", id, " (", r$status, ")")) +
-      labs(subtitle = sprintf("n = %d ; D = %.3f ; p-valeur = %.3f", r$n, r$D, r$p_value))
+      labs(subtitle = sprintf("n = %d; D = %.3f; p-value = %.3f", r$n, r$D, r$p_value))
   })
   wrap_plots(plots, nrow = 1)
 }
@@ -192,7 +192,7 @@ plot_proschan_fractiles <- function(segments, res, examples = CONFIG$proschan$ex
 # 4. main
 
 run_proschan <- function(save_figs = TRUE, output_dir = "figures") {
-  cat("BE Poisson : données de Proschan (1963)\n")
+  cat("BE Poisson: Proschan (1963) data\n")
 
   if (save_figs && !dir.exists(output_dir)) {
     dir.create(output_dir, recursive = TRUE)
@@ -209,7 +209,7 @@ run_proschan <- function(save_figs = TRUE, output_dir = "figures") {
     ggsave(file.path(output_dir, "fig12_proschan_beta.png"), p_beta, width = 8.5, height = 6, dpi = 200)
     ggsave(file.path(output_dir, "fig13_proschan_ajustement.png"), p_counts, width = 12, height = 9, dpi = 200)
     ggsave(file.path(output_dir, "fig14_proschan_fractiles.png"), p_fractiles, width = 12, height = 4.5, dpi = 200)
-    cat("Figures sauvegardées dans :", normalizePath(output_dir), "\n")
+    cat("Figures saved in:", normalizePath(output_dir), "\n")
   }
 
   invisible(list(
