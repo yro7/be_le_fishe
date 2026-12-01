@@ -13,7 +13,7 @@
 #' @return Vecteur numérique des instants de sauts W_1 < ... < W_n sur [0, T_end]
 sim_power_law_process <- function(alpha, beta, T_end) {
   if (alpha <= 0 || beta <= 0 || T_end <= 0) {
-    stop("alpha, beta et T_end doivent être strictement positifs.")
+    stop("alpha, beta and T_end must be strictly positive.")
   }
   
   # Changement de temps (Proposition 4.8 du poly) : si S_1 < S_2 < ... sont les temps
@@ -92,8 +92,8 @@ confint_power_law <- function(n, beta_hat, alpha_hat, T_end, level = CONFIG$conf
   sqrt_n <- sqrt(n)
   log_T <- log(T_end)
   
-  # 1. Intervalle de confiance EXACT pour beta (Corollaire 3.6)
-  # Conditionnellement à N(T) = n, 2*n*beta / beta_hat ~ χ²(2*n)
+  # 1. EXACT confidence interval for beta (Corollary 3.6)
+  # Conditionally on N(T) = n, 2*n*beta / beta_hat ~ χ²(2*n)
   chi2_lower <- qchisq(alpha_risk / 2, df = 2 * n)
   chi2_upper <- qchisq(1 - alpha_risk / 2, df = 2 * n)
   beta_exact <- c(
@@ -101,26 +101,26 @@ confint_power_law <- function(n, beta_hat, alpha_hat, T_end, level = CONFIG$conf
     upper = (beta_hat / (2 * n)) * chi2_upper
   )
   
-  # 2. Intervalle de confiance ASYMPTOTIQUE pour β
-  # Basé sur la normalité de sqrt(n) * (beta_hat / beta - 1)
+  # 2. ASYMPTOTIC confidence interval for β
+  # Based on the asymptotic normality of sqrt(n) * (beta_hat / beta - 1)
   beta_asymp <- c(
     lower = max(0, beta_hat * (1 - u_val / sqrt_n)),
     upper = beta_hat * (1 + u_val / sqrt_n)
   )
   
-  # 3. Intervalle de confiance ASYMPTOTIQUE pour α : forme log
-  # Basé sur la normalité de (sqrt(n) / log(T)) * log(alpha_hat / alpha)
+  # 3. ASYMPTOTIC confidence interval for α: log form
+  # Based on the asymptotic normality of (sqrt(n) / log(T)) * log(alpha_hat / alpha)
   scale_factor_log <- (log_T / sqrt_n) * u_val
   alpha_log <- c(
     lower = alpha_hat * exp(-scale_factor_log),
     upper = alpha_hat * exp(scale_factor_log)
   )
   
-  # 4. Intervalle de confiance ASYMPTOTIQUE pour alpha : forme linéaire
-  # Basé sur (sqrt(n) / log(T)) * (alpha_hat / alpha - 1) -> N(0, 1), d'où par Slutsky
-  # alpha dans alpha_hat * (1 -/+ u * log(T) / sqrt(n)).
-  # NOTE Coquille dans papier CT97 : écrit alpha_hat -/+ u * log(T) / sqrt(n), sans le facteur alpha_hat
-  # (correct seulement si alpha = 1).
+  # 4. ASYMPTOTIC confidence interval for alpha: linear form
+  # Based on (sqrt(n) / log(T)) * (alpha_hat / alpha - 1) -> N(0, 1), hence by Slutsky
+  # alpha in alpha_hat * (1 -/+ u * log(T) / sqrt(n)).
+  # NOTE Typo in CT97: it reads alpha_hat -/+ u * log(T) / sqrt(n), without the alpha_hat factor
+  # (only correct when alpha = 1).
   scale_factor_lin <- (log_T / sqrt_n) * u_val
   alpha_lin <- c(
     lower = alpha_hat * (1 - scale_factor_lin),
@@ -219,10 +219,10 @@ gof_power_law <- function(w, T_end = NULL, B = CONFIG$gof$B, risk = 1 - CONFIG$c
     return(list(m = m, beta_hat = NA_real_, D = NA_real_, p_value = NA_real_,
                 p_value_naive = NA_real_, crit_value = NA_real_))
   }
-  beta_hat <- 1 / mean(y)  # MLE du taux exponentiel (non renvoyé par LcKS)
+  beta_hat <- 1 / mean(y)  # MLE of the exponential rate (not returned by LcKS)
   lc <- KScorrect::LcKS(y, cdf = "pexp", nreps = B, cache = TRUE)
 
-  # p-valeur naïve : on fait comme on connaissait β 
+  # Naive p-value: as if β were known
   p_value_naive <- suppressWarnings(
     ks.test(y, "pexp", rate = beta_hat, exact = (m < 100))$p.value
   )

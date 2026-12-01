@@ -155,35 +155,35 @@ plot_ci_comparison_beta <- function(ci_res) {
   
   # 1. Taux de couverture empirique
   p_cov <- ggplot(df, aes(x = mean_N)) +
-    geom_line(aes(y = coverage_beta_exact * 100, color = "Exact (Chi-deux)"), linewidth = 1) +
-    geom_point(aes(y = coverage_beta_exact * 100, color = "Exact (Chi-deux)"), size = 2.5) +
-    geom_line(aes(y = coverage_beta_asymp * 100, color = "Asymptotique (Gaussien)"), linewidth = 1, linetype = "dashed") +
-    geom_point(aes(y = coverage_beta_asymp * 100, color = "Asymptotique (Gaussien)"), size = 2.5) +
+    geom_line(aes(y = coverage_beta_exact * 100, color = "Exact (chi-squared)"), linewidth = 1) +
+    geom_point(aes(y = coverage_beta_exact * 100, color = "Exact (chi-squared)"), size = 2.5) +
+    geom_line(aes(y = coverage_beta_asymp * 100, color = "Asymptotic (Gaussian)"), linewidth = 1, linetype = "dashed") +
+    geom_point(aes(y = coverage_beta_asymp * 100, color = "Asymptotic (Gaussian)"), size = 2.5) +
     geom_hline(yintercept = level * 100, linetype = "dotted", color = "black", linewidth = 0.8) +
-    scale_color_manual(values = c("Exact (Chi-deux)" = "#31a354",
-                                  "Asymptotique (Gaussien)" = "firebrick")) +
+    scale_color_manual(values = c("Exact (chi-squared)" = "#31a354",
+                                  "Asymptotic (Gaussian)" = "firebrick")) +
     ylim(75, 100) +
     labs(
-      title = bquote("Taux de couverture empirique pour " ~ beta ~ " (nominal " * .(100 * level) * "%)"),
-      x = expression("Nombre moyen d'événements " ~ E(N(T))),
-      y = "Couverture empirique (%)",
-      color = "Méthode"
+      title = bquote("Empirical coverage rate for " ~ beta ~ " (nominal " * .(100 * level) * "%)"),
+      x = expression("Mean number of events " ~ E(N(T))),
+      y = "Empirical coverage (%)",
+      color = "Method"
     ) +
     theme_clean
   
   # 2. Largeur moyenne des intervalles
   p_width <- ggplot(df, aes(x = mean_N)) +
-    geom_line(aes(y = width_beta_exact, color = "Exact (Chi-deux)"), linewidth = 1) +
-    geom_point(aes(y = width_beta_exact, color = "Exact (Chi-deux)"), size = 2.5) +
-    geom_line(aes(y = width_beta_asymp, color = "Asymptotique (Gaussien)"), linewidth = 1, linetype = "dashed") +
-    geom_point(aes(y = width_beta_asymp, color = "Asymptotique (Gaussien)"), size = 2.5) +
-    scale_color_manual(values = c("Exact (Chi-deux)" = "#31a354",
-                                  "Asymptotique (Gaussien)" = "firebrick")) +
+    geom_line(aes(y = width_beta_exact, color = "Exact (chi-squared)"), linewidth = 1) +
+    geom_point(aes(y = width_beta_exact, color = "Exact (chi-squared)"), size = 2.5) +
+    geom_line(aes(y = width_beta_asymp, color = "Asymptotic (Gaussian)"), linewidth = 1, linetype = "dashed") +
+    geom_point(aes(y = width_beta_asymp, color = "Asymptotic (Gaussian)"), size = 2.5) +
+    scale_color_manual(values = c("Exact (chi-squared)" = "#31a354",
+                                  "Asymptotic (Gaussian)" = "firebrick")) +
     labs(
-      title = expression("Largeur moyenne de l'intervalle de confiance pour " ~ beta),
-      x = expression("Nombre moyen d'événements " ~ E(N(T))),
-      y = "Largeur moyenne",
-      color = "Méthode"
+      title = expression("Mean width of the confidence interval for " ~ beta),
+      x = expression("Mean number of events " ~ E(N(T))),
+      y = "Mean width",
+      color = "Method"
     ) +
     theme_clean
   
@@ -204,34 +204,34 @@ plot_ci_comparison_alpha <- function(ci_res) {
   
   # 1. Taux de couverture empirique
   p_cov <- ggplot(df, aes(x = mean_N)) +
-    geom_line(aes(y = coverage_alpha_log * 100, color = "Forme log-exponentielle"), linewidth = 1) +
-    geom_point(aes(y = coverage_alpha_log * 100, color = "Forme log-exponentielle"), size = 2.5) +
-    geom_line(aes(y = coverage_alpha_lin * 100, color = "Forme linéaire"), linewidth = 1, linetype = "dashed") +
-    geom_point(aes(y = coverage_alpha_lin * 100, color = "Forme linéaire"), size = 2.5) +
+    geom_line(aes(y = coverage_alpha_log * 100, color = "Log-exponential form"), linewidth = 1) +
+    geom_point(aes(y = coverage_alpha_log * 100, color = "Log-exponential form"), size = 2.5) +
+    geom_line(aes(y = coverage_alpha_lin * 100, color = "Linear form"), linewidth = 1, linetype = "dashed") +
+    geom_point(aes(y = coverage_alpha_lin * 100, color = "Linear form"), size = 2.5) +
     geom_hline(yintercept = level * 100, linetype = "dotted", color = "black", linewidth = 0.8) +
-    scale_color_manual(values = c("Forme log-exponentielle" = "#2b8cbe",
-                                  "Forme linéaire" = "#e6550d")) +
+    scale_color_manual(values = c("Log-exponential form" = "#2b8cbe",
+                                  "Linear form" = "#e6550d")) +
     ylim(80, 100) +
     labs(
-      title = bquote("Taux de couverture empirique pour " ~ alpha ~ " (nominal " * .(100 * level) * "%)"),
-      x = expression("Nombre moyen d'événements " ~ E(N(T))),
-      y = "Couverture empirique (%)",
+      title = bquote("Empirical coverage rate for " ~ alpha ~ " (nominal " * .(100 * level) * "%)"),
+      x = expression("Mean number of events " ~ E(N(T))),
+      y = "Empirical coverage (%)",
       color = "Formulation"
     ) +
     theme_clean
   
   # 2. Largeur moyenne des intervalles
   p_width <- ggplot(df, aes(x = mean_N)) +
-    geom_line(aes(y = width_alpha_log, color = "Forme log-exponentielle"), linewidth = 1) +
-    geom_point(aes(y = width_alpha_log, color = "Forme log-exponentielle"), size = 2.5) +
-    geom_line(aes(y = width_alpha_lin, color = "Forme linéaire"), linewidth = 1, linetype = "dashed") +
-    geom_point(aes(y = width_alpha_lin, color = "Forme linéaire"), size = 2.5) +
-    scale_color_manual(values = c("Forme log-exponentielle" = "#2b8cbe",
-                                  "Forme linéaire" = "#e6550d")) +
+    geom_line(aes(y = width_alpha_log, color = "Log-exponential form"), linewidth = 1) +
+    geom_point(aes(y = width_alpha_log, color = "Log-exponential form"), size = 2.5) +
+    geom_line(aes(y = width_alpha_lin, color = "Linear form"), linewidth = 1, linetype = "dashed") +
+    geom_point(aes(y = width_alpha_lin, color = "Linear form"), size = 2.5) +
+    scale_color_manual(values = c("Log-exponential form" = "#2b8cbe",
+                                  "Linear form" = "#e6550d")) +
     labs(
-      title = expression("Largeur moyenne de l'intervalle de confiance pour " ~ alpha),
-      x = expression("Nombre moyen d'événements " ~ E(N(T))),
-      y = "Largeur moyenne",
+      title = expression("Mean width of the confidence interval for " ~ alpha),
+      x = expression("Mean number of events " ~ E(N(T))),
+      y = "Mean width",
       color = "Formulation"
     ) +
     theme_clean
@@ -265,12 +265,12 @@ plot_ci_segments_beta <- function(ci_res, T_target = CONFIG$ci$T_segments,
     geom_point(aes(y = beta_hat), size = 1.2, color = "grey20") +
     geom_hline(yintercept = beta_true, linetype = "dashed", color = "black", linewidth = 0.8) +
     scale_color_manual(values = c("TRUE" = "#31a354", "FALSE" = "firebrick"),
-                       labels = c("TRUE" = "Couvert", "FALSE" = "Non couvert")) +
+                       labels = c("TRUE" = "Covered", "FALSE" = "Not covered")) +
     labs(
-      title = bquote("IC Exacts (Chi-deux) sur " * .(n_shown) * " réplications (" ~ E(N) ~ " ~ " * .(mean_N_shown) * ")"),
-      x = "Indice de réplication",
+      title = bquote("Exact CIs (chi-squared) over " * .(n_shown) * " replications (" ~ E(N) ~ " ~ " * .(mean_N_shown) * ")"),
+      x = "Replication index",
       y = expression(beta),
-      color = "Statut"
+      color = "Status"
     ) +
     theme_clean
   
@@ -280,12 +280,12 @@ plot_ci_segments_beta <- function(ci_res, T_target = CONFIG$ci$T_segments,
     geom_point(aes(y = beta_hat), size = 1.2, color = "grey20") +
     geom_hline(yintercept = beta_true, linetype = "dashed", color = "black", linewidth = 0.8) +
     scale_color_manual(values = c("TRUE" = "#31a354", "FALSE" = "firebrick"),
-                       labels = c("TRUE" = "Couvert", "FALSE" = "Non couvert")) +
+                       labels = c("TRUE" = "Covered", "FALSE" = "Not covered")) +
     labs(
-      title = bquote("IC Asymptotiques (Gaussiens) sur " * .(n_shown) * " réplications (" ~ E(N) ~ " ~ " * .(mean_N_shown) * ")"),
-      x = "Indice de réplication",
+      title = bquote("Asymptotic CIs (Gaussian) over " * .(n_shown) * " replications (" ~ E(N) ~ " ~ " * .(mean_N_shown) * ")"),
+      x = "Replication index",
       y = expression(beta),
-      color = "Statut"
+      color = "Status"
     ) +
     theme_clean
   
@@ -297,38 +297,38 @@ plot_ci_segments_beta <- function(ci_res, T_target = CONFIG$ci$T_segments,
 
 run_all_ci_validation <- function(save_figs = TRUE, output_dir = "figures") {
   cat("=====================================\n")
-  cat("🐟 Validation des IC\n")
+  cat("🐟 CI validation\n")
   cat("=====================================\n\n")
   
   if (save_figs && !dir.exists(output_dir)) {
     dir.create(output_dir, recursive = TRUE)
   }
   
-  cat("1. Simulation Monte-Carlo des IC (M =", CONFIG$ci$M, "réplications sur",
+  cat("1. Monte Carlo simulation of the CIs (M =", CONFIG$ci$M, "replications over",
       length(CONFIG$ci$T_values), "horizons T)...\n")
   ci_res <- monte_carlo_ci_study()
   
-  cat("2. Génération de la comparaison de couverture et largeur pour beta...\n")
+  cat("2. Comparing coverage and width for beta...\n")
   p_beta <- plot_ci_comparison_beta(ci_res)
   if (save_figs) {
     ggsave(file.path(output_dir, "fig06_couverture_largeur_beta.png"), p_beta, width = 8.5, height = 7, dpi = 200)
   }
   
-  cat("3. Génération de la comparaison de couverture et largeur pour alpha...\n")
+  cat("3. Comparing coverage and width for alpha...\n")
   p_alpha <- plot_ci_comparison_alpha(ci_res)
   if (save_figs) {
     ggsave(file.path(output_dir, "fig07_couverture_largeur_alpha.png"), p_alpha, width = 8.5, height = 7, dpi = 200)
   }
   
-  cat("4. Génération de la visualisation des segments d'IC pour beta...\n")
+  cat("4. Plotting CI segments for beta...\n")
   p_segments <- plot_ci_segments_beta(ci_res)
   if (save_figs) {
     ggsave(file.path(output_dir, "fig08_segments_ic_beta.png"), p_segments, width = 9.5, height = 4.5, dpi = 200)
   }
   
-  cat("\nValidation numérique des IC terminée avec succès !\n")
+  cat("\nNumerical validation of the CIs completed successfully!\n")
   if (save_figs) {
-    cat("Figures sauvegardées dans :", normalizePath(output_dir), "\n")
+    cat("Figures saved to:", normalizePath(output_dir), "\n")
   }
   
   invisible(list(

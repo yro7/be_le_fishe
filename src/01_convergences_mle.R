@@ -69,7 +69,7 @@ plot_as_convergence <- function(alpha_true = CONFIG$model$alpha_true,
   traj_list <- vector("list", n_traj)
   for (i in seq_len(n_traj)) {
     df_i <- sim_trajectory_as_convergence(alpha_true, beta_true, T_max, seed = CONFIG$mle$as_seed_base + i)
-    df_i$traj_id <- paste0("Trajectoire ", i)
+    df_i$traj_id <- paste0("Trajectory ", i)
     traj_list[[i]] <- df_i
   }
   df_traj <- do.call(rbind, traj_list)
@@ -85,10 +85,10 @@ plot_as_convergence <- function(alpha_true = CONFIG$model$alpha_true,
     geom_line(alpha = 0.85, linewidth = 0.7) +
     geom_hline(yintercept = beta_true, linetype = "dashed", color = "black", linewidth = 0.8) +
     labs(
-      title = expression("Convergence presque-sûre de " ~ hat(beta)(t)),
-      x = "Horizon d'observation t",
+      title = expression("Almost sure convergence of " ~ hat(beta)(t)),
+      x = "Observation horizon t",
       y = expression(hat(beta)(t)),
-      color = "Trajectoire"
+      color = "Trajectory"
     ) +
     theme_clean
   
@@ -96,10 +96,10 @@ plot_as_convergence <- function(alpha_true = CONFIG$model$alpha_true,
     geom_line(alpha = 0.85, linewidth = 0.7) +
     geom_hline(yintercept = alpha_true, linetype = "dashed", color = "black", linewidth = 0.8) +
     labs(
-      title = expression("Convergence presque-sûre de " ~ hat(alpha)(t)),
-      x = "Horizon d'observation t",
+      title = expression("Almost sure convergence of " ~ hat(alpha)(t)),
+      x = "Observation horizon t",
       y = expression(hat(alpha)(t)),
-      color = "Trajectoire"
+      color = "Trajectory"
     ) +
     theme_clean
   
@@ -190,9 +190,9 @@ plot_normality_beta <- function(mc_df) {
     facet_wrap(~ T_label, scales = "free_y", nrow = 2) +
     xlim(-4, 4) +
     labs(
-      title = expression("Densité empirique de " ~ Z[beta] == sqrt(N(t)) * (frac(hat(beta), beta) - 1)),
+      title = expression("Empirical density of " ~ Z[beta] == sqrt(N(t)) * (frac(hat(beta), beta) - 1)),
       x = expression(Z[beta]),
-      y = "Densité"
+      y = "Density"
     ) +
     theme_clean
   
@@ -201,9 +201,9 @@ plot_normality_beta <- function(mc_df) {
     stat_qq_line(color = "red3", linewidth = 0.8) +
     facet_wrap(~ T_label, nrow = 2) +
     labs(
-      title = expression("QQ-plot gaussien de " ~ Z[beta]),
-      x = "Quantiles théoriques N(0, 1)",
-      y = "Quantiles empiriques"
+      title = expression("Gaussian QQ-plot of " ~ Z[beta]),
+      x = "Theoretical quantiles N(0, 1)",
+      y = "Empirical quantiles"
     ) +
     theme_clean
   
@@ -227,9 +227,9 @@ plot_normality_alpha <- function(mc_df) {
     facet_wrap(~ T_label, scales = "free_y", nrow = 2) +
     xlim(-4, 4) +
     labs(
-      title = expression("Densité empirique de " ~ Z[alpha] == frac(sqrt(N(t)), log(t)) * (frac(hat(alpha), alpha) - 1)),
+      title = expression("Empirical density of " ~ Z[alpha] == frac(sqrt(N(t)), log(t)) * (frac(hat(alpha), alpha) - 1)),
       x = expression(Z[alpha]),
-      y = "Densité"
+      y = "Density"
     ) +
     theme_clean
   
@@ -240,17 +240,17 @@ plot_normality_alpha <- function(mc_df) {
   )
   
   p_var <- ggplot(var_stats, aes(x = T_val)) +
-    geom_line(aes(y = var_correct, color = "Avec diviseur log(T)"), linewidth = 1) +
-    geom_point(aes(y = var_correct, color = "Avec diviseur log(T)"), size = 3) +
-    geom_line(aes(y = var_naive, color = "Sans diviseur log(T)"), linewidth = 1, linetype = "dashed") +
-    geom_point(aes(y = var_naive, color = "Sans diviseur log(T)"), size = 3) +
+    geom_line(aes(y = var_correct, color = "With log(T) divisor"), linewidth = 1) +
+    geom_point(aes(y = var_correct, color = "With log(T) divisor"), size = 3) +
+    geom_line(aes(y = var_naive, color = "Without log(T) divisor"), linewidth = 1, linetype = "dashed") +
+    geom_point(aes(y = var_naive, color = "Without log(T) divisor"), size = 3) +
     geom_hline(yintercept = 1, linetype = "dotted", color = "black", linewidth = 0.7) +
-    scale_color_manual(values = c("Avec diviseur log(T)" = "#31a354",
-                                  "Sans diviseur log(T)" = "firebrick")) +
+    scale_color_manual(values = c("With log(T) divisor" = "#31a354",
+                                  "Without log(T) divisor" = "firebrick")) +
     labs(
-      title = "Variance empirique selon l'horizon d'observation T",
-      x = "Horizon d'observation T",
-      y = "Variance empirique",
+      title = "Empirical variance vs observation horizon T",
+      x = "Observation horizon T",
+      y = "Empirical variance",
       color = "Normalisation"
     ) +
     theme_clean +
@@ -282,7 +282,7 @@ plot_joint_degeneracy <- function(mc_df) {
     geom_abline(intercept = 0, slope = -1, color = "black", linewidth = 1, linetype = "solid") +
     xlim(-3.5, 3.5) + ylim(-3.5, 3.5) +
     labs(
-      title = expression("Forme (3.a) : " ~ paste("(", Z[alpha]^log, ", ", Y[beta], ")")),
+      title = expression("Form (3.a): " ~ paste("(", Z[alpha]^log, ", ", Y[beta], ")")),
       x = expression(Z[alpha]^log == frac(sqrt(N), log(T)) * log(hat(alpha)/alpha)),
       y = expression(Y[beta] == sqrt(N) * (frac(beta, hat(beta)) - 1))
     ) +
@@ -294,7 +294,7 @@ plot_joint_degeneracy <- function(mc_df) {
     geom_abline(intercept = 0, slope = 1, color = "black", linewidth = 1, linetype = "solid") +
     xlim(-3.5, 3.5) + ylim(-3.5, 3.5) +
     labs(
-      title = expression("Forme (3.b) : " ~ paste("(", Z[alpha], ", ", Z[beta], ")")),
+      title = expression("Form (3.b): " ~ paste("(", Z[alpha], ", ", Z[beta], ")")),
       x = expression(Z[alpha] == frac(sqrt(N), log(T)) * (frac(hat(alpha), alpha) - 1)),
       y = expression(Z[beta] == sqrt(N) * (frac(hat(beta), beta) - 1))
     ) +
@@ -302,7 +302,7 @@ plot_joint_degeneracy <- function(mc_df) {
   
   p_combined <- p_neg + p_pos +
     plot_annotation(
-      title = "Distribution limite conjointe du couple d'estimateurs",
+      title = "Joint limiting distribution of the pair of estimators",
       theme = theme(
         plot.title = element_text(face = "bold", size = 13)
       )
@@ -335,22 +335,22 @@ plot_finite_sample_bias <- function(mc_df, beta_true = CONFIG$model$beta_true) {
   bias_summary$theo_bias_hat <- 1 / (bias_summary$mean_N - 1)
   
   p_bias <- ggplot(bias_summary, aes(x = mean_N)) +
-    geom_line(aes(y = bias_hat * 100, color = "MLE brut hat(beta)"), linewidth = 1) +
-    geom_point(aes(y = bias_hat * 100, color = "MLE brut hat(beta)"), size = 3) +
-    geom_line(aes(y = theo_bias_hat * 100, color = "Courbe théorique 1 / (n - 1)"), linetype = "dotted", linewidth = 1) +
-    geom_line(aes(y = bias_tilde * 100, color = "Estimateur débiaisé tilde(beta)"), linewidth = 1) +
-    geom_point(aes(y = bias_tilde * 100, color = "Estimateur débiaisé tilde(beta)"), size = 3) +
+    geom_line(aes(y = bias_hat * 100, color = "Raw MLE hat(beta)"), linewidth = 1) +
+    geom_point(aes(y = bias_hat * 100, color = "Raw MLE hat(beta)"), size = 3) +
+    geom_line(aes(y = theo_bias_hat * 100, color = "Theoretical curve 1 / (n - 1)"), linetype = "dotted", linewidth = 1) +
+    geom_line(aes(y = bias_tilde * 100, color = "Unbiased estimator tilde(beta)"), linewidth = 1) +
+    geom_point(aes(y = bias_tilde * 100, color = "Unbiased estimator tilde(beta)"), size = 3) +
     geom_hline(yintercept = 0, linetype = "dashed", color = "black") +
     scale_color_manual(values = c(
-      "MLE brut hat(beta)" = "firebrick",
-      "Courbe théorique 1 / (n - 1)" = "black",
-      "Estimateur débiaisé tilde(beta)" = "#31a354"
+      "Raw MLE hat(beta)" = "firebrick",
+      "Theoretical curve 1 / (n - 1)" = "black",
+      "Unbiased estimator tilde(beta)" = "#31a354"
     )) +
     labs(
-      title = expression("Biais relatif moyen en fonction de " ~ E(N(T))),
-      x = expression("Nombre moyen d'événements observés " ~ E(N(T))),
-      y = "Biais relatif moyen (%)",
-      color = "Estimateur"
+      title = expression("Mean relative bias as a function of " ~ E(N(T))),
+      x = expression("Mean number of observed events " ~ E(N(T))),
+      y = "Mean relative bias (%)",
+      color = "Estimator"
     ) +
     theme_clean
   
@@ -358,7 +358,7 @@ plot_finite_sample_bias <- function(mc_df, beta_true = CONFIG$model$beta_true) {
 }
 
 run_all_illustrations <- function(save_figs = TRUE, output_dir = "figures") {
-  cat("Illustrations des Convergences du MLE\n")
+  cat("Illustrations of MLE convergence\n")
   
   if (save_figs && !dir.exists(output_dir)) {
     dir.create(output_dir, recursive = TRUE)
@@ -395,7 +395,7 @@ run_all_illustrations <- function(save_figs = TRUE, output_dir = "figures") {
   }
   
   if (save_figs) {
-    cat("Figures sauvegardées dans :", normalizePath(output_dir), "\n")
+    cat("Figures saved to:", normalizePath(output_dir), "\n")
   }
   
   invisible(list(

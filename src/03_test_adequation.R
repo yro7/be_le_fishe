@@ -117,7 +117,7 @@ monte_carlo_gof_level <- function(alpha_true = CONFIG$model$alpha_true,
       )
       pval_records[[length(pval_records) + 1]] <- data.frame(
         beta = beta_true, mean_N = mean_N,
-        method = rep(c("Calibré (Lilliefors MC)", "Naïf (loi de Kolmogorov)"), each = M),
+        method = rep(c("Calibrated (Lilliefors MC)", "Naive (Kolmogorov distribution)"), each = M),
         p_value = c(rr$p_cal, rr$p_naive)
       )
     }
@@ -149,24 +149,24 @@ monte_carlo_gof_power <- function(mean_N_values = CONFIG$gof$mean_N_values,
     for (delta in delta_values) {
       rr <- rejection_rate(function() sim_loglinear_process(delta, mean_N, T_fix),
                            T_end = T_fix, M = M, B = B, risk = risk)
-      add("Intensité log-linéaire", paste0("delta = ", delta), mean_N, rr)
+      add("Log-linear intensity", paste0("delta = ", delta), mean_N, rr)
     }
     for (rho in rho_values) {
       rr <- rejection_rate(function() sim_changepoint_process(rho, mean_N, T_fix),
                            T_end = T_fix, M = M, B = B, risk = risk)
-      add("Rupture d'intensité en T/2", paste0("rho = ", rho), mean_N, rr)
+      add("Intensity change at T/2", paste0("rho = ", rho), mean_N, rr)
     }
     for (k in shape_values) {
       # Inter-arrivées d'espérance 1 : T = mean_N donne E[N(T)] ~ mean_N
       rr <- rejection_rate(function() sim_weibull_renewal(k, mean_N),
                            T_end = mean_N, M = M, B = B, risk = risk)
-      add("Renouvellement de Weibull", paste0("k = ", k), mean_N, rr)
+      add("Weibull renewal", paste0("k = ", k), mean_N, rr)
     }
   }
   df <- do.call(rbind, records)
-  df$family <- factor(df$family, levels = c("Intensité log-linéaire",
-                                            "Rupture d'intensité en T/2",
-                                            "Renouvellement de Weibull"))
+  df$family <- factor(df$family, levels = c("Log-linear intensity",
+                                            "Intensity change at T/2",
+                                            "Weibull renewal"))
   list(summary = df, M = M, risk = risk)
 }
 
@@ -189,8 +189,8 @@ plot_gof_level <- function(level_res, mean_N_hist = CONFIG$gof$mean_N_hist) {
   mc_band <- 1.96 * sqrt(risk * (1 - risk) / M)
 
   df_long <- rbind(
-    data.frame(df[, c("beta", "mean_n")], method = "Calibré (Lilliefors MC)", reject = df$reject_cal),
-    data.frame(df[, c("beta", "mean_n")], method = "Naïf (loi de Kolmogorov)", reject = df$reject_naive)
+    data.frame(df[, c("beta", "mean_n")], method = "Calibrated (Lilliefors MC)", reject = df$reject_cal),
+    data.frame(df[, c("beta", "mean_n")], method = "Naive (Kolmogorov distribution)", reject = df$reject_naive)
   )
   df_long$beta_lab <- factor(paste0("beta = ", df_long$beta))
 
@@ -203,13 +203,13 @@ plot_gof_level <- function(level_res, mean_N_hist = CONFIG$gof$mean_N_hist) {
     geom_line(linewidth = 0.9) +
     geom_point(size = 2.3) +
     scale_x_log10() +
-    scale_color_manual(values = c("Calibré (Lilliefors MC)" = "#31a354",
-                                  "Naïf (loi de Kolmogorov)" = "firebrick")) +
+    scale_color_manual(values = c("Calibrated (Lilliefors MC)" = "#31a354",
+                                  "Naive (Kolmogorov distribution)" = "firebrick")) +
     labs(
-      title = paste0("Niveau empirique du test sous H0 (nominal ", 100 * risk, "%)"),
-      subtitle = paste0("M = ", M, " réplications par point ; bande grise : fluctuation Monte-Carlo à 95%"),
-      x = expression("Nombre moyen d'événements observés " ~ bar(n) ~ " (échelle log)"),
-      y = "Taux de rejet (%)",
+      title = paste0("Empirical level of the test under H0 (nominal ", 100 * risk, "%)"),
+      subtitle = paste0("M = ", M, " replications per point; grey band: 95% Monte Carlo fluctuation"),
+      x = expression("Mean number of observed events " ~ bar(n) ~ " (log scale)"),
+      y = "Rejection rate (%)",
       color = "Calibration", linetype = expression(beta), shape = expression(beta)
     ) +
     theme_gof()
@@ -220,12 +220,12 @@ plot_gof_level <- function(level_res, mean_N_hist = CONFIG$gof$mean_N_hist) {
                    color = "white", boundary = 0) +
     geom_hline(yintercept = 1, linetype = "dashed") +
     facet_wrap(~ method) +
-    scale_fill_manual(values = c("Calibré (Lilliefors MC)" = "#31a354",
-                                 "Naïf (loi de Kolmogorov)" = "firebrick"), guide = "none") +
+    scale_fill_manual(values = c("Calibrated (Lilliefors MC)" = "#31a354",
+                                 "Naive (Kolmogorov distribution)" = "firebrick"), guide = "none") +
     labs(
-      title = paste0("Distribution des p-valeurs sous H0 (E[N(T)] = ", mean_N_hist,
-                     ", tous beta confondus)"),
-      x = "p-valeur", y = "Densité"
+      title = paste0("Distribution of p-values under H0 (E[N(T)] = ", mean_N_hist,
+                     ", all beta pooled)"),
+      x = "p-value", y = "Density"
     ) +
     theme_gof()
 
@@ -244,11 +244,11 @@ plot_gof_power <- function(power_res) {
     scale_x_log10() +
     ylim(0, 100) +
     labs(
-      title = paste0("Puissance empirique du test calibré (niveau ", 100 * risk, "%)"),
-      subtitle = paste0("M = ", power_res$M, " réplications par point"),
-      x = expression("Nombre moyen d'événements observés " ~ bar(n) ~ " (échelle log)"),
-      y = "Taux de rejet (%)",
-      color = "Paramètre"
+      title = paste0("Empirical power of the calibrated test (level ", 100 * risk, "%)"),
+      subtitle = paste0("M = ", power_res$M, " replications per point"),
+      x = expression("Mean number of observed events " ~ bar(n) ~ " (log scale)"),
+      y = "Rejection rate (%)",
+      color = "Parameter"
     ) +
     theme_gof() +
     theme(legend.position = "right")
@@ -279,16 +279,16 @@ plot_gof_fractile <- function(w, T_end = NULL, title = NULL, B = CONFIG$gof$B,
     low = q_exp(i / m - d),
     up = q_exp((i - 1) / m + d)
   )
-  if (is.null(title)) title <- "Diagramme des fractiles exponentiel"
+  if (is.null(title)) title <- "Exponential fractile diagram"
   ggplot(df, aes(x = theo)) +
     geom_ribbon(aes(ymin = low, ymax = up), fill = "#9ecae1", alpha = 0.5) +
     geom_abline(slope = 1, intercept = 0, linetype = "dashed") +
     geom_point(aes(y = obs), size = 1.8) +
     labs(
       title = title,
-      subtitle = sprintf("n = %d ; beta_hat = %.3f ; D = %.3f ; p-valeur = %.3f",
+      subtitle = sprintf("n = %d ; beta_hat = %.3f ; D = %.3f ; p-value = %.3f",
                          m, res$beta_hat, res$D, res$p_value),
-      x = "Quantile théorique Exp(1)",
+      x = "Theoretical quantile Exp(1)",
       y = expression(hat(beta) %*% Y[(i)])
     ) +
     coord_cartesian(ylim = c(0, 1.15 * max(df$obs, df$theo))) +
@@ -303,9 +303,9 @@ plot_gof_examples <- function(ex = CONFIG$gof$examples, T_alt = CONFIG$gof$T_alt
   w_h0 <- sim_power_law_process(alpha = alpha, beta = ex$beta, T_end = T_h0)
   w_ll <- sim_loglinear_process(delta = ex$delta, mean_N = ex$mean_N, T_end = T_alt)
   w_cp <- sim_changepoint_process(rho = ex$rho, mean_N = ex$mean_N, T_end = T_alt)
-  p1 <- plot_gof_fractile(w_h0, T_end = T_h0, title = paste0("H0 : processus de Weibull (beta = ", ex$beta, ")"))
-  p2 <- plot_gof_fractile(w_ll, T_end = T_alt, title = paste0("Log-linéaire (delta = ", ex$delta, ")"))
-  p3 <- plot_gof_fractile(w_cp, T_end = T_alt, title = paste0("Rupture (rho = ", ex$rho, ")"))
+  p1 <- plot_gof_fractile(w_h0, T_end = T_h0, title = paste0("H0: Weibull process (beta = ", ex$beta, ")"))
+  p2 <- plot_gof_fractile(w_ll, T_end = T_alt, title = paste0("Log-linear (delta = ", ex$delta, ")"))
+  p3 <- plot_gof_fractile(w_cp, T_end = T_alt, title = paste0("Intensity change (rho = ", ex$rho, ")"))
   p1 + p2 + p3
 }
 
@@ -314,35 +314,35 @@ run_all_gof_validation <- function(save_figs = TRUE, output_dir = "figures",
                                    M_level = CONFIG$gof$M_level,
                                    M_power = CONFIG$gof$M_power,
                                    B = CONFIG$gof$B) {
-  cat("BE Poisson : Validation pratique du test d'adéquation (Møller, 1976)\n")
+  cat("BE Poisson: practical validation of the goodness-of-fit test (Møller, 1976)\n")
 
   if (save_figs && !dir.exists(output_dir)) {
     dir.create(output_dir, recursive = TRUE)
   }
 
-  cat("1. Niveau empirique sous H0 (M =", M_level, "réplications par point)...\n")
+  cat("1. Empirical level under H0 (M =", M_level, "replications per point)...\n")
   level_res <- monte_carlo_gof_level(M = M_level, B = B)
   p_level <- plot_gof_level(level_res)
   if (save_figs) {
     ggsave(file.path(output_dir, "fig09_niveau_test_adequation.png"), p_level, width = 9, height = 8, dpi = 200)
   }
 
-  cat("2. Puissance contre les alternatives (M =", M_power, "réplications par point)...\n")
+  cat("2. Power against the alternatives (M =", M_power, "replications per point)...\n")
   power_res <- monte_carlo_gof_power(M = M_power, B = B)
   p_power <- plot_gof_power(power_res)
   if (save_figs) {
     ggsave(file.path(output_dir, "fig10_puissance_test_adequation.png"), p_power, width = 11, height = 4.5, dpi = 200)
   }
 
-  cat("3. Diagrammes des fractiles illustratifs...\n")
+  cat("3. Illustrative fractile diagrams...\n")
   p_examples <- plot_gof_examples()
   if (save_figs) {
     ggsave(file.path(output_dir, "fig11_fractiles_exemples.png"), p_examples, width = 12, height = 4.5, dpi = 200)
   }
 
-  cat("\nValidation numérique du test d'adéquation terminée avec succès !\n")
+  cat("\nNumerical validation of the goodness-of-fit test completed successfully!\n")
   if (save_figs) {
-    cat("Figures sauvegardées dans :", normalizePath(output_dir), "\n")
+    cat("Figures saved to:", normalizePath(output_dir), "\n")
   }
 
   invisible(list(

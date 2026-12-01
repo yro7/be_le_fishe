@@ -1,158 +1,159 @@
 % =============================================================================
-%  00_partie_theorique.tex -- Partie théorique du BE "Power law process"
+%  00_partie_theorique.tex -- Theoretical part of the BE "Power law process"
 % -----------------------------------------------------------------------------
-%  Fragment LaTeX (sans préambule) inclus dans rapport.Rmd par le chunk
-%  `partie-theorique` :
-%    - sortie HTML : converti à la volée par pandoc (LaTeX -> Markdown) ;
-%    - sortie PDF  : inclus par \input (ajouter \usepackage{amsthm} dans les
-%      header-includes du YAML).
-%  Contraintes pour rester compatible avec le lecteur LaTeX de pandoc :
-%  pas de \eqref (on utilise \tag), pas d'options sur les listes.
+%  LaTeX fragment (no preamble) included in rapport.Rmd by the
+%  `partie-theorique` chunk:
+%    - HTML output: converted on the fly by pandoc (LaTeX -> Markdown);
+%    - PDF output : included with \input (add \usepackage{amsthm} to the
+%      header-includes of the YAML).
+%  Constraints to stay compatible with pandoc's LaTeX reader:
+%  no \eqref (use \tag), no options on lists.
 %
-%  Notations : celles du poly de M. Albert (2026-2027), avec les abréviations
-%  hPP (homogeneous Poisson process) et iPP (inhomogeneous Poisson process).
+%  Notation: that of M. Albert's lecture notes (2026-2027), with the
+%  abbreviations hPP (homogeneous Poisson process) and iPP (inhomogeneous
+%  Poisson process).
 % =============================================================================
 
 \theoremstyle{plain}
 \newtheorem{proposition}{Proposition}
-\newtheorem{theoreme}[proposition]{Théorème}
-\newtheorem{lemme}[proposition]{Lemme}
-\newtheorem{corollaire}[proposition]{Corollaire}
+\newtheorem{theorem}[proposition]{Theorem}
+\newtheorem{lemma}[proposition]{Lemma}
+\newtheorem{corollary}[proposition]{Corollary}
 \theoremstyle{definition}
-\newtheorem{definition}[proposition]{Définition}
+\newtheorem{definition}[proposition]{Definition}
 \theoremstyle{remark}
-\newtheorem{remarque}[proposition]{Remarque}
+\newtheorem{remark}[proposition]{Remark}
 
-\section{Résultats théoriques à horizon $T$ fixé (Cocozza-Thivent, 1997)}\label{sec:theorie}
+\section{Theoretical Results over a Fixed Horizon $T$ (Cocozza-Thivent, 1997)}\label{sec:theorie}
 
-Cette partie reprend la Section 3.2.3 de [CT97] (observation sur une fenêtre fixe $[0,T]$), complète les démonstrations qui y sont esquissées ou renvoyées à des outils hors programme, et les relie aux résultats du poly (chapitres 1 à 4).
+This part follows Section 3.2.3 of [CT97] (observation over a fixed window $[0,T]$), completes the proofs that are only sketched there or that rely on tools outside the syllabus, and connects them to the results of the lecture notes (Chapters 1 to 4).
 
-\subsection{Notations et modèle}\label{sec:modele}
+\subsection{Notation and Model}\label{sec:modele}
 
-On suit les notations du poly.
+We follow the notation of the lecture notes.
 \begin{itemize}
-\item \textbf{Processus.} $N=(N_t)_{t\in\mathbb{R}_+}$ est un processus de comptage, $(T_n)_{n\in\mathbb{N}^*}$ ses temps d'arrivée et $W_1=T_1$, $W_i=T_i-T_{i-1}$ ($i\ge2$) ses temps d'inter-arrivée (Définition 2.17). On écrit \emph{hPP} pour un processus de Poisson homogène et \emph{iPP} pour un processus de Poisson inhomogène. Attention : [Møl76] note $W_n$ les temps d'arrivée ; ici $W_n$ désigne toujours une inter-arrivée.
-\item \textbf{Intensité.} Un iPP d'intensité $\lambda$ a pour intensité cumulée $\Lambda(t)=\int_0^t\lambda(x)\,dx$ (Définition 4.1). Quand l'intensité dépend d'un paramètre $\theta$, on la note $\lambda_\theta$ et la probabilité correspondante $\mathbb{P}_\theta$.
-\item \textbf{Lois.} $\mathcal{P}(\mu)$ est la loi de Poisson, $\mathcal{E}(\lambda)$ la loi exponentielle, $\Gamma(a,\lambda)$ la loi gamma de forme $a$ et d'\emph{intensité} $\lambda$ (densité $x\mapsto\frac{(\lambda x)^{a-1}}{\Gamma(a)}\lambda e^{-\lambda x}\mathbf{1}_{\{x>0\}}$, Définition 1.17), $\mathcal{W}(\alpha,\beta)$ la loi de Weibull (Feuille 1, Exercice 4), $\mathcal{U}([0,t])$ la loi uniforme et $\chi^2(d)$ la loi du khi-deux. Pour $Y_1,\dots,Y_n$, on note $Y_{(1)}\le\dots\le Y_{(n)}$ la statistique d'ordre (Définition 2.20).
-\item \textbf{Quantiles.} $x_{d,\eta}$ est le quantile d'ordre $\eta$ de $\chi^2(d)$ et $F_d$ sa fonction de répartition ; $z_\eta$ est le quantile d'ordre $\eta$ de $\mathcal{N}(0,1)$ et $\Phi$ sa fonction de répartition.
-\item \textbf{Niveau.} Le poly note $1-\alpha$ le niveau de confiance. Ici $\alpha$ est le paramètre d'échelle du modèle : on note donc $1-\delta$ le niveau de confiance, avec $\delta\in(0,1)$.
+\item \textbf{Process.} $N=(N_t)_{t\in\mathbb{R}_+}$ is a counting process, $(T_n)_{n\in\mathbb{N}^*}$ its arrival times and $W_1=T_1$, $W_i=T_i-T_{i-1}$ ($i\ge2$) its inter-arrival times (Definition 2.17). We write \emph{hPP} for a homogeneous Poisson process and \emph{iPP} for an inhomogeneous Poisson process. Beware: [Møl76] denotes the arrival times by $W_n$; here $W_n$ always denotes an inter-arrival time.
+\item \textbf{Intensity.} An iPP with intensity $\lambda$ has cumulative intensity $\Lambda(t)=\int_0^t\lambda(x)\,dx$ (Definition 4.1). When the intensity depends on a parameter $\theta$, we denote it by $\lambda_\theta$ and the corresponding probability by $\mathbb{P}_\theta$.
+\item \textbf{Distributions.} $\mathcal{P}(\mu)$ is the Poisson distribution, $\mathcal{E}(\lambda)$ the exponential distribution, $\Gamma(a,\lambda)$ the gamma distribution with shape $a$ and \emph{rate} $\lambda$ (density $x\mapsto\frac{(\lambda x)^{a-1}}{\Gamma(a)}\lambda e^{-\lambda x}\mathbf{1}_{\{x>0\}}$, Definition 1.17), $\mathcal{W}(\alpha,\beta)$ the Weibull distribution (Sheet 1, Exercise 4), $\mathcal{U}([0,t])$ the uniform distribution and $\chi^2(d)$ the chi-squared distribution. For $Y_1,\dots,Y_n$, we denote by $Y_{(1)}\le\dots\le Y_{(n)}$ the order statistics (Definition 2.20).
+\item \textbf{Quantiles.} $x_{d,\eta}$ is the $\eta$-quantile of $\chi^2(d)$ and $F_d$ its cumulative distribution function; $z_\eta$ is the $\eta$-quantile of $\mathcal{N}(0,1)$ and $\Phi$ its cumulative distribution function.
+\item \textbf{Level.} The lecture notes denote the confidence level by $1-\alpha$. Here $\alpha$ is the scale parameter of the model, so we denote the confidence level by $1-\delta$, with $\delta\in(0,1)$.
 
 
-\begin{definition}[Processus de loi de puissance, Exemple 4.2 du poly]\label{def:plp}
-Soient $\alpha>0$ et $\beta>0$. Le \emph{processus de loi de puissance} (\emph{power law process}, ou processus de Weibull) de paramètres $(\alpha,\beta)$ est l'iPP d'intensité
+\begin{definition}[Power law process, Example 4.2 of the lecture notes]\label{def:plp}
+Let $\alpha>0$ and $\beta>0$. The \emph{power law process} (or Weibull process) with parameters $(\alpha,\beta)$ is the iPP with intensity
 \[
 \lambda_{\alpha,\beta}(x)=\frac{\beta}{\alpha}\Big(\frac{x}{\alpha}\Big)^{\beta-1},\qquad x>0,
-\qquad\text{d'intensité cumulée}\qquad
+\qquad\text{and cumulative intensity}\qquad
 \Lambda_{\alpha,\beta}(t)=\Big(\frac{t}{\alpha}\Big)^{\beta}.
 \]
-Le paramètre $\alpha$ est un paramètre d'échelle (homogène à un temps) et $\beta$ un paramètre de forme (sans dimension).
+The parameter $\alpha$ is a scale parameter (with the dimension of a time) and $\beta$ is a shape parameter (dimensionless).
 \end{definition}
 
-Dans toute la suite, $(\alpha,\beta)$ désigne la vraie valeur des paramètres et l'on abrège $\lambda=\lambda_{\alpha,\beta}$ et $\Lambda=\Lambda_{\alpha,\beta}$ quand il n'y a pas d'ambiguïté. En fiabilité, $N_t$ compte les défaillances d'un système réparable sur $[0,t]$. Le modèle iPP correspond à des \emph{réparations minimales} : à chaque panne, le système est remis dans l'état où il était juste avant la panne, et la durée de réparation est négligée.
+From now on, $(\alpha,\beta)$ denotes the true value of the parameters, and we write $\lambda=\lambda_{\alpha,\beta}$ and $\Lambda=\Lambda_{\alpha,\beta}$ when there is no ambiguity. In reliability, $N_t$ counts the failures of a repairable system on $[0,t]$. The iPP model corresponds to \emph{minimal repairs}: at each failure, the system is restored to the state it was in just before the failure, and the repair time is neglected.
 
-\begin{proposition}[Premières propriétés]\label{prop:proprietes}
-Soit $N$ un processus de loi de puissance de paramètres $(\alpha,\beta)$.
+\begin{proposition}[First properties]\label{prop:proprietes}
+Let $N$ be a power law process with parameters $(\alpha,\beta)$.
 \begin{enumerate}
-\item Pour tout $t>0$, $N_t\sim\mathcal{P}\big((t/\alpha)^\beta\big)$ et $\mathbb{E}[N_t]=\Lambda(t)=(t/\alpha)^\beta$.
-\item Le premier temps d'arrivée suit la loi de Weibull : $T_1\sim\mathcal{W}(\alpha,\beta)$, de taux de hasard $\lambda$.
-\item Le sens de variation du taux de défaillance (ROCOF) $\lambda$ est donné par le signe de $\beta-1$ :
- si $\beta<1$, $\lambda$ décroît (rodage, croissance de fiabilité) ;
- si $\beta=1$, $\lambda\equiv1/\alpha$ et $N$ est un hPP d'intensité $1/\alpha$ ;
- si $\beta>1$, $\lambda$ croît (usure, vieillissement).
-\item (Changement de temps.) Les variables $S_n=\Lambda(T_n)=(T_n/\alpha)^\beta$, $n\in\mathbb{N}^*$, sont les temps d'arrivée d'un hPP d'intensité $1$. Réciproquement, si $(S_n)$ sont les temps d'arrivée d'un hPP d'intensité $1$, alors $T_n=\alpha S_n^{1/\beta}$ définit un processus de loi de puissance de paramètres $(\alpha,\beta)$.
+\item For all $t>0$, $N_t\sim\mathcal{P}\big((t/\alpha)^\beta\big)$ and $\mathbb{E}[N_t]=\Lambda(t)=(t/\alpha)^\beta$.
+\item The first arrival time follows the Weibull distribution: $T_1\sim\mathcal{W}(\alpha,\beta)$, with hazard rate $\lambda$.
+\item The monotonicity of the failure rate (ROCOF) $\lambda$ is given by the sign of $\beta-1$:
+ if $\beta<1$, $\lambda$ decreases (burn-in, reliability growth);
+ if $\beta=1$, $\lambda\equiv1/\alpha$ and $N$ is an hPP with intensity $1/\alpha$;
+ if $\beta>1$, $\lambda$ increases (wear-out, ageing).
+\item (Time change.) The variables $S_n=\Lambda(T_n)=(T_n/\alpha)^\beta$, $n\in\mathbb{N}^*$, are the arrival times of an hPP with intensity $1$. Conversely, if $(S_n)$ are the arrival times of an hPP with intensity $1$, then $T_n=\alpha S_n^{1/\beta}$ defines a power law process with parameters $(\alpha,\beta)$.
 \end{enumerate}
 \end{proposition}
 
-\begin{proof}[Preuve]
-Le point 1 découle de la Définition 4.1 et de l'Exemple 4.2. Pour le point 2, la Propriété 4.10 donne $\mathbb{P}(T_1>s)=e^{-\Lambda(s)}=\exp(-(s/\alpha)^\beta)$, qui est la fonction de survie de $\mathcal{W}(\alpha,\beta)$ ; par la Proposition 1.15, son taux de hasard est $\lambda$. Le point 3 vient de $\lambda'(x)=\frac{\beta(\beta-1)}{\alpha^2}(x/\alpha)^{\beta-2}$. Pour le point 4, $\Lambda$ est continue, strictement croissante et bijective de $\mathbb{R}_+$ dans $\mathbb{R}_+$, d'inverse $\Lambda^{-1}(s)=\alpha s^{1/\beta}$. On applique alors la Proposition 4.8 dans les deux sens.
+\begin{proof}
+Item 1 follows from Definition 4.1 and Example 4.2. For item 2, Property 4.10 gives $\mathbb{P}(T_1>s)=e^{-\Lambda(s)}=\exp(-(s/\alpha)^\beta)$, which is the survival function of $\mathcal{W}(\alpha,\beta)$; by Proposition 1.15, its hazard rate is $\lambda$. Item 3 follows from $\lambda'(x)=\frac{\beta(\beta-1)}{\alpha^2}(x/\alpha)^{\beta-2}$. For item 4, $\Lambda$ is continuous, strictly increasing and a bijection from $\mathbb{R}_+$ onto $\mathbb{R}_+$, with inverse $\Lambda^{-1}(s)=\alpha s^{1/\beta}$. We then apply Proposition 4.8 in both directions.
 \end{proof}
 
-\begin{remarque}
-Plusieurs intensités vues en cours sont des cas particuliers. L'intensité $x\mapsto2\theta x$ (examen 2025, Exercice 2) correspond à $\beta=2$ et $\alpha=\theta^{-1/2}$. L'intensité $x\mapsto\frac{\alpha'}{2\sqrt{x}}$ (Feuille 4, Exercice 3) correspond à $\beta=1/2$ et une échelle égale à $\alpha'^{-2}$. Quand $\beta\neq1$, les inter-arrivées $W_i$ ne sont ni indépendantes ni de même loi : un processus de loi de puissance n'est \emph{pas} un processus de renouvellement, et il ne faut pas le confondre avec le processus de renouvellement à inter-arrivées de Weibull ([Møl76], résumé).
-\end{remarque}
+\begin{remark}
+Several intensities seen in class are special cases. The intensity $x\mapsto2\theta x$ (2025 exam, Exercise 2) corresponds to $\beta=2$ and $\alpha=\theta^{-1/2}$. The intensity $x\mapsto\frac{\alpha'}{2\sqrt{x}}$ (Sheet 4, Exercise 3) corresponds to $\beta=1/2$ and a scale equal to $\alpha'^{-2}$. When $\beta\neq1$, the inter-arrival times $W_i$ are neither independent nor identically distributed: a power law process is \emph{not} a renewal process, and it must not be confused with the renewal process with Weibull inter-arrival times ([Møl76], abstract).
+\end{remark}
 
-Le résultat suivant est central pour toute la suite. Il traduit la Proposition 4.12 du poly dans le cas de la loi de puissance.
+The following result is central to everything that follows. It is Proposition 4.12 of the lecture notes in the case of the power law.
 
-\begin{proposition}[Loi conditionnelle des temps d'arrivée]\label{prop:loicond}
-Soient $T>0$ et $n\in\mathbb{N}^*$. Conditionnellement à $\{N_T=n\}$ :
+\begin{proposition}[Conditional distribution of the arrival times]\label{prop:loicond}
+Let $T>0$ and $n\in\mathbb{N}^*$. Conditionally on $\{N_T=n\}$:
 \begin{enumerate}
-\item $(T_1,\dots,T_n)$ a pour densité
+\item $(T_1,\dots,T_n)$ has density
 \[
 (t_1,\dots,t_n)\mapsto\frac{n!\,\beta^n}{T^{n\beta}}\Big(\prod_{i=1}^n t_i^{\beta-1}\Big)\mathbf{1}_{\{0<t_1<\dots<t_n\le T\}} ;
 \]
-c'est la statistique d'ordre de $n$ variables i.i.d. de densité $f_{\beta,T}(s)=\frac{\beta s^{\beta-1}}{T^\beta}\mathbf{1}_{\{0<s\le T\}}$, c'est-à-dire de fonction de répartition $s\mapsto(s/T)^\beta$ sur $[0,T]$. Cette loi \emph{ne dépend pas de} $\alpha$.
-\item $\big((T_1/T)^\beta,\dots,(T_n/T)^\beta\big)\overset{(d)}{=}(U_{(1)},\dots,U_{(n)})$, où $U_1,\dots,U_n$ sont i.i.d. de loi $\mathcal{U}([0,1])$.
-\item $\big(\ln(T/T_n),\dots,\ln(T/T_1)\big)\overset{(d)}{=}(Y_{(1)},\dots,Y_{(n)})$, où $Y_1,\dots,Y_n$ sont i.i.d. de loi $\mathcal{E}(\beta)$.
+it is the order statistics of $n$ i.i.d. variables with density $f_{\beta,T}(s)=\frac{\beta s^{\beta-1}}{T^\beta}\mathbf{1}_{\{0<s\le T\}}$, that is, with cumulative distribution function $s\mapsto(s/T)^\beta$ on $[0,T]$. This distribution \emph{does not depend on} $\alpha$.
+\item $\big((T_1/T)^\beta,\dots,(T_n/T)^\beta\big)\overset{(d)}{=}(U_{(1)},\dots,U_{(n)})$, where $U_1,\dots,U_n$ are i.i.d. with distribution $\mathcal{U}([0,1])$.
+\item $\big(\ln(T/T_n),\dots,\ln(T/T_1)\big)\overset{(d)}{=}(Y_{(1)},\dots,Y_{(n)})$, where $Y_1,\dots,Y_n$ are i.i.d. with distribution $\mathcal{E}(\beta)$.
 \end{enumerate}
-En particulier, la statistique $S_T:=\sum_{i=1}^{N_T}\ln(T/T_i)$ vérifie $S_T\mid\{N_T=n\}\sim\Gamma(n,\beta)$.
+In particular, the statistic $S_T:=\sum_{i=1}^{N_T}\ln(T/T_i)$ satisfies $S_T\mid\{N_T=n\}\sim\Gamma(n,\beta)$.
 \end{proposition}
 
-\begin{proof}[Preuve]
-\emph{Point 1.} Par la Proposition 4.12, la densité conditionnelle est $\frac{n!}{\Lambda(T)^n}\prod_i\lambda(t_i)\mathbf{1}_{\{0<t_1<\dots<t_n\le T\}}$, et
+\begin{proof}
+\emph{Item 1.} By Proposition 4.12, the conditional density is $\frac{n!}{\Lambda(T)^n}\prod_i\lambda(t_i)\mathbf{1}_{\{0<t_1<\dots<t_n\le T\}}$, and
 \[
 \frac{\lambda(s)}{\Lambda(T)}=\frac{\frac{\beta}{\alpha}\big(\frac{s}{\alpha}\big)^{\beta-1}}{\big(\frac{T}{\alpha}\big)^{\beta}}=\frac{\beta s^{\beta-1}}{T^\beta}=f_{\beta,T}(s) :
 \]
-les puissances de $\alpha$ se simplifient.
+the powers of $\alpha$ cancel out.
 
-\emph{Points 2 et 3.} Soient $X_1,\dots,X_n$ i.i.d. de densité $f_{\beta,T}$. Une application strictement croissante préserve l'ordre et une application strictement décroissante le renverse. Donc $\big((X_{(i)}/T)^\beta\big)_i$ est la statistique d'ordre des $(X_i/T)^\beta$, et $\big(\ln(T/X_{(n+1-i)})\big)_i$ celle des $\ln(T/X_i)$. Or, pour $u\in[0,1]$ et $y\ge0$,
+\emph{Items 2 and 3.} Let $X_1,\dots,X_n$ be i.i.d. with density $f_{\beta,T}$. A strictly increasing map preserves the order and a strictly decreasing map reverses it. Hence $\big((X_{(i)}/T)^\beta\big)_i$ is the order statistics of the $(X_i/T)^\beta$, and $\big(\ln(T/X_{(n+1-i)})\big)_i$ that of the $\ln(T/X_i)$. Now, for $u\in[0,1]$ and $y\ge0$,
 \[
 \mathbb{P}\big((X_1/T)^\beta\le u\big)=\mathbb{P}\big(X_1\le Tu^{1/\beta}\big)=u,
 \qquad
 \mathbb{P}\big(\ln(T/X_1)>y\big)=\mathbb{P}\big(X_1<Te^{-y}\big)=e^{-\beta y}.
 \]
 
-Enfin, une somme est invariante par permutation, donc $S_T\overset{(d)}{=}\sum_{i=1}^n Y_i$ sachant $\{N_T=n\}$. Cette somme suit la loi $\Gamma(n,\beta)$ par la Proposition 1.19 iii).
+Finally, a sum is invariant under permutation, so $S_T\overset{(d)}{=}\sum_{i=1}^n Y_i$ given $\{N_T=n\}$. This sum follows the $\Gamma(n,\beta)$ distribution by Proposition 1.19 iii).
 \end{proof}
 
-\begin{remarque}[Simulation]\label{rem:simulation}
-Les simulations de la partie numérique reposent sur deux constructions du cours.
+\begin{remark}[Simulation]\label{rem:simulation}
+The simulations of the numerical part rely on two constructions from the course.
 \begin{itemize}
-\item \emph{Changement de temps} (Proposition 4.8 et point 4 de la Proposition~\ref{prop:proprietes}). On simule les temps d'arrivée $S_k=E_1+\dots+E_k$ d'un hPP d'intensité 1, avec $E_j$ i.i.d. de loi $\mathcal{E}(1)$, puis on pose $T_k=\alpha S_k^{1/\beta}$. Sur $[0,T]$, on garde les $T_k\le T$, c'est-à-dire les $S_k\le(T/\alpha)^\beta$. Pour $n$ fixé, on garde $T_1,\dots,T_n$.
-\item \emph{Construction conditionnelle} (Proposition 4.13 et Proposition~\ref{prop:loicond}). On tire $N_T\sim\mathcal{P}\big((T/\alpha)^\beta\big)$. Sachant $N_T=n$, on tire $U_1,\dots,U_n$ i.i.d. de loi $\mathcal{U}([0,1])$ et on pose $T_i=T\,U_{(i)}^{1/\beta}$, par inversion de la fonction de répartition $s\mapsto(s/T)^\beta$.
+\item \emph{Time change} (Proposition 4.8 and item 4 of Proposition~\ref{prop:proprietes}). We simulate the arrival times $S_k=E_1+\dots+E_k$ of an hPP with intensity 1, with $E_j$ i.i.d. with distribution $\mathcal{E}(1)$, then set $T_k=\alpha S_k^{1/\beta}$. On $[0,T]$, we keep the $T_k\le T$, that is, the $S_k\le(T/\alpha)^\beta$. For fixed $n$, we keep $T_1,\dots,T_n$.
+\item \emph{Conditional construction} (Proposition 4.13 and Proposition~\ref{prop:loicond}). We draw $N_T\sim\mathcal{P}\big((T/\alpha)^\beta\big)$. Given $N_T=n$, we draw $U_1,\dots,U_n$ i.i.d. with distribution $\mathcal{U}([0,1])$ and set $T_i=T\,U_{(i)}^{1/\beta}$, by inverting the cumulative distribution function $s\mapsto(s/T)^\beta$.
 \end{itemize}
-\end{remarque}
+\end{remark}
 
-\subsection{Vraisemblance et estimateurs du maximum de vraisemblance}\label{sec:emv}
+\subsection{Likelihood and Maximum Likelihood Estimators}\label{sec:emv}
 
-On observe $(N_t)_{t\in[0,T]}$, c'est-à-dire $N_T$ et $T_1<\dots<T_{N_T}$, avec $T$ fixé et $(\alpha,\beta)$ inconnus.
+We observe $(N_t)_{t\in[0,T]}$, that is, $N_T$ and $T_1<\dots<T_{N_T}$, with $T$ fixed and $(\alpha,\beta)$ unknown.
 
-\begin{proposition}[Vraisemblance et EMV, {[CT97, §3.2.3]}]\label{prop:emv}
-La vraisemblance des paramètres $(\alpha,\beta)$ vaut
+\begin{proposition}[Likelihood and MLE, {[CT97, §3.2.3]}]\label{prop:emv}
+The likelihood of the parameters $(\alpha,\beta)$ is
 \[
 L\big((N_t)_{t\in[0,T]};\alpha,\beta\big)=\Big(\frac{\beta}{\alpha^\beta}\Big)^{N_T}\Big(\prod_{i=1}^{N_T}T_i^{\beta-1}\Big)\exp\Big(-\Big(\frac{T}{\alpha}\Big)^\beta\Big),
 \]
-d'où la log-vraisemblance
+hence the log-likelihood
 \[
 \ell(\alpha,\beta)=N_T\big(\ln\beta-\beta\ln\alpha\big)+(\beta-1)\sum_{i=1}^{N_T}\ln T_i-\Big(\frac{T}{\alpha}\Big)^\beta.
 \]
-Si $N_T=0$, l'EMV n'existe pas. Si $N_T\ge1$, l'EMV existe, il est unique et vaut
+If $N_T=0$, the MLE does not exist. If $N_T\ge1$, the MLE exists, is unique and is given by
 \[
 \hat\beta_T=\frac{N_T}{\sum_{i=1}^{N_T}\ln(T/T_i)}=\frac{N_T}{S_T},
 \qquad
 \hat\alpha_T=\frac{T}{N_T^{1/\hat\beta_T}}.
 \]
-De manière équivalente : $\frac{1}{\hat\beta_T}=\ln T-\frac{1}{N_T}\sum_{i=1}^{N_T}\ln T_i$ et $\ln\hat\alpha_T=\ln T-\frac{1}{\hat\beta_T}\ln N_T$, qui sont les formules de [CT97].
+Equivalently: $\frac{1}{\hat\beta_T}=\ln T-\frac{1}{N_T}\sum_{i=1}^{N_T}\ln T_i$ and $\ln\hat\alpha_T=\ln T-\frac{1}{\hat\beta_T}\ln N_T$, which are the formulas of [CT97].
 \end{proposition}
 
-\textbf{Cadre.} On observe un processus de Poisson non homogène sur $[0,t]$,
-d'intensité de Weibull
+\textbf{Setting.} We observe an inhomogeneous Poisson process on $[0,t]$,
+with Weibull intensity
 \[
   \lambda(s)=\frac{\beta}{\alpha}\left(\frac{s}{\alpha}\right)^{\beta-1},
   \qquad \alpha>0,\ \beta>0 .
 \]
-On note $n=N(t)$ le nombre de points observés et $t_1<\dots<t_n<t$ leurs instants.
+We denote by $n=N(t)$ the number of observed points and by $t_1<\dots<t_n<t$ their times.
 
 %--------------------------------------------------------------------
-\subsection*{1. Vraisemblance}
+\subsection*{1. Likelihood}
 
-D'après le théorème 2.27, la vraisemblance de l'observation $(n,t_1,\dots,t_n)$ est
+By Theorem 2.27, the likelihood of the observation $(n,t_1,\dots,t_n)$ is
 \[
   \ell(n,t_1,\dots,t_n)
   = \exp\!\Big(-\int_0^t \lambda(u)\dd u\Big)\prod_{i=1}^n \lambda(t_i).
 \]
 
 \medskip
-\noindent\textit{Terme exponentiel.} Pour $\beta>0$,
+\noindent\textit{Exponential term.} For $\beta>0$,
 \[
   \int_0^t \lambda(u)\dd u
   = \frac{\beta}{\alpha^{\beta}}\int_0^t u^{\beta-1}\dd u
@@ -162,7 +163,7 @@ D'après le théorème 2.27, la vraisemblance de l'observation $(n,t_1,\dots,t_n
 \]
 
 \medskip
-\noindent\textit{Terme produit.}
+\noindent\textit{Product term.}
 \[
   \prod_{i=1}^n \lambda(t_i)
   = \prod_{i=1}^n \frac{\beta}{\alpha}\left(\frac{t_i}{\alpha}\right)^{\beta-1}
@@ -172,7 +173,7 @@ D'après le théorème 2.27, la vraisemblance de l'observation $(n,t_1,\dots,t_n
 \]
 
 \medskip
-\noindent\textbf{Conclusion :}
+\noindent\textbf{Conclusion:}
 \[
   \boxed{\;
   \ell(\alpha,\beta)
@@ -182,9 +183,9 @@ D'après le théorème 2.27, la vraisemblance de l'observation $(n,t_1,\dots,t_n
 \]
 
 %--------------------------------------------------------------------
-\subsection*{2. Log-vraisemblance}
+\subsection*{2. Log-likelihood}
 
-En passant au logarithme,
+Taking the logarithm,
 \begin{align*}
   \mathcal{L}(\alpha,\beta)=\ln \ell(\alpha,\beta)
   &= -\frac{t^{\beta}}{\alpha^{\beta}}
@@ -194,7 +195,7 @@ En passant au logarithme,
      + n\ln\beta - n\beta\ln\alpha
      + (\beta-1)\sum_{i=1}^n \ln t_i .
 \end{align*}
-Soit
+That is,
 \[
   \boxed{\;
   \mathcal{L}(\alpha,\beta)
@@ -204,26 +205,26 @@ Soit
 \]
 
 %--------------------------------------------------------------------
-\subsection*{3. Points critiques}
+\subsection*{3. Critical points}
 
-On suppose $n\geq 1$ (si $n=0$, $\mathcal{L}(\alpha,\beta)=-(t/\alpha)^\beta$ croît strictement
-vers $0$ quand $\alpha\to+\infty$ sans l'atteindre : il n'y a pas de maximum).
-On pose
+Assume $n\geq 1$ (if $n=0$, $\mathcal{L}(\alpha,\beta)=-(t/\alpha)^\beta$ increases strictly
+towards $0$ as $\alpha\to+\infty$ without reaching it: there is no maximum).
+Set
 \[
   S := \sum_{i=1}^n \ln\!\Big(\frac{t}{t_i}\Big) = n\ln t-\sum_{i=1}^n\ln t_i >0,
 \]
-strictement positif car $t_i<t$ pour tout $i$.
+which is strictly positive since $t_i<t$ for all $i$.
 
 \medskip
-\noindent\textbf{Dérivée en $\alpha$.}
-Comme $\dfrac{\partial}{\partial\alpha}\left(\dfrac{t}{\alpha}\right)^{\beta}
+\noindent\textbf{Derivative with respect to $\alpha$.}
+Since $\dfrac{\partial}{\partial\alpha}\left(\dfrac{t}{\alpha}\right)^{\beta}
  = -\dfrac{\beta}{\alpha}\left(\dfrac{t}{\alpha}\right)^{\beta}$,
 \[
   \frac{\partial \mathcal{L}}{\partial\alpha}
   = \frac{\beta}{\alpha}\left(\frac{t}{\alpha}\right)^{\beta}-\frac{n\beta}{\alpha}
   = \frac{\beta}{\alpha}\left[\left(\frac{t}{\alpha}\right)^{\beta}-n\right].
 \]
-Puisque $\beta/\alpha>0$,
+Since $\beta/\alpha>0$,
 \[
   \frac{\partial \mathcal{L}}{\partial\alpha}=0
   \iff \left(\frac{t}{\alpha}\right)^{\beta}=n
@@ -231,8 +232,8 @@ Puisque $\beta/\alpha>0$,
 \]
 
 \medskip
-\noindent\textbf{Dérivée en $\beta$.}
-Comme $\dfrac{\partial}{\partial\beta}\left(\dfrac{t}{\alpha}\right)^{\beta}
+\noindent\textbf{Derivative with respect to $\beta$.}
+Since $\dfrac{\partial}{\partial\beta}\left(\dfrac{t}{\alpha}\right)^{\beta}
  = \left(\dfrac{t}{\alpha}\right)^{\beta}\ln\dfrac{t}{\alpha}$,
 \[
   \frac{\partial \mathcal{L}}{\partial\beta}
@@ -241,19 +242,19 @@ Comme $\dfrac{\partial}{\partial\beta}\left(\dfrac{t}{\alpha}\right)^{\beta}
 \]
 
 \medskip
-\noindent\textbf{Système.} Substituons $\alpha=\alpha(\beta)$. On a alors
-$(t/\alpha)^\beta=n$, $\ln\alpha=\ln t-\frac{1}{\beta}\ln n$ et
-$\ln\frac{t}{\alpha}=\frac{1}{\beta}\ln n$, d'où
+\noindent\textbf{System.} Substitute $\alpha=\alpha(\beta)$. Then
+$(t/\alpha)^\beta=n$, $\ln\alpha=\ln t-\frac{1}{\beta}\ln n$ and
+$\ln\frac{t}{\alpha}=\frac{1}{\beta}\ln n$, hence
 \begin{align*}
   \frac{\partial \mathcal{L}}{\partial\beta}\Big|_{\alpha=\alpha(\beta)}
   &= \frac{n}{\beta}-n\ln t+\frac{n}{\beta}\ln n+\sum_{i=1}^n\ln t_i-\frac{n}{\beta}\ln n\\
   &= \frac{n}{\beta}-\Big(n\ln t-\sum_{i=1}^n\ln t_i\Big)
    = \frac{n}{\beta}-S .
 \end{align*}
-Cette quantité s'annule si et seulement si $\beta=n/S$.
+This quantity vanishes if and only if $\beta=n/S$.
 
 \medskip
-\noindent\textbf{Conclusion :} $\mathcal{L}$ admet un unique point critique
+\noindent\textbf{Conclusion:} $\mathcal{L}$ has a unique critical point
 \[
   \boxed{\;\hat\beta=\frac{n}{\displaystyle\sum_{i=1}^n\ln\!\Big(\frac{t}{t_i}\Big)},
   \qquad
@@ -261,15 +262,15 @@ Cette quantité s'annule si et seulement si $\beta=n/S$.
 \]
 
 %--------------------------------------------------------------------
-\subsection*{4. Ce point critique est un maximum global}
+\subsection*{4. This critical point is a global maximum}
 
-En $(\alpha,\beta)$, $\mathcal{L}$ n'est pas conjointement concave en général. On effectue donc le changement de variables
+In $(\alpha,\beta)$, $\mathcal{L}$ is not jointly concave in general. We therefore make the change of variables
 \[
   \Phi:(\alpha,\beta)\longmapsto(a,\beta),\qquad a=\beta\ln\alpha .
 \]
-C'est un $C^1$-difféomorphisme de $(0,\infty)^2$ sur $\mathbb{R}\times(0,\infty)$, de réciproque
-$\alpha=e^{a/\beta}$. Il préserve donc maxima et unicité.
-Comme $\left(\dfrac{t}{\alpha}\right)^{\beta}=t^{\beta}e^{-a}$, on a
+It is a $C^1$-diffeomorphism from $(0,\infty)^2$ onto $\mathbb{R}\times(0,\infty)$, with inverse
+$\alpha=e^{a/\beta}$. It therefore preserves maxima and uniqueness.
+Since $\left(\dfrac{t}{\alpha}\right)^{\beta}=t^{\beta}e^{-a}$,
 \[
   \widetilde{\mathcal{L}}(a,\beta)
   := \mathcal{L}\big(e^{a/\beta},\beta\big)
@@ -277,32 +278,32 @@ Comme $\left(\dfrac{t}{\alpha}\right)^{\beta}=t^{\beta}e^{-a}$, on a
 \]
 
 \medskip
-\noindent\textbf{Hessienne.} Posons $E(a,\beta):=t^{\beta}e^{-a}=e^{\beta\ln t-a}>0$.
-Les termes $-na$ et $(\beta-1)\sum\ln t_i$ sont affines, donc sans contribution à la hessienne.
-Il reste
+\noindent\textbf{Hessian.} Set $E(a,\beta):=t^{\beta}e^{-a}=e^{\beta\ln t-a}>0$.
+The terms $-na$ and $(\beta-1)\sum\ln t_i$ are affine, so they do not contribute to the Hessian.
+What remains is
 \[
   \nabla^2\widetilde{\mathcal{L}}(a,\beta)
   = -\begin{pmatrix} E & -E\ln t\\ -E\ln t & E\ln^2 t+\dfrac{n}{\beta^2}\end{pmatrix}
   =: -H .
 \]
-On calcule
+We compute
 \[
   \operatorname{tr}H = E(1+\ln^2 t)+\frac{n}{\beta^2}>0,
   \qquad
   \det H = E\Big(E\ln^2 t+\frac{n}{\beta^2}\Big)-E^2\ln^2 t=\frac{nE}{\beta^2}>0 .
 \]
-Donc $H$ est définie positive en tout point : $\widetilde{\mathcal{L}}$ est
-\emph{strictement concave} sur le convexe $\mathbb{R}\times(0,\infty)$.
+Hence $H$ is positive definite at every point: $\widetilde{\mathcal{L}}$ is
+\emph{strictly concave} on the convex set $\mathbb{R}\times(0,\infty)$.
 
 \medskip
-\noindent\textbf{Conclusion.} Une fonction strictement concave et différentiable
-admet au plus un point critique, et tout point critique en est l'unique maximum global.
-Le point critique $(\hat\alpha,\hat\beta)$ du §3 correspond à un point critique de
-$\widetilde{\mathcal{L}}$ (le changement de variables est un difféomorphisme),
-c'est donc l'unique maximum global de $\widetilde{\mathcal{L}}$, et donc de $\mathcal{L}$. Ainsi
+\noindent\textbf{Conclusion.} A strictly concave differentiable function
+has at most one critical point, and any critical point is its unique global maximum.
+The critical point $(\hat\alpha,\hat\beta)$ of §3 corresponds to a critical point of
+$\widetilde{\mathcal{L}}$ (the change of variables is a diffeomorphism),
+so it is the unique global maximum of $\widetilde{\mathcal{L}}$, hence of $\mathcal{L}$. Thus
 \[
   \boxed{(\hat\alpha,\hat\beta)=\Big(t\,n^{-1/\hat\beta},\ \frac{n}{S}\Big)
-  \text{ est l'unique estimateur du maximum de vraisemblance.}}
+  \text{ is the unique maximum likelihood estimator.}}
 \]
 
-\subsection{Loi exacte de $\hat\beta_T$, biais et intervalle de confiance exact}\label{sec:exact}
+\subsection{Exact Distribution of $\hat\beta_T$, Bias and Exact Confidence Interval}\label{sec:exact}
