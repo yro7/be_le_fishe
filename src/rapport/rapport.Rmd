@@ -12,7 +12,7 @@ output:
     number_sections: true
     theme: cosmo
     highlight: tango
-    code_folding: show
+    code_folding: hide
 ---
 
 ```{r setup, include=FALSE}
@@ -54,18 +54,76 @@ source(file.path(root_dir, "src", "04_proschan.R"))
 
 # Introduction and Context
 
-<!-- 
-TODO: 
-- Introduce the reliability problem for repairable systems observed over a truncated time window [0, T].
-- Define the Weibull process (iPP):
-    Instantaneous intensity: lambda(s) = (beta / alpha) * (s / alpha)^(beta - 1)
-    Cumulative mean: Lambda(t) = (t / alpha)^beta
-- Discuss the physical meaning of beta (beta < 1: burn-in / reliability growth, beta = 1: memoryless hPP, beta > 1: wear-out / ageing).
--->
+Consider a system that is repaired after each failure and immediately put back into service: repair times are negligible. We write $N_t$ for the number of failures in $[0, t]$ and $T_1 < T_2 < \dots$ for the failure times. The system is observed over a fixed time window $[0, T]$. The simplest model for the failures is a homogeneous Poisson process (hPP) with rate $\lambda > 0$: the times between two failures are i.i.d. with distribution $\mathcal{E}(\lambda)$, and $\lambda t$ failures are expected in $[0, t]$.
 
-```{r q1-model-exploration}
-# TODO: Plot the instantaneous intensity lambda(t) for several values of beta
+The failure rate of an hPP is constant: the system neither ages nor improves. Real systems rarely behave like this. Parts wear out, so failures become more and more frequent. Conversely, a new system often has early failures, which disappear once its defects are corrected.
+
+We keep the Poisson structure but let the rate depend on time: the failures form an inhomogeneous Poisson process (iPP) with intensity $\lambda(t)$. This model fits *minimal repair*: each repair brings the system back to the state it was in just before the failure, so the failure rate depends on the age $t$ of the system, not on the time since the last repair. Among all possible intensities, we look for one that:
+
+1. can be decreasing, constant or increasing, with as few parameters as possible;
+2. contains the hPP as a special case, so that a trend in the failure rate can be tested;
+3. matches the failure data observed in practice;
+4. allows simple, ideally exact, statistical inference.
+
+The power law process, also called the Weibull process, meets these requirements. It is the iPP with intensity
+$$
+\lambda(s) = \frac{\beta}{\alpha}\left(\frac{s}{\alpha}\right)^{\beta - 1}, \qquad \Lambda(t) = \int_0^t \lambda(s)\,\mathrm{d}s = \left(\frac{t}{\alpha}\right)^{\beta},
+$$
+where $\alpha > 0$ is a scale parameter and $\beta > 0$ a shape parameter.
+
+**Meaning of $\beta$.** The figure below shows $\lambda$ and $\Lambda$ for several values of $\beta$.
+
+- $\beta < 1$: the intensity decreases. Failures become rarer over time: early failures (burn-in) or *reliability growth*, for instance when design defects are corrected.
+- $\beta = 1$: the intensity is constant, equal to $1/\alpha$. The process is an hPP.
+- $\beta > 1$: the intensity increases. Failures become more and more frequent: *wear-out* or ageing. For $\beta = 2$ the intensity is linear in $t$.
+
+```{r q1-model-exploration, fig.width=10, fig.height=4.2, fig.cap="Intensity and cumulative mean of the power law process for several values of $\\beta$ (time in units of $\\alpha$). All the cumulative means are equal to 1 at $t = \\alpha$."}
+# Intensity lambda(t) and cumulative mean Lambda(t) for several beta, with alpha = 1
+# (t is then in units of alpha)
+betas <- c(0.5, 1, 1.5, 2, 3)
+t_grid <- seq(0.005, 2.5, length.out = 500)
+df_model <- do.call(rbind, lapply(betas, function(b) data.frame(
+  t = t_grid,
+  beta = factor(b, levels = betas),
+  lambda = b * t_grid^(b - 1),
+  Lambda = t_grid^b
+)))
+
+p_lambda <- ggplot(df_model, aes(t, lambda, color = beta)) +
+  geom_line(linewidth = 0.9) +
+  coord_cartesian(ylim = c(0, 6)) +
+  labs(title = expression("Intensity " ~ lambda(t) == frac(beta, alpha) ~ (t / alpha)^{beta - 1}),
+       x = expression(t / alpha), y = expression(lambda(t)), color = expression(beta)) +
+  theme_gof()
+p_Lambda <- ggplot(df_model, aes(t, Lambda, color = beta)) +
+  geom_line(linewidth = 0.9) +
+  coord_cartesian(ylim = c(0, 6)) +
+  labs(title = expression("Cumulative mean " ~ Lambda(t) == (t / alpha)^beta),
+       x = expression(t / alpha), y = expression(Lambda(t)), color = expression(beta)) +
+  theme_gof()
+(p_lambda | p_Lambda) + plot_layout(guides = "collect") & theme(legend.position = "bottom")
 ```
+
+This project studies statistical inference for the power law process observed over $[0, T]$: maximum likelihood estimation, confidence intervals and a goodness-of-fit test. The report is organised as follows.
+
+1. [Introduction and Context](#introduction-and-context)
+2. [Theory](#alpha): maximum likelihood estimators, their exact and asymptotic distributions and the resulting confidence intervals (Cocozza-Thivent, 1997, Section 3.2.3), and a goodness-of-fit test based on Theorem 1 of Møller (1976).
+    - [Maximum likelihood estimation of $\alpha$](#maximum-likelihood-estimation-of-alpha)
+    - [Statistical properties and confidence intervals for $\hat{\alpha}_T$](#statistical-properties-and-confidence-intervals-for-hatalpha_t)
+    - [Goodness-of-fit test for the power law process](#goodness-of-fit-test-for-the-power-law-process)
+3. [Numerical Simulations](#numerical-simulations): validation of the theoretical results by Monte Carlo.
+    - [Simulation on $[0, T]$](#simulation-on-0-t)
+    - [Convergence and bias of the MLE](#convergence-and-bias-of-the-mle)
+    - [Coverage of the confidence intervals](#coverage-of-the-confidence-intervals)
+    - [Level and power of the goodness-of-fit test](#level-and-power-of-the-goodness-of-fit-test)
+4. [Application to Real Data (Proschan, 1963)](#application-to-real-data-proschan-1963): failures of the air conditioning system of a fleet of Boeing 720 aircraft. We answer the question: *can the failures of each aircraft be modelled by a power law process, and if so, with which parameters?*
+    - [Data preparation and choice of the horizon $T$](#data-preparation-and-choice-of-the-horizon-t)
+    - [Fitting the model per aircraft](#fitting-the-model-per-aircraft-over-the-horizon-t)
+    - [Goodness-of-fit test and graphical diagnostics](#goodness-of-fit-test-and-graphical-diagnostics)
+    - [Discussion: is the Weibull process appropriate?](#discussion-is-the-weibull-process-appropriate)
+5. [Conclusion](#conclusion)
+
+<!-- Links use the section ids generated by pandoc: update them if a heading changes. -->
 
 ```{r partie-theorique, echo=FALSE, eval=FALSE, results='asis'}
 # Disabled for now: set eval=TRUE to bring the theoretical part back.
@@ -120,27 +178,6 @@ cat(
 
 The formulas of the theoretical part (simulation, MLE, CIs, test) are in `src/power_law.R`. The Monte Carlo studies are in `src/01_convergences_mle.R`, `src/02_intervalles_confiance.R` and `src/03_test_adequation.R`. All their parameters (true values, numbers of replications, seeds) are in `src/config.R`. Unless stated otherwise, we simulate with $\alpha = 1$ and $\beta = 1.5$.
 
-```{r q2-mle-fixed-T}
-# MLE over a fixed horizon T (Proposition "Likelihood and MLE"):
-#   beta_hat   = n / sum_i ln(T / T_i)
-#   alpha_hat  = T / n^(1 / beta_hat)
-#   beta_tilde = (n - 1) / n * beta_hat   (unbiased)
-mle_power_law
-```
-
-```{r q3-confint-fixed-T}
-# Exact CI for beta (chi-squared distribution) and asymptotic CIs for beta and alpha
-confint_power_law
-```
-
-```{r q4-gof-test}
-# Møller's test over a fixed horizon T:
-#   Y_i = ln(T / T_i) | N(T) = n  ~  n i.i.d. r.v. E(beta)
-#   D = KS statistic with beta replaced by its MLE
-#   Lilliefors p-value via KScorrect
-#   With T_end = NULL: Møller's original version, normalised by T_n.
-gof_power_law
-```
 
 
 
@@ -149,12 +186,6 @@ gof_power_law
 
 We use the time change (Proposition 4.8 of the lecture notes). We simulate the arrival times $S_k = E_1 + \dots + E_k$ of an hPP with intensity 1, where the $E_j$ are i.i.d. with distribution $\mathcal{E}(1)$, until they exceed $\Lambda(T) = (T/\alpha)^\beta$. We then set $T_k = \Lambda^{-1}(S_k) = \alpha\, S_k^{1/\beta}$ for all $S_k \le \Lambda(T)$.
 
-```{r q5-sim-function}
-set.seed(42)
-w_test <- sim_power_law_process(alpha = 1.0, beta = 1.5, T_end = 50)
-cat("Number of simulated events N(50):", length(w_test), "\n")
-cat("First arrival times T_i:", round(head(w_test, 6), 3), "...\n")
-```
 
 
 
@@ -163,7 +194,7 @@ cat("First arrival times T_i:", round(head(w_test, 6), 3), "...\n")
 
 We illustrate Propositions 3.7, 3.11 and 3.12 of Cocozza-Thivent (1997).
 
-```{r q6-sim-convergence, cache=TRUE, cache.extra=src_hash, fig.width=9, fig.height=7}
+```{r q6-sim-convergence, results='hide', cache=TRUE, cache.extra=src_hash, fig.width=9, fig.height=7}
 sim_outputs <- run_all_illustrations(save_figs = FALSE)
 ```
 
@@ -239,7 +270,7 @@ At $T = 10$ ($\mathbb{E}[N(T)] \approx 32$), the relative bias of $\hat{\beta}$ 
 
 For each horizon $T$, we simulate $M = 2000$ trajectories and count the proportion of 95% CIs that contain the true value. With $M = 2000$, the Monte Carlo error on a 95% coverage is about $\pm 1$ percentage point.
 
-```{r q7-sim-coverage, cache=TRUE, cache.extra=src_hash, fig.width=8.5, fig.height=7}
+```{r q7-sim-coverage, results='hide', cache=TRUE, cache.extra=src_hash, fig.width=8.5, fig.height=7}
 ci_outputs <- run_all_ci_validation(save_figs = FALSE)
 ```
 
@@ -291,7 +322,7 @@ By Theorem 1 of Møller (1976), under $H_0$ "the failures follow a Weibull proce
 $$D_n = \sup_{x > 0} \left| H_n(x) - \left(1 - e^{-\hat{\beta} x}\right) \right|.$$
 Since $\hat{\beta}$ is fitted on the same data, $D_n$ is smaller than if $\beta$ were known: the Kolmogorov distribution no longer applies, and the test that uses it anyway is called "naive" here. Under $H_0$, the distribution of $D_n$ depends only on $n$, because $\mathcal{E}(\beta)$ is a scale family and $\hat{\beta}$ is equivariant. We therefore approximate it by simulation (Lilliefors correction, 1969): this is what the `LcKS` function of the `KScorrect` package does, with 499 draws per test in the level and power studies, and 4000 for a single test.
 
-```{r q8-sim-gof, cache=TRUE, cache.extra=src_hash}
+```{r q8-sim-gof, results='hide', cache=TRUE, cache.extra=src_hash}
 # Level: M = 2000 replications under H0 (beta = 0.5, 1, 2; E[N(T)] from 5 to 150)
 # Power: M = 1000 replications per alternative and per E[N(T)]
 gof_outputs <- run_all_gof_validation(save_figs = FALSE)
@@ -348,7 +379,7 @@ gof_outputs$plots$p_examples
 
 
 
-Under $H_0$, the points stay inside the band (p-value 0.72). For the log-linear intensity ($\delta = -3$) and for the intensity change ($\rho = 0.25$), some points leave the band and the test rejects (p-values 0.004 and below 0.001).
+Under $H_0$, the points stay inside the band (p-value 0.38). For the log-linear intensity ($\delta = -3$) and for the intensity change ($\rho = 0.25$), some points leave the band and the test rejects (p-values below 0.001 and 0.017).
 
 # Application to Real Data (Proschan, 1963)
 
@@ -357,7 +388,6 @@ Under $H_0$, the points stay inside the band (p-value 0.72). For the log-linear 
 ```{r q9-load-proschan}
 # Boeing 720 fleet data
 df_proschan <- read.csv("data/proschan1963.csv")
-head(df_proschan)
 
 # Horizon of each aircraft: T = T_n, time of its last failure (see below)
 ```
@@ -406,6 +436,14 @@ plot_proschan_beta(res_proschan)
 ```
 
 <!-- 
+TODO (decisions):
+- Order of sections: the code tests the fit first and only estimates the kept segments,
+  but this section comes before the goodness-of-fit test. Swap 4.2 and 4.3, or keep
+  the forward reference above?
+- CI for alpha: the CI for beta is the fixed-T one (chi2(2n), Corollary 3.6, prof's
+  decision), but the CI for alpha is the exact one for fixed n (Proposition 3.21,
+  confint_alpha_exact). Justify this choice in the text, or harmonise.
+
 TODO (interpretation):
 - Does beta = 1 (hPP) belong to the CIs? For which segments not?
 - Compare beta_hat to 1 taking into account the bias of beta_hat with T = T_n.
@@ -417,15 +455,41 @@ TODO (interpretation):
 
 ## Goodness-of-Fit Test and Graphical Diagnostics
 
-<!-- 
-TODO:
-- Apply the goodness-of-fit test to the data of each aircraft.
-- Plot the uniform QQ-plots (U_i^* vs U(0, 1)) for the aircraft with the most observations.
--->
+With $T = T_n$, the last failure gives $Y_n = \ln(T_n / T_n) = 0$ and is removed: Møller's test is applied to the $m = n - 1$ variables $Y_i = \ln(T_n / T_i)$, $i < n$. The p-value is calibrated by Monte Carlo (Lilliefors), as in the simulation study.
 
-```{r q11-proschan-diagnostics}
-# TODO: Graphical diagnostics and p-values of the goodness-of-fit test
+```{r q11-proschan-gof}
+gof_table <- res_proschan[res_proschan$status != "untestable",
+                          c("segment", "n", "D", "p_value", "status")]
+gof_table$m <- gof_table$n - 1
+knitr::kable(
+  gof_table[, c("segment", "n", "m", "D", "p_value", "status")],
+  digits = c(0, 0, 0, 3, 3, 0),
+  col.names = c("Segment", "$n$", "$m = n - 1$", "$D$", "p-value", "Status"),
+  row.names = FALSE,
+  caption = sprintf("Goodness-of-fit test per segment (risk %g%%). Untestable segments (n <= 3) are omitted.",
+                    100 * (1 - CONFIG$conf_level))
+)
 ```
+
+The exponential fractile diagrams below show three segments: `r paste(CONFIG$proschan$examples, collapse = ", ")`. The band is the acceptance region of the calibrated KS test.
+
+```{r q11-proschan-fractiles, fig.width=12, fig.height=4.5}
+plot_proschan_fractiles(segments_proschan, res_proschan)
+```
+
+For each kept segment, the observed number of failures $N_t$ is compared with the fitted cumulative mean $\hat{\Lambda}(t) = (t / \hat{\alpha})^{\hat{\beta}}$.
+
+```{r q11-proschan-counts, fig.width=12, fig.height=9}
+plot_proschan_counts(segments_proschan, res_proschan)
+```
+
+<!-- 
+TODO (interpretation):
+- Which segments are rejected? Is the number of rejections surprising given the number
+  of tests performed at the 5% level?
+- What do the fractile diagrams show for the rejected segment (where do the points leave the band)?
+- How well does Lambda_hat follow N_t on the kept segments?
+-->
 
 
 
@@ -433,16 +497,23 @@ TODO:
 ## Discussion: Is the Weibull Process Appropriate?
 
 <!-- 
-TODO:
-- Interpretation of the results on the fleet.
-- Effect of major overhauls.
-- Proschan's (1963) paradox of mixtures of exponentials.
+TODO (to write):
+- Interpretation of the results on the fleet: can the counting process of each aircraft
+  be modelled by a power law process? Is beta significantly different from 1?
+- Effect of major overhauls: compare the segments before / after MO (few failures after MO).
+- Proschan's (1963) paradox of mixtures of exponentials: per aircraft, close to an hPP,
+  whereas the pooled intervals show a decreasing failure rate. Link with our results.
+- Limits: T = T_n (bias), small samples, multiple testing.
 -->
 
 # Conclusion
 
 <!-- 
-TODO: Overall summary of the theoretical, empirical and applied results over a fixed horizon T.
+TODO (to write): Overall summary of the theoretical, empirical and applied results over a fixed horizon T.
+- Theory: MLE, exact and asymptotic CIs, Møller's goodness-of-fit test.
+- Simulations: convergence of the MLE, coverage of the CIs, level and power of the test.
+- Proschan data: answer to "Can we model the counting process by power law processes?"
+  and CIs for the parameters.
 -->
 
 # References
@@ -451,6 +522,7 @@ TODO: Overall summary of the theoretical, empirical and applied results over a f
 - **Cocozza-Thivent, C. (1997).** *Processus stochastiques et fiabilité des systèmes*, volume 28. Springer.
 - **Cox, D. R. & Lewis, P. A. W. (1966).** *The statistical analysis of series of events*. Methuen, London.
 - **Crow, L. H. (1974).** *Reliability analysis for complex, repairable systems*. Reliability and Biometry: Statistical Analysis of Lifelength, SIAM, pages 379–410.
+- **Duane, J. T. (1964).** *Learning curve approach to reliability monitoring*. *IEEE Transactions on Aerospace*, 2(2):563–566.
 - **Lilliefors, H. W. (1969).** *On the Kolmogorov-Smirnov test for the exponential distribution with mean unknown*. *Journal of the American Statistical Association*, 64, 387–390.
 - **Møller, S. K. (1976).** *The Rasch-Weibull process*. *Scandinavian Journal of Statistics*, pages 107–115.
 - **Proschan, F. (1963).** *Theoretical explanation of observed decreasing failure rate*. *Technometrics*, 5(3):375–383.
