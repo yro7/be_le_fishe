@@ -1,61 +1,120 @@
 % ============================================================================
-% Section 4: Results (numerical validation + real-data interpretation)
-% Guidelines checklist for Figures & Tables:
-%   - Table captions go ABOVE tables; Figure captions go BELOW figures.
-%   - Refer to every figure/table in the text by number in the PRESENT tense
-%     (e.g., "Figure~\ref{fig:conv_ps} shows..." — NEVER "the figure below").
-%   - State the actual result/insight rather than empty descriptions.
-%   - Use English number formatting (1,253.45 or 1 253.45, never decimal comma).
-%   - Ensure all labels inside figures are in English and legible at print size!
+% Section 4: Numerical Validation and Application to Boeing 720 Data
 % ============================================================================
 \section{Numerical Validation and Application to Boeing 720 Data}
 \label{sec:results}
 
-\todo{Opening transition introducing the simulation setup (parameters, number of Monte Carlo replications, horizon $T$) and the empirical dataset.}
+Building on the inference framework of Section~\ref{sec:methods}, we validate the finite-sample properties of the estimators, confidence intervals, and goodness-of-fit test through Monte Carlo experiments and apply the complete pipeline to the Boeing~720 dataset of Proschan~\cite{proschan1963}. Unless stated otherwise, trajectories are simulated on $[0, T]$ via the time-change method with $\alpha = \ValAlphaTrue$ and $\beta = \ValBetaTrue$ (wear-out regime). Estimation and interval validation use $M = \ValMleM$ replications per horizon; the goodness-of-fit study uses $M = \ValGofMLevel$ replications under $\mathcal{H}_0$ and $M = \ValGofMPower$ per alternative, with $B = \ValGofB$ Lilliefors draws (cached per sample size $m$) in R via the \texttt{KScorrect} package~\cite{lilliefors1969}.
 
-\subsection{Convergence of the Maximum Likelihood Estimators}
+\subsection{Convergence and Finite-Sample Bias of the MLE}
 \label{subsec:res_mle}
 
-% --- Example Figure (caption BELOW figure) ---
-% Replace the placeholder text and uncomment/adapt for your figures in ../figures/.
-As shown in Figure~\ref{fig:example_conv}, \todo{state the main quantitative finding directly (e.g., both $\hat{\beta}_T$ and $\hat{\alpha}_T$ converge toward their true values as $T$ increases, while $\hat{\alpha}_T$ exhibits a slower logarithmic rate).}
+Theorem~\ref{thm:mle_as} establishes almost-sure convergence of $(\hat{\alpha}_T, \hat{\beta}_T)$ as $T \to \infty$. Across three simulated paths in Figure~\ref{fig:conv_ps}, $\hat{\beta}_t$ narrows from $[1.15, 1.93]$ at $t = 10$ ($28$--$34$ events) to $[1.45, 1.51]$ at $t = 200$ ($2,820$--$2,890$ events), whereas $\hat{\alpha}_t$ still spans $[0.85, 1.03]$ at $t = 200$ due to its slower logarithmic rate. Across $M = \ValMleM$ replications at $T = 10, 25, 60$, and $150$ ($\mathbb{E}[N_T] \approx \ValMeanNTen, \ValMeanNTwentyFive, \ValMeanNSixty$, and $\ValMeanNHundredFifty$), the standardized shape statistic $Z_\beta(T) = \sqrt{N_T}(\hat{\beta}_T/\beta - 1)$ shifts from mean $\ValZbetaMeanTen$ and standard deviation $\ValZbetaSdTen$ at $T = 10$ to mean $\ValZbetaMeanMax$ and standard deviation $\ValZbetaSdMax$ at $T = 150$ (see Figure~\ref{fig:norm_beta} in Appendix~\ref{app:extra_results}). For the scale parameter, Figure~\ref{fig:norm_alpha} confirms that $Z_\alpha(T) = \frac{\sqrt{N_T}}{\ln T}(\hat{\alpha}_T/\alpha - 1)$ converges more slowly (skewness $\ValZalphaSkewTen$ at $T = 10$ vs.\ $\ValZalphaSkewMax$ at $T = 150$); omitting the $\ln T$ divisor inflates the empirical variance as $(\ln T)^2$ ($\ValZalphaNaiveVarTen, \ValZalphaNaiveVarTwentyFive, \ValZalphaNaiveVarSixty$, and $\ValZalphaNaiveVarMax$ vs.\ $(\ln T)^2 \approx \ValLogTSqTen, \ValLogTSqTwentyFive, \ValLogTSqSixty$, and $\ValLogTSqMax$), whereas $Z_\alpha(T)$ stabilizes between $\ValZalphaVarMin$ and $\ValZalphaVarMax$.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.88\textwidth]{fig01_convergence_ps.png}
-  \caption{Example placeholder: Almost-sure convergence of the MLEs $\hat{\beta}_T$ and $\hat{\alpha}_T$ as a function of the observation horizon $T$. \todo{Replace with English-labeled figure and self-explanatory caption.}}
-  \label{fig:example_conv}
+  \begin{minipage}[t]{0.485\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{fig01_convergence_ps.png}
+    \caption[Almost-sure convergence of $\hat{\beta}_t$ and $\hat{\alpha}_t$]{Trajectory-wise convergence of $\hat{\beta}_t$ (top) and $\hat{\alpha}_t$ (bottom) toward $\beta = 1.5$ and $\alpha = 1$ over $t \in (0, 200]$.}
+    \label{fig:conv_ps}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[t]{0.485\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{fig03_normalite_alpha_vitesse_log.png}
+    \caption[Asymptotic normality and $\ln T$ rate of $\hat{\alpha}_T$]{Empirical densities of $Z_\alpha(T)$ against $\mathcal{N}(0, 1)$ (top) and variance with and without $\ln T$ scaling (bottom).}
+    \label{fig:norm_alpha}
+  \end{minipage}
 \end{figure}
 
-\subsection{Validation of Confidence Intervals}
+In the joint limit (see Figure~\ref{fig:joint_deg} in Appendix~\ref{app:extra_results}), empirical correlations reach $\ValCorrLogMax$ and $\ValCorrLinMax$ at $T = 150$, confirming rank-$1$ degeneracy where overestimating $\beta$ forces overestimation of $\alpha$. As predicted by Proposition~\ref{prop:exact_beta} (see Figure~\ref{fig:bias_beta} in Appendix~\ref{app:extra_results}), the raw MLE $\hat{\beta}_T$ carries a $\ValBiasRawTen\%$ relative bias at $T = 10$ against $\ValBiasUnbTen\%$ for the unbiased estimator $\tilde{\beta}_T = \frac{N_T - 1}{N_T}\hat{\beta}_T$; both drop below $1\%$ once $\mathbb{E}[N_T] \ge \ValMeanNTwentyFive$.
+
+\subsection{Empirical Coverage of Confidence Intervals}
 \label{subsec:res_ci}
 
-\todo{Report empirical coverage probabilities and interval widths for exact vs.\ asymptotic confidence intervals across values of $T$ and $\beta$.}
+We evaluate $95\%$ confidence intervals ($\delta = 0.05$) from $T = 3$ ($\mathbb{E}[N_T] \approx \ValMeanNThree$) to $T = 150$ ($\mathbb{E}[N_T] \approx \ValMeanNHundredFifty$), with a Monte Carlo standard error near $\pm 1$ percentage point. Figure~\ref{fig:ci_beta} shows that the exact $\chi^2(2N_T)$ interval for $\beta$ (Corollary~\ref{cor:exact_ci_beta}) covers $\ValCovBetaExactMin\%$--$\ValCovBetaExactMax\%$ at every horizon, including $T = 3$ ($\ValCovBetaExactThree\%$), whereas the asymptotic Gaussian interval (Corollary~\ref{cor:asymp_ci}) fluctuates slightly at small horizons ($\ValCovBetaAsympThree\%$ at $T = 3$, $\ValCovBetaAsympFive\%$ at $T = 5$) and matches the exact bounds for $T \ge 10$ (see Figure~\ref{fig:ci_segments} in Appendix~\ref{app:extra_results}, where the exact and asymptotic intervals miss $\ValCiSegExactMisses$ and $\ValCiSegAsympMisses$ times over $45$ replications at $T = 5$).
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[t]{0.485\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{fig06_couverture_largeur_beta.png}
+    \caption[Empirical coverage and mean width of 95\% CIs for $\beta$]{Empirical coverage (top) and mean width (bottom) of exact $\chi^2(2N_T)$ and asymptotic Gaussian 95\% CIs for $\beta = 1.5$.}
+    \label{fig:ci_beta}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[t]{0.485\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{fig07_couverture_largeur_alpha.png}
+    \caption[Empirical coverage and mean width of 95\% CIs for $\alpha$]{Empirical coverage (top) and mean width (bottom) of log-exponential and linear 95\% CIs for $\alpha = 1$.}
+    \label{fig:ci_alpha}
+  \end{minipage}
+\end{figure}
+
+For $\alpha$, Figure~\ref{fig:ci_alpha} reveals a clear advantage for the log-exponential interval of Corollary~\ref{cor:asymp_ci}, which maintains $\ValCovAlphaLogMin\%$--$\ValCovAlphaLogMax\%$ coverage and strictly positive bounds. By contrast, the linear interval under-covers at small horizons ($\ValCovAlphaLinThree\%$ at $T = 3$, $\ValCovAlphaLinFive\%$ at $T = 5$, and $\ValCovAlphaLinTen\%$ at $T = 10$) and produces negative lower bounds in $\ValNegAlphaLinThree\%$ of replications at $T = 3$ and $\ValNegAlphaLinFive\%$ at $T = 5$. Both intervals match in width by $T = 40$ ($\mathbb{E}[N_T] \approx \ValMeanNForty$), yet $\alpha$ remains far less precisely bracketed than $\beta$: at $T = 150$, mean CI width is $\ValWidthAlphaLogMax$ for $\alpha = \ValAlphaTrue$ versus $\ValWidthBetaExactMax$ for $\beta = \ValBetaTrue$.
 
 \subsection{Level and Power of the Goodness-of-Fit Test}
 \label{subsec:res_gof}
 
-\todo{Report empirical Type~I error (level) under the power law null hypothesis and statistical power against alternative intensities.}
+Figure~\ref{fig:gof_level} validates M{\o}ller's goodness-of-fit test (Theorem~\ref{thm:moller}) at level $\delta = 0.05$ for $\beta \in \{0.5, 1, 2\}$ and $\mathbb{E}[N_T] \in \{5, 10, 20, 40, 80, 150\}$. Ignoring parameter-estimation shrinkage renders the naive Kolmogorov--Smirnov test overly conservative (rejection $\le \ValGofNaiveMaxRej\%$, with $\ValGofNaivePAboveNine\%$ of $p$-values above $0.9$), whereas Lilliefors calibration~\cite{lilliefors1969} holds rejection rates between $\ValGofCalMinRej\%$ and $\ValGofCalMaxRej\%$ across all $\ValGofNConfigs$ configurations—all inside the $95\%$ Monte Carlo band—and yields uniform $p$-values on $[0, 1]$.
+
+\begin{figure}[ht!]
+  \centering
+  \includegraphics[width=0.62\textwidth]{fig09_niveau_test_adequation.png}
+  \caption[Empirical level and $p$-value distribution under $\mathcal{H}_0$]{Empirical rejection rate at level $\delta = 0.05$ across $\beta \in \{0.5, 1, 2\}$ (top) and pooled $p$-value densities at $\mathbb{E}[N_T] = 20$ (bottom) for calibrated~\cite{lilliefors1969} versus naive Kolmogorov tests.}
+  \label{fig:gof_level}
+\end{figure}
+
+Figure~\ref{fig:gof_power} evaluates power against Cox--Lewis log-linear intensities $\lambda(t) = c\,e^{\delta_{\mathrm{LL}} t/T}$~\cite{cox1966}, step changes by factor $\rho$ at $T/2$, and Weibull renewals of shape $k$ and unit mean~\cite{moller1976}. Decreasing alternatives ($\delta_{\mathrm{LL}} = -3$, $\rho = 0.25$) achieve $\ValPowDecLLForty\%$ and $\ValPowDecStepForty\%$ power at $\mathbb{E}[N_T] = 40$ and nearly $100\%$ at $150$, whereas increasing alternatives ($\delta_{\mathrm{LL}} \in \{2, 4\}$, $\rho = 4$) require larger counts ($\ValPowIncMinForty\%$--$\ValPowIncMaxForty\%$ at $40$; $\ValPowIncMinMax\%$--$\ValPowIncMaxMax\%$ at $150$). Under Weibull renewal, $k = 0.5$ plateaus near $\ValPowWeibHalfMax\%$, while regular renewals ($k \in \{2, 3\}$) yield $0\%$ rejection everywhere because sub-Poisson spacing pushes arrival times toward $iT/n$ and shrinks $D_n$, a limitation invisible to marginal tests on $Y_i$ (representative fractile plots appear in Figure~\ref{fig:gof_fractiles} of Appendix~\ref{app:extra_results}).
+
+\begin{figure}[ht!]
+  \centering
+  \includegraphics[width=0.78\textwidth]{fig10_puissance_test_adequation.png}
+  \caption[Empirical power against out-of-model alternatives]{Empirical rejection rate of the calibrated goodness-of-fit test ($\delta = 0.05$) against Cox--Lewis log-linear intensities~\cite{cox1966} (left), step-change intensities at $T/2$ (center), and Weibull renewal processes (right).}
+  \label{fig:gof_power}
+\end{figure}
 
 \subsection{Case Study: Boeing 720 Air-Conditioning Failures}
 \label{subsec:res_proschan}
 
-% --- Example Table (caption ABOVE table) ---
-Table~\ref{tab:proschan_summary} summarizes the parameter estimates and goodness-of-fit outcomes for the Boeing 720 fleet analyzed by Proschan \cite{proschan1963}. \todo{Interpret the results concretely: which aircraft follow a power law process, whether ageing ($\beta > 1$) or reliability growth ($\beta < 1$) is observed, and what this implies for maintenance.}
+Proschan~\cite{proschan1963} reported failure intervals (in operating hours) for $13$ Boeing~720 aircraft, splitting four units at major overhauls (MO) into $17$ independent segments with clocks reset to zero. Since post-failure censoring times are absent, we take $T = T_n$ rather than discarding events on small samples ($4$ aircraft have fewer than $10$ failures). As detailed in Section~\ref{subsec:ci}, this failure-terminated horizon replaces $\chi^2(2n)$ by $\chi^2(2n - 2)$~\cite{cocozza1997}, inflating $\mathbb{E}[\hat{\beta}_T]$ to $\frac{n}{n-2}\beta$ ($n \ge 3$) and lowering actual $95\%$ coverage of the fixed-$T$ CI for $\beta$ to $91.8\%$ ($n = 6$), $93.6\%$ ($n = 12$), and $94.5\%$ ($n = 30$), whereas M{\o}ller's test remains exact on $m = n - 1$ variables once $Y_n = 0$ is omitted~\cite{moller1976}. We test goodness of fit first (marking segments with $n \le 3$ as untestable) and estimate parameters only on retained segments, pairing the fixed-$T$ $\chi^2(2n)$ interval for $\beta$ with the time-unit-invariant fixed-$n$ exact interval for $\alpha$~\cite{cocozza1997}.
 
-\begin{table}[htbp]
+\begin{table}[ht!]
   \centering
-  \caption[Summary of MLE estimates and goodness-of-fit results for Boeing 720 aircraft]{Summary of MLE estimates, 95\% confidence intervals, and goodness-of-fit $p$-values for selected Boeing 720 aircraft (data from \cite{proschan1963}).}
-  \label{tab:proschan_summary}
-  \begin{tabular}{@{}lcccc@{}}
-    \toprule
-    \textbf{Aircraft} & \textbf{Failures $n$} & $\hat{\beta}_T$ (95\% CI) & $\hat{\alpha}_T$ (95\% CI) & \textbf{GoF $p$-value} \\
-    \midrule
-    Plane 7907 & \todo{--} & \todo{--} & \todo{--} & \todo{--} \\
-    Plane 7909 & \todo{--} & \todo{--} & \todo{--} & \todo{--} \\
-    \bottomrule
-  \end{tabular}
+  \caption[Goodness-of-fit test results for Boeing 720 segments]{Goodness-of-fit outcomes for the $\ValProschanNTestable$ testable Boeing~720 segments at level $\delta = 0.05$ ($B = \ValGofB$ Lilliefors draws, data from~\cite{proschan1963}; untestable segments \texttt{7910 MO}, \texttt{7911 MO}, and \texttt{7917} omitted).}
+  \label{tab:proschan_gof}
+  \footnotesize
+  \renewcommand{\arraystretch}{0.88}
+  \input{tables/proschan_gof}
 \end{table}
 
-% --- Transition to Section 5 ---
-\todo{Add a 1-sentence transition leading into the synthesis and outlook in Section~\ref{sec:conclusion}.}
+Table~\ref{tab:proschan_gof} shows that $\ValProschanNKept$ of the $\ValProschanNTestable$ testable segments are retained ($p = \ValProschanKeptPMin$ to $\ValProschanKeptPMax$), with only \texttt{7907} ($n = \ValProschanRejN$, $D_{\ValProschanRejM} = \ValProschanRejD$, $p = \ValProschanRejP$) rejected at the $5\%$ level—consistent with $0.05 \times \ValProschanNTestable = \ValProschanExpFP$ expected false positives under a global null hypothesis. In Figure~\ref{fig:proschan_fractiles}, \texttt{7907} exits the upper $95\%$ acceptance band at its smallest quantile, \texttt{7912} ($p = \ValProschanPBorder$) hugs the lower edge without crossing, and \texttt{7913} ($p = \ValProschanPGood$) follows the diagonal closely.
+
+\begin{figure}[ht!]
+  \centering
+  \includegraphics[width=0.80\textwidth]{fig14_proschan_fractiles.png}
+  \caption[Exponential fractile diagrams for three Boeing 720 segments]{Exponential fractile diagrams for segments \texttt{7907} (rejected), \texttt{7912} (borderline kept), and \texttt{7913} (kept) with calibrated $95\%$ acceptance bands (data from~\cite{proschan1963}).}
+  \label{fig:proschan_fractiles}
+\end{figure}
+
+Table~\ref{tab:proschan_fit} and Figure~\ref{fig:proschan_beta} summarize parameter estimates across the $\ValProschanNKept$ kept segments (with cumulative count fits shown in Figure~\ref{fig:proschan_counts} of Appendix~\ref{app:extra_results}). Across kept segments, $\ValProschanNKeptHpp$ include $\beta = 1$ inside their $95\%$ CI, matching a homogeneous Poisson process. Only \texttt{7912} ($\hat{\beta}_T = \ValProschanBetaA$, CI $\ValProschanBetaACi$) and \texttt{8044} ($\hat{\beta}_T = \ValProschanBetaB$, CI $\ValProschanBetaBCi$) lie slightly above $1$, and both lower bounds sit within the upward shift induced by $T = T_n$ (coverage $\approx 93.6\%$ at $n = 12$). Comparing pre- and post-MO pairs (\texttt{7908}, \texttt{7909}) reveals no regime change, though post-MO samples are small ($n = 3$ to $10$).
+
+\begin{table}[ht!]
+  \centering
+  \caption[Maximum likelihood estimates and 95\% CIs for Boeing 720 segments]{Maximum likelihood estimates and $95\%$ confidence intervals for the $\ValProschanNSeg$ Boeing~720 segments (MO: post-major-overhaul; data from~\cite{proschan1963}).}
+  \label{tab:proschan_fit}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{0.88}
+  \input{tables/proschan_fit}
+\end{table}
+
+\begin{figure}[ht!]
+  \centering
+  \includegraphics[width=0.64\textwidth]{fig12_proschan_beta.png}
+  \caption[Estimated shape parameter $\hat{\beta}_T$ per Boeing 720 segment]{Point estimates $\hat{\beta}_T$ and $95\%$ confidence intervals across all $\ValProschanNSeg$ Boeing~720 segments relative to the homogeneous Poisson baseline $\beta = 1$ (dashed line; data from~\cite{proschan1963}).}
+  \label{fig:proschan_beta}
+\end{figure}
+
+Crucially, these per-aircraft findings resolve Proschan's mixture paradox~\cite{proschan1963}: individual units behave nearly as constant-rate hPPs ($\beta \approx 1$) with strongly heterogeneous scale parameters $\hat{\alpha}_T$ spanning $\ValProschanAlphaMin~\text{h}$ (\texttt{7908 MO}) to $\ValProschanAlphaMax~\text{h}$ (\texttt{8044}), so pooling intervals across aircraft creates a spurious decreasing failure rate. Section~\ref{sec:conclusion} synthesizes these theoretical, numerical, and empirical conclusions.

@@ -1,24 +1,15 @@
 % ============================================================================
 % Section 5: Conclusion
-% Guidelines checklist (6 points):
-%   1. Recap the aim of the project
-%   2. Recap the main methods and results (theoretical + numerical + real data)
-%   3. Compare with past studies (e.g., Proschan 1963 / Cocozza-Thivent 1997)
-%   4. Limitations of the study (e.g., minimal repair assumption, finite-sample bias)
-%   5. Potential future studies / lines of investigation
-%   6. Practical implications (reliability engineering, maintenance scheduling)
 % ============================================================================
 \section{Conclusion}
 \label{sec:conclusion}
 
-% --- 1 & 2. Recap aim, methods, and main results ---
-\todo{Summarize the goal of the project, the theoretical inference tools studied, the key findings of the Monte Carlo validation, and the conclusions drawn on the Boeing 720 dataset.}
+This study investigated fixed-horizon statistical inference and goodness-of-fit testing for the power law process in repairable-system reliability. Combining the exact pivotal theory and asymptotic results of Cocozza-Thivent~\cite{cocozza1997} with the exponential transformation test of M{\o}ller~\cite{moller1976}, we built a unified estimation, interval-quantification, and validation framework, verified its finite-sample properties via Monte Carlo simulation, and applied it to the Boeing 720 air-conditioning failure dataset of Proschan~\cite{proschan1963}.
 
-% --- 3. Comparison with past studies ---
-\todo{Briefly compare your findings on the Boeing 720 fleet with Proschan's original observations \cite{proschan1963} (e.g., individual aircraft behavior vs.\ pooled fleet decreasing failure rate).}
+Our theoretical and numerical findings clarify the strengths and boundaries of fixed-horizon inference. Maximum likelihood estimators $\hat{\beta}_T$ and $\hat{\alpha}_T$ are strongly consistent, yet converge at markedly different rates: $\hat{\beta}_T$ converges at rate $\sqrt{N_T}$ and its exact $\chi^2(2N_T)$ confidence interval achieves nominal $95\%$ coverage even at $\mathbb{E}[N_T] \approx 5$, whereas $\hat{\alpha}_T$ suffers an additional $\ln T$ slowdown and strong asymptotic collinearity with $\hat{\beta}_T$. As a result, confidence intervals for $\alpha$ remain wide even after nearly two thousand events, and the log-exponential interval is strictly preferable to the linear Gaussian form, which under-covers and produces negative lower bounds on small samples. For model validation, Lilliefors Monte Carlo calibration~\cite{lilliefors1969} is essential: it restores the nominal $5\%$ Type~I error and uniform $p$-value distribution where the uncalibrated Kolmogorov--Smirnov test rejects under $1\%$ of null trajectories, while delivering high power against decreasing-rate alternatives and log-linear or step-change departures.
 
-% --- 4. Limitations ---
-\todo{Discuss key limitations (e.g., negligible repair times, minimal-repair assumption, sensitivity to small sample sizes $N_T$, or fixed-horizon truncation effects).}
+On the Boeing 720 fleet, our analysis confirms and sharpens Proschan's classical conclusion~\cite{proschan1963} using formal point-process inference rather than pooled inter-arrival diagnostics. In total, $\ValProschanNKept$ of the $\ValProschanNTestable$ testable aircraft segments are retained by M{\o}ller's test at the $5\%$ level, with the single rejection (\texttt{7907}, $p = \ValProschanRejP$) consistent with multiple-testing variability. Among the $\ValProschanNKept$ kept segments, $\ValProschanNKeptHpp$ include $\beta = 1$ within their $95\%$ confidence interval, while the remaining two borderline cases (\texttt{7912} and \texttt{8044}) are partly explained by the upward bias of failure-terminated horizons. Crucially, the fitted scale parameters $\hat{\alpha}_T$ span a sevenfold range ($\ValProschanAlphaMin~\text{h}$ to $\ValProschanAlphaMax~\text{h}$), confirming that the apparent decreasing failure rate reported on pooled fleet intervals is a heterogeneity artifact rather than physical reliability growth.
 
-% --- 5 & 6. Future work & practical implications ---
-\todo{Propose future lines of investigation (e.g., imperfect repair models such as Brown--Proschan or ARA models, Bayesian inference, or covariate-dependent intensities) and state the practical implications for predictive maintenance.}
+Three methodological limitations temper these conclusions. First, the power law process assumes minimal repair with negligible repair duration, an idealization that cannot distinguish partial restoration from full component replacement during major overhauls. Second, because Proschan's records omit post-failure censoring times, setting $T = T_n$ turns a fixed-horizon scheme into a failure-truncated one, inflating $\hat{\beta}_T$ by factor $n/(n - 2)$ and narrowing small-sample coverage, while post-overhaul segments ($n = 3$ to $10$) remain too short to detect subtle aging trends. Third, as demonstrated in our power study, M{\o}ller's test relies solely on the marginal distribution of $\ln(T/T_i)$ and has zero power against regular renewal processes ($k > 1$).
+
+Future work could address these gaps along four directions: (i) replacing the minimal-repair assumption with imperfect-repair or virtual-age models to quantify overhaul effectiveness directly; (ii) developing Bayesian hierarchical models with informative priors to pool strength across aircraft without conflating scale heterogeneity with time trends; (iii) incorporating operational covariates such as flight cycles or climate profiles into the intensity function; and (iv) pairing M{\o}ller's marginal test with serial-dependence diagnostics (such as Laplace or dispersion tests) to detect regular renewal behavior. For reliability engineering practice, our results carry two direct prescriptions: fleet maintenance policies should never aggregate event times across heterogeneous units without testing homogeneity first, and maintenance intervals derived from $\hat{\alpha}_T$ must account for its logarithmic estimation uncertainty alongside the shape parameter $\hat{\beta}_T$.
