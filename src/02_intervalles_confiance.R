@@ -295,7 +295,7 @@ plot_ci_segments_beta <- function(ci_res, T_target = CONFIG$ci$T_segments,
 
 # 4. main
 
-run_all_ci_validation <- function(save_figs = TRUE, output_dir = "figures") {
+run_all_ci_validation <- function(save_figs = TRUE, output_dir = "report/figures") {
   cat("=====================================\n")
   cat("🐟 CI validation\n")
   cat("=====================================\n\n")

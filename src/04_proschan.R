@@ -191,7 +191,7 @@ plot_proschan_fractiles <- function(segments, res, examples = CONFIG$proschan$ex
 
 # 4. main
 
-run_proschan <- function(save_figs = TRUE, output_dir = "figures") {
+run_proschan <- function(save_figs = TRUE, output_dir = "report/figures") {
   cat("BE Poisson: Proschan (1963) data\n")
 
   if (save_figs && !dir.exists(output_dir)) {

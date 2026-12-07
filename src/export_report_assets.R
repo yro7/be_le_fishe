@@ -3,7 +3,7 @@
 # Single-source-of-truth pipeline:
 #   src/*.R + data/proschan1963.csv
 #     -> data/generated/*.csv, pipeline_results.rds
-#     -> figures/fig00..fig14.png
+#     -> report/figures/fig00..fig14.png
 #     -> report/tables/proschan_gof.tex, proschan_fit.tex
 #     -> report/generated/metrics.tex (LaTeX macros synced with prose)
 # ==============================================================================
@@ -21,7 +21,7 @@ source("src/03_test_adequation.R")
 source("src/04_proschan.R")
 
 dir.create("data/generated", showWarnings = FALSE, recursive = TRUE)
-dir.create("figures", showWarnings = FALSE, recursive = TRUE)
+dir.create("report/figures", showWarnings = FALSE, recursive = TRUE)
 dir.create("report/tables", showWarnings = FALSE, recursive = TRUE)
 dir.create("report/generated", showWarnings = FALSE, recursive = TRUE)
 
@@ -57,15 +57,15 @@ p_Lambda <- ggplot(df_model, aes(t, Lambda, color = beta)) +
 
 p_model <- (p_lambda | p_Lambda) + plot_layout(guides = "collect") &
   theme(legend.position = "bottom")
-ggsave("figures/fig00_plp_model.png", p_model, width = 10, height = 4.2, dpi = 250)
+ggsave("report/figures/fig00_plp_model.png", p_model, width = 10, height = 4.2, dpi = 250)
 
 # ------------------------------------------------------------------------------
 # 1-4. Execute simulation studies and Proschan empirical analysis
 # ------------------------------------------------------------------------------
-mle_out      <- run_all_illustrations(save_figs = TRUE, output_dir = "figures")
-ci_out       <- run_all_ci_validation(save_figs = TRUE, output_dir = "figures")
-gof_out      <- run_all_gof_validation(save_figs = TRUE, output_dir = "figures")
-proschan_out <- run_proschan(save_figs = TRUE, output_dir = "figures")
+mle_out      <- run_all_illustrations(save_figs = TRUE, output_dir = "report/figures")
+ci_out       <- run_all_ci_validation(save_figs = TRUE, output_dir = "report/figures")
+gof_out      <- run_all_gof_validation(save_figs = TRUE, output_dir = "report/figures")
+proschan_out <- run_proschan(save_figs = TRUE, output_dir = "report/figures")
 
 # ------------------------------------------------------------------------------
 # 5. Export generated datasets (CSV + compact RDS)
@@ -307,6 +307,6 @@ writeLines(metric_lines, "report/generated/metrics.tex")
 
 cat("\nPipeline export completed:\n")
 cat("  - data/generated/*.csv & pipeline_results.rds\n")
-cat("  - figures/fig00..fig14.png\n")
+cat("  - report/figures/fig00..fig14.png\n")
 cat("  - report/tables/proschan_gof.tex & proschan_fit.tex\n")
 cat("  - report/generated/metrics.tex (", length(metrics), " macros)\n", sep = "")

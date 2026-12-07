@@ -310,7 +310,7 @@ plot_gof_examples <- function(ex = CONFIG$gof$examples, T_alt = CONFIG$gof$T_alt
 }
 
 
-run_all_gof_validation <- function(save_figs = TRUE, output_dir = "figures",
+run_all_gof_validation <- function(save_figs = TRUE, output_dir = "report/figures",
                                    M_level = CONFIG$gof$M_level,
                                    M_power = CONFIG$gof$M_power,
                                    B = CONFIG$gof$B) {

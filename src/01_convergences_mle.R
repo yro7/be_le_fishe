@@ -361,7 +361,7 @@ plot_finite_sample_bias <- function(mc_df, beta_true = CONFIG$model$beta_true) {
   return(p_bias)
 }
 
-run_all_illustrations <- function(save_figs = TRUE, output_dir = "figures") {
+run_all_illustrations <- function(save_figs = TRUE, output_dir = "report/figures") {
   cat("Illustrations of MLE convergence\n")
   
   if (save_figs && !dir.exists(output_dir)) {
