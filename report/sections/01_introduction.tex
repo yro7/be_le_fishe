@@ -1,31 +1,20 @@
 % ============================================================================
 % Section 1: Introduction (starts on Page 1)
-%
-% Guidelines checklist (5 steps & tenses):
-%   1. Background / Context (broad -> specific, do NOT mention your study yet) [Present]
-%   2. Literature review / Previous work (+ IEEE citations, paraphrase only)   [Past simple / Present perfect]
-%   3. Research gap (what remains to be studied / why this work matters)       [Present / Present perfect]
-%   4. Aim of the study (+ brief overview of system, parameters, methods)      [Present simple / Past simple]
-%   5. Outline of the report (NO "will" -> use Present tense!)                 [Present]
 % ============================================================================
 \section{Introduction}
 \label{sec:introduction}
 
 % --- 1. Background (Present) ---
-\todo{Write 1--2 paragraphs introducing repairable systems in reliability theory, minimal repair, and why constant-rate models (homogeneous Poisson processes) are insufficient when systems age or improve.}
+Industrial systems such as aircraft subsystems, turbines, and power networks undergo repeated failures and maintenance over their operational lifetime. Under \emph{minimal repair}, each intervention restores the unit to the exact state it occupied immediately before failure, with negligible repair duration compared with operating time. Consequently, failure instants form a counting process whose failure rate depends on cumulative system age rather than on the time elapsed since the last repair. The homogeneous Poisson process (hPP) assumes a constant intensity and therefore models a system that neither ages nor improves. Real equipment rarely behaves stationarily: early defects cause decreasing failure rates once corrected (\emph{burn-in} or \emph{reliability growth}), whereas mechanical degradation causes accelerating failures (\emph{wear-out}). Capturing both regimes within one parsimonious model requires an inhomogeneous Poisson process (iPP) that retains the hPP as a special case.
 
 % --- 2. Previous work (Past simple / Present perfect, paraphrased + IEEE citations) ---
-\todo{Summarize the relevant literature: Cocozza-Thivent \cite{cocozza1997} formalized statistical inference for the power law process, M{\o}ller \cite{moller1976} derived an exact goodness-of-fit framework, and Proschan \cite{proschan1963} published the classic Boeing 720 air-conditioning failure dataset.}
+The power law process (PLP), also called the Weibull process, has become a standard parametric iPP in reliability engineering because it describes decreasing, constant, and increasing intensities using two parameters. Cocozza-Thivent~\cite{cocozza1997} formalized statistical inference for this process under fixed-horizon and failure-truncated observation, deriving closed-form maximum likelihood estimators (MLEs), exact conditional distributions, asymptotic limits, and confidence intervals. M{\o}ller~\cite{moller1976} introduced an exact scale-free characterization of the PLP that reduces goodness-of-fit testing to checking univariate exponentiality, while Lilliefors~\cite{lilliefors1969} showed that estimating parameters from the test sample invalidates classical Kolmogorov--Smirnov critical values and requires Monte Carlo calibration. In empirical reliability, Proschan~\cite{proschan1963} published Boeing~720 air-conditioning failure records and demonstrated how pooling heterogeneous units creates an apparent decreasing failure rate, while Cox and Lewis~\cite{cox1966} studied competing log-linear trend models.
 
 % --- 3. Research gap / Motivation (Present / Present perfect) ---
-\todo{State the practical gap/challenge: asymptotic properties and finite-sample behavior (bias, coverage, test power) require careful theoretical verification and numerical validation before applying the model to real fleet data.}
+Although asymptotic theory guarantees consistency and Gaussian limits as the horizon grows, finite-sample inference presents subtle pitfalls. At short horizons, the shape MLE exhibits positive bias, the scale MLE converges more slowly due to a logarithmic divisor in the horizon, and linear asymptotic confidence intervals can suffer severe under-coverage or negative lower bounds. Furthermore, uncalibrated Kolmogorov--Smirnov tests remain overly conservative and lose power against non-power-law alternatives such as log-linear trends, overhaul intensity jumps, and renewal processes. Systematic numerical verification is therefore essential before interpreting estimates on real fleet data.
 
 % --- 4. Aim of the study (Present simple) ---
-\todo{State clearly what this project aims to do (theoretical inference under fixed horizon $T$, numerical validation of MLE convergence, confidence intervals, goodness-of-fit test, and application to the Boeing 720 dataset).}
+This study investigates statistical inference and model validation for the power law process over a fixed time horizon $[0, T]$. We present the exact and asymptotic theory for parameter estimation and confidence intervals, formulate a Lilliefors-calibrated goodness-of-fit test, validate finite-sample bias, convergence rates, coverage, and test power via Monte Carlo simulations, and analyze the Boeing~720 dataset~\cite{proschan1963} to assess per-aircraft conformity to the PLP.
 
-% --- 5. Outline of the report (Present tense — NEVER use "will") ---
-The remainder of this report is organized as follows.
-Section~\ref{sec:model} introduces the power law process and its physical interpretation in reliability.
-Section~\ref{sec:methods} presents the theoretical derivation of the maximum likelihood estimators, confidence intervals, and goodness-of-fit test.
-Section~\ref{sec:results} reports the numerical validation experiments and the empirical analysis of the Boeing 720 dataset.
-Finally, Section~\ref{sec:conclusion} summarizes the main findings, discusses limitations, and suggests directions for future work.
+% --- 5. Outline of the report (Present tense) ---
+The remainder of this report is organized as follows. Section~\ref{sec:model} introduces the power law process, interprets its parameters, and formalizes the fixed-horizon observation scheme. Section~\ref{sec:methods} presents the maximum likelihood estimators, exact and asymptotic confidence intervals, and the goodness-of-fit and simulation procedures. Section~\ref{sec:results} reports the Monte Carlo validation studies and the Boeing~720 empirical analysis. Section~\ref{sec:conclusion} summarizes our findings, discusses limitations, and outlines future directions. Appendices~\ref{app:proofs} and~\ref{app:extra_results} collect detailed mathematical proofs and supplementary numerical diagnostics.

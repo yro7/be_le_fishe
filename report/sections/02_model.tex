@@ -1,25 +1,19 @@
 % ============================================================================
 % Section 2: Description of the mathematical model
-% Guidelines:
-%   - Choose an appropriate, descriptive section title (edit below if needed).
-%   - Include a smooth transition from Section 1 and toward Section 3.
-%   - Maths writing rules:
-%       * Never start a sentence with a mathematical symbol.
-%       * Separate distinct formulas with words (e.g., "where q < p").
-%       * Capitalize Definition 2.1, Theorem 3.1, Figure 1, Section 2.
-%       * Avoid "get", "obtain", "shall", contractions, and filler phrases.
 % ============================================================================
 \section{The Power Law Process Model}
 \label{sec:model}
 
-\todo{Opening transition sentence connecting the reliability motivation from Section~\ref{sec:introduction} to the mathematical formulation of the power law process.}
+Building on the minimal-repair motivation in Section~\ref{sec:introduction}, we define the power law process mathematically and formalize the fixed-horizon observation scheme.
 
 \subsection{Definition and Minimal-Repair Interpretation}
 \label{subsec:model_def}
 
+Let $N = (N_t)_{t \ge 0}$ denote a counting process recording cumulative failures on $[0, t]$, with arrival times $0 < T_1 < T_2 < \dots$ and inter-arrival times $W_1 = T_1$ and $W_i = T_i - T_{i-1}$ for $i \ge 2$. Under minimal repair, each repair restores the system instantaneously to its pre-failure state, so the failure rate depends solely on system age $s$~\cite{cocozza1997}.
+
 \begin{definition}[Power law process \cite{cocozza1997}]
   \label{def:plp}
-  An inhomogeneous Poisson process $(N_t)_{t \ge 0}$ is called a \emph{power law process} (or Weibull process) with scale parameter $\alpha > 0$ and shape parameter $\beta > 0$ if its intensity function $\lambda$ and cumulative intensity function $\Lambda$ are given by
+  Let $\alpha > 0$ and $\beta > 0$. An inhomogeneous Poisson process $(N_t)_{t \ge 0}$ is called a \emph{power law process} (or Weibull process) with scale parameter $\alpha$ and shape parameter $\beta$ if its intensity function $\lambda$ and cumulative intensity function $\Lambda$ are given by
   \begin{equation}
     \label{eq:plp_intensity}
     \lambda(s) = \frac{\beta}{\alpha}\left(\frac{s}{\alpha}\right)^{\beta - 1},
@@ -29,12 +23,18 @@
   for all $s > 0$ and $t \ge 0$.
 \end{definition}
 
-\todo{Explain the physical meaning of $\alpha$ and $\beta$ ($\beta < 1$ reliability growth / burn-in, $\beta = 1$ homogeneous Poisson process, $\beta > 1$ wear-out / ageing) in plain language accessible to non-specialists.}
+From Definition~\ref{def:plp}, the failure count $N_t$ follows $\mathcal{P}\bigl((t/\alpha)^\beta\bigr)$ with mean $\mathbb{E}[N_t] = \Lambda(t) = (t/\alpha)^\beta$. The scale parameter $\alpha > 0$ carries the unit of time and satisfies $\Lambda(\alpha) = 1$ (characteristic horizon for one expected failure, with $T_1 \sim \mathcal{W}(\alpha, \beta)$). The dimensionless shape parameter $\beta > 0$ governs monotonicity via $\lambda'(s) = \frac{\beta(\beta - 1)}{\alpha^2}(s/\alpha)^{\beta - 2}$: $\beta < 1$ gives decreasing intensity (burn-in or \emph{reliability growth}), $\beta = 1$ recovers an hPP ($\lambda \equiv 1/\alpha$), and $\beta > 1$ gives increasing intensity (\emph{wear-out} or ageing, linear for $\beta = 2$). Figure~\ref{fig:plp_model} illustrates these regimes against normalized time $t/\alpha$.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.60\textwidth]{fig00_plp_model.png}
+  \caption[Intensity and cumulative mean of the power law process]{Intensity $\lambda(t)$ (left) and cumulative mean $\Lambda(t)$ (right) of the power law process against normalized time $t/\alpha$ for $\beta \in \{0.5, 1, 1.5, 2, 3\}$. All cumulative mean curves intersect at $\Lambda(\alpha) = 1$.}
+  \label{fig:plp_model}
+\end{figure}
+
+When $\beta \neq 1$, inter-arrival times $W_i$ are neither independent nor identically distributed; a power law process is therefore not a renewal process~\cite{moller1976}.
 
 \subsection{Observation Scheme over a Fixed Horizon}
 \label{subsec:model_horizon}
 
-\todo{Describe the fixed-horizon observation scheme $[0, T]$ (time-truncated data, random number of failures $N_T$, failure times $0 < T_1 < \dots < T_{N_T} \le T$) and distinguish it briefly from failure-truncated observation.}
-
-% --- Transition to Section 3 ---
-\todo{Conclude with a 1-sentence transition introducing how the parameters $\alpha$ and $\beta$ are estimated and tested in Section~\ref{sec:methods}.}
+Throughout this study, we consider \emph{fixed-horizon} (time-truncated) observation over a deterministic window $[0, T]$ ($T > 0$), yielding a random count $N_T \sim \mathcal{P}\bigl((T/\alpha)^\beta\bigr)$ and arrival times $0 < T_1 < \dots < T_{N_T} \le T$, rather than \emph{failure-truncated} observation stopping at a fixed count $n$. Because $\Lambda$ increases strictly on $[0, \infty)$ with inverse $\Lambda^{-1}(s) = \alpha s^{1/\beta}$, the transformed points $S_k = (T_k/\alpha)^\beta$ form a unit-rate hPP~\cite{cocozza1997, albert2026}, underpinning simulation and inference in Section~\ref{sec:methods}.
