@@ -12,9 +12,12 @@
   \textbf{Acronym} & \textbf{Meaning} \\
   \midrule
   CI   & Confidence Interval \\
+  GoF  & Goodness-of-Fit \\
   hPP  & Homogeneous Poisson Process \\
   iPP  & Inhomogeneous Poisson Process \\
+  KS   & Kolmogorov--Smirnov \\
   MLE  & Maximum Likelihood Estimator \\
+  MO   & Major Overhaul \\
   PLP  & Power Law Process \\
   \bottomrule
 \end{tabular}
@@ -26,12 +29,17 @@
   \toprule
   \textbf{Symbol} & \textbf{Definition} \\
   \midrule
-  $T$                 & Fixed observation horizon ($T > 0$) \\
-  $N_t$               & Number of failures observed on $[0, t]$ \\
-  $T_1 < \dots < T_n$ & Successive failure times on $[0, T]$ \\
-  $\lambda(s)$        & Intensity function of the Poisson process at time $s$ \\
-  $\Lambda(t)$        & Cumulative intensity function, $\Lambda(t) = \int_0^t \lambda(s)\,\mathrm{d}s$ \\
-  $\alpha, \beta$     & Scale ($\alpha > 0$) and shape ($\beta > 0$) parameters of the power law process \\
+  $T$                             & Fixed observation horizon ($T > 0$) \\
+  $N_t$                           & Number of failures observed on $[0, t]$ \\
+  $T_1 < \dots < T_{N_T}$         & Successive failure times on $[0, T]$ \\
+  $W_i$                           & Inter-arrival times ($W_1 = T_1$, $W_i = T_i - T_{i-1}$ for $i \ge 2$) \\
+  $\lambda(s)$                    & Intensity function of the Poisson process at time $s$ \\
+  $\Lambda(t)$                    & Cumulative intensity function, $\Lambda(t) = \int_0^t \lambda(s)\,\mathrm{d}s$ \\
+  $\alpha, \beta$                 & Scale ($\alpha > 0$) and shape ($\beta > 0$) parameters of the power law process \\
   $\hat{\alpha}_T, \hat{\beta}_T$ & Maximum likelihood estimators of $\alpha$ and $\beta$ over $[0, T]$ \\
+  $\tilde{\beta}_T$               & Unbiased shape estimator, $\tilde{\beta}_T = \frac{N_T - 1}{N_T}\hat{\beta}_T$ \\
+  $\delta$                        & Significance level ($\delta \in (0, 1)$); confidence level $1 - \delta$ \\
+  $x_{d, \eta}$                   & Quantile of order $\eta$ of the $\chi^2(d)$ distribution \\
+  $z_{\eta}$                      & Quantile of order $\eta$ of the standard normal distribution $\mathcal{N}(0, 1)$ \\
   \bottomrule
 \end{tabular}
