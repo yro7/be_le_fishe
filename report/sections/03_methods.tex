@@ -1,0 +1,36 @@
+% ============================================================================
+% Section 3: Methods (theoretical treatment of the main issue)
+% Guidelines:
+%   - Choose an appropriate, descriptive section title (edit below if needed).
+%   - Keep long/technical proofs in Appendix~\ref{app:proofs} to respect ~10 pages.
+%   - End the sentence preceding a Theorem/Proposition with a period or a colon.
+% ============================================================================
+\section{Statistical Inference and Goodness-of-Fit Methods}
+\label{sec:methods}
+
+\todo{Opening transition linking the model in Section~\ref{sec:model} to the estimation and hypothesis-testing methods developed here.}
+
+\subsection{Maximum Likelihood Estimation}
+\label{subsec:mle}
+
+\todo{Present the log-likelihood over $[0, T]$ and state the closed-form MLEs $\hat{\beta}_T$ and $\hat{\alpha}_T$ (referring to Appendix~\ref{app:proofs} for detailed derivations if lengthy).}
+
+We summarize the main asymptotic properties of the estimators in the following theorem.
+
+\begin{theorem}[Asymptotic behavior of the MLE \cite{cocozza1997}]
+  \label{thm:mle_asymptotic}
+  \todo{State almost-sure convergence and asymptotic normality of $\hat{\beta}_T$ and $\hat{\alpha}_T$ as $T \to \infty$ (including the logarithmic convergence rate of $\hat{\alpha}_T$ and joint degeneracy).}
+\end{theorem}
+
+\subsection{Exact and Asymptotic Confidence Intervals}
+\label{subsec:ci}
+
+\todo{Present the exact pivotal confidence intervals (conditional on $N_T = n$) and the asymptotic confidence intervals for $\beta$ and $\alpha$ derived from \cite{cocozza1997}.}
+
+\subsection{Goodness-of-Fit Test}
+\label{subsec:gof}
+
+\todo{Present the goodness-of-fit test based on Theorem~1 of M{\o}ller \cite{moller1976}, explaining the time-rescaling / transformed statistics and the decision rule at significance level $\gamma$.}
+
+% --- Transition to Section 4 ---
+\todo{Add a 1-sentence transition introducing the Monte Carlo validation and real-data study in Section~\ref{sec:results}.}

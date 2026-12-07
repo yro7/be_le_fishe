@@ -1,0 +1,97 @@
+\documentclass[11pt, a4paper]{article}
+
+\input{preamble}
+
+% ============================================================================
+% Metadata — edit once here, reused on the title page
+% (Names: First name + Last name, only first letter capitalized)
+% ============================================================================
+\newcommand{\ReportTitle}{The Power Law Process and Reliability}
+\newcommand{\ReportSubtitle}{Statistical Inference and Goodness-of-Fit under Fixed-Horizon Observation}
+\newcommand{\ReportAuthors}{Marin, Am\'elie Pujol, Hazar Hamouda}
+\newcommand{\ReportTutor}{M\'elisande Albert}
+\newcommand{\AcademicYear}{2026--2027}
+\newcommand{\CourseName}{A5MADVPAF11 --- Poisson Processes Applied to Actuarial Science and Reliability}
+\newcommand{\DepartmentName}{5ModIA --- Mathematical Engineering and Artificial Intelligence}
+\newcommand{\ReportDate}{December 14, 2026}
+
+\begin{document}
+
+% ============================================================================
+% TITLE PAGE (unnumbered)
+% ============================================================================
+\pagenumbering{Alph}
+\input{frontmatter/titlepage}
+
+% ============================================================================
+% FRONTMATTER (Roman numerals: i, ii, iii, ...)
+% Note: Abstract is explicitly NOT required for this BE project report.
+% ============================================================================
+\clearpage
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+% --- Optional Acknowledgements (uncomment if needed) ---
+% \section*{Acknowledgements}
+% \addcontentsline{toc}{section}{Acknowledgements}
+% We thank \ReportTutor{} for her guidance throughout this project.
+% \clearpage
+
+% --- Table of Contents ---
+\tableofcontents
+\clearpage
+
+% --- List of Figures and List of Tables ---
+\phantomsection
+\addcontentsline{toc}{section}{List of Figures}
+\listoffigures
+\vspace{1.2em}
+
+\phantomsection
+\addcontentsline{toc}{section}{List of Tables}
+\listoftables
+\clearpage
+
+% --- List of Acronyms and List of Symbols (comment out if not needed) ---
+\input{frontmatter/nomenclature}
+
+% ============================================================================
+% MAIN BODY (Arabic numerals starting at page 1: Introduction = page 1)
+% Target length: ~10 pages (Introduction through Conclusion inclusive).
+% Each main section starts on a new page as required by the guidelines.
+% ============================================================================
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\input{sections/01_introduction}
+\clearpage
+
+\input{sections/02_model}
+\clearpage
+
+\input{sections/03_methods}
+\clearpage
+
+\input{sections/04_results}
+\clearpage
+
+\input{sections/05_conclusion}
+
+% ============================================================================
+% END MATTER (not counted in the ~10-page body length)
+% ============================================================================
+\clearpage
+\input{sections/06_ai_disclosure}
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\bibliographystyle{ieeetr}
+\bibliography{references}
+
+\clearpage
+\appendix
+\input{sections/07_appendices}
+
+\end{document}

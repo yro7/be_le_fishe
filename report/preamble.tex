@@ -1,0 +1,114 @@
+% ============================================================================
+% Preamble — 5ModIA BE Project Report Template
+% Follows all 5modIA Report Guidelines (2025) & Scientific English conventions
+% ============================================================================
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% --- Page layout (A4, clean academic margins for ~10-page body) ---
+\usepackage[
+  a4paper,
+  top=2.4cm,
+  bottom=2.4cm,
+  left=2.4cm,
+  right=2.4cm,
+  headheight=24pt
+]{geometry}
+
+% --- Colors (INSA red accent + neutral dark slate) ---
+\usepackage{xcolor}
+\definecolor{INSARed}{HTML}{E30613}
+\definecolor{DarkSlate}{HTML}{1F2937}
+\definecolor{MutedGray}{HTML}{6B7280}
+\definecolor{LightRule}{HTML}{D1D5DB}
+
+% --- Math & Theorem environments (capitalized names as required) ---
+\usepackage{amsmath, amssymb, amsthm}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{algorithm}[theorem]{Algorithm}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% --- Graphics, Tables, Captions ---
+\usepackage{graphicx}
+\graphicspath{{assets/}{../figures/}}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{enumitem}
+
+% Caption styling: clear, bold label, proper spacing
+% REMINDER: Place \caption ABOVE tables and BELOW figures!
+\usepackage[
+  font=small,
+  labelfont=bf,
+  labelsep=colon,
+  tableposition=top,
+  figureposition=bottom
+]{caption}
+
+% --- Citations (IEEE numeric style: [1], [1-3]) ---
+\usepackage{cite}
+
+% --- Section headings ---
+\usepackage{titlesec}
+\titleformat{\section}
+  {\Large\bfseries\color{DarkSlate}}
+  {\thesection}{0.8em}{}
+  [\vspace{2pt}{\color{INSARed}\titlerule[0.8pt]}]
+\titleformat{\subsection}
+  {\large\bfseries\color{DarkSlate}}
+  {\thesubsection}{0.7em}{}
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{DarkSlate}}
+  {\thesubsubsection}{0.6em}{}
+
+% --- Headers & Footers ---
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{MutedGray}\nouppercase{\leftmark}}
+\fancyhead[R]{\small\color{MutedGray}5ModIA — BE Poisson Processes}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{LightRule}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+
+% --- Hyperlinks (loaded last) ---
+\usepackage[
+  colorlinks=true,
+  linkcolor=DarkSlate,
+  citecolor=INSARed,
+  urlcolor=INSARed,
+  plainpages=false,
+  pdfpagelabels,
+  pdfauthor={Marin, Amelie Pujol, Hazar Hamouda},
+  pdftitle={The Power Law Process and Reliability}
+]{hyperref}
+
+% --- Paragraph spacing ---
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\renewcommand{\baselinestretch}{1.08}
+
+% --- Helper macro for placeholders (remove before final submission) ---
+\newcommand{\todo}[1]{\textcolor{INSARed}{\textbf{[TODO: #1]}}}
+
+% --- Helper macro for graceful logo placeholders ---
+\newcommand{\includelogo}[3][2.0cm]{%
+  \IfFileExists{#2}{%
+    \includegraphics[height=#1]{#2}%
+  }{%
+    \fcolorbox{MutedGray}{white}{%
+      \parbox[c][#1][c]{3.8cm}{\centering\footnotesize\color{MutedGray}#3\\\texttt{\detokenize{#2}}}%
+    }%
+  }%
+}

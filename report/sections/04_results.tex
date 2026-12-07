@@ -1,0 +1,61 @@
+% ============================================================================
+% Section 4: Results (numerical validation + real-data interpretation)
+% Guidelines checklist for Figures & Tables:
+%   - Table captions go ABOVE tables; Figure captions go BELOW figures.
+%   - Refer to every figure/table in the text by number in the PRESENT tense
+%     (e.g., "Figure~\ref{fig:conv_ps} shows..." — NEVER "the figure below").
+%   - State the actual result/insight rather than empty descriptions.
+%   - Use English number formatting (1,253.45 or 1 253.45, never decimal comma).
+%   - Ensure all labels inside figures are in English and legible at print size!
+% ============================================================================
+\section{Numerical Validation and Application to Boeing 720 Data}
+\label{sec:results}
+
+\todo{Opening transition introducing the simulation setup (parameters, number of Monte Carlo replications, horizon $T$) and the empirical dataset.}
+
+\subsection{Convergence of the Maximum Likelihood Estimators}
+\label{subsec:res_mle}
+
+% --- Example Figure (caption BELOW figure) ---
+% Replace the placeholder text and uncomment/adapt for your figures in ../figures/.
+As shown in Figure~\ref{fig:example_conv}, \todo{state the main quantitative finding directly (e.g., both $\hat{\beta}_T$ and $\hat{\alpha}_T$ converge toward their true values as $T$ increases, while $\hat{\alpha}_T$ exhibits a slower logarithmic rate).}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.88\textwidth]{fig01_convergence_ps.png}
+  \caption{Example placeholder: Almost-sure convergence of the MLEs $\hat{\beta}_T$ and $\hat{\alpha}_T$ as a function of the observation horizon $T$. \todo{Replace with English-labeled figure and self-explanatory caption.}}
+  \label{fig:example_conv}
+\end{figure}
+
+\subsection{Validation of Confidence Intervals}
+\label{subsec:res_ci}
+
+\todo{Report empirical coverage probabilities and interval widths for exact vs.\ asymptotic confidence intervals across values of $T$ and $\beta$.}
+
+\subsection{Level and Power of the Goodness-of-Fit Test}
+\label{subsec:res_gof}
+
+\todo{Report empirical Type~I error (level) under the power law null hypothesis and statistical power against alternative intensities.}
+
+\subsection{Case Study: Boeing 720 Air-Conditioning Failures}
+\label{subsec:res_proschan}
+
+% --- Example Table (caption ABOVE table) ---
+Table~\ref{tab:proschan_summary} summarizes the parameter estimates and goodness-of-fit outcomes for the Boeing 720 fleet analyzed by Proschan \cite{proschan1963}. \todo{Interpret the results concretely: which aircraft follow a power law process, whether ageing ($\beta > 1$) or reliability growth ($\beta < 1$) is observed, and what this implies for maintenance.}
+
+\begin{table}[htbp]
+  \centering
+  \caption[Summary of MLE estimates and goodness-of-fit results for Boeing 720 aircraft]{Summary of MLE estimates, 95\% confidence intervals, and goodness-of-fit $p$-values for selected Boeing 720 aircraft (data from \cite{proschan1963}).}
+  \label{tab:proschan_summary}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    \textbf{Aircraft} & \textbf{Failures $n$} & $\hat{\beta}_T$ (95\% CI) & $\hat{\alpha}_T$ (95\% CI) & \textbf{GoF $p$-value} \\
+    \midrule
+    Plane 7907 & \todo{--} & \todo{--} & \todo{--} & \todo{--} \\
+    Plane 7909 & \todo{--} & \todo{--} & \todo{--} & \todo{--} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% --- Transition to Section 5 ---
+\todo{Add a 1-sentence transition leading into the synthesis and outlook in Section~\ref{sec:conclusion}.}

@@ -1,7 +1,7 @@
 ---
 title: "The Power Law Process and Reliability (Observation over a Fixed Horizon T)"
 subtitle: "BE Poisson — INSA Toulouse, 5ModIA"
-author: "Marin Decanini, Amelie Pujol, Hazar Hamouda"
+author: "Marin, Amelie Pujol, Hazar Hamouda"
 date: "`r Sys.Date()`"
 output:
   html_document:
@@ -48,6 +48,7 @@ src_hash <- unname(tools::md5sum(src_files))
 # rerun the simulations)
 source(file.path(root_dir, "src", "04_proschan.R"))
 ```
+
 
 
 
@@ -103,6 +104,7 @@ p_Lambda <- ggplot(df_model, aes(t, Lambda, color = beta)) +
   theme_gof()
 (p_lambda | p_Lambda) + plot_layout(guides = "collect") & theme(legend.position = "bottom")
 ```
+
 
 This project studies statistical inference for the power law process observed over $[0, T]$: maximum likelihood estimation, confidence intervals and a goodness-of-fit test. The report is organised as follows.
 
@@ -172,6 +174,7 @@ cat(
 
 
 
+
 # Numerical Simulations
 
 ## Code
@@ -201,6 +204,7 @@ sim_outputs <- run_all_illustrations(save_figs = FALSE)
 
 
 
+
 ### Almost Sure Convergence (Proposition 3.7)
 
 Along a single trajectory, $\hat{\beta}(t)$ and $\hat{\alpha}(t)$ converge a.s. to $\beta$ and $\alpha$ as $t \to +\infty$. The theoretical part only proves convergence in probability.
@@ -208,6 +212,7 @@ Along a single trajectory, $\hat{\beta}(t)$ and $\hat{\alpha}(t)$ converge a.s. 
 ```{r q6-fig-ps, fig.width=8.5, fig.height=6.5}
 sim_outputs$plots$p_as
 ```
+
 
 
 
@@ -226,6 +231,7 @@ sim_outputs$plots$p_beta_norm
 
 
 
+
 At $T = 10$ ($\mathbb{E}[N(T)] \approx 32$), $Z_\beta$ has mean 0.22 and standard deviation 1.09: the distribution is shifted to the right, which reflects the bias of $\hat{\beta}$ (see below). At $T = 150$, the mean is 0.03 and the standard deviation 0.99.
 
 For $\alpha$, the rate is divided by $\ln t$:
@@ -234,6 +240,7 @@ $$Z_{\alpha}(t) = \frac{\sqrt{N(t)}}{\ln t}\left(\frac{\hat{\alpha}}{\alpha} - 1
 ```{r q6-fig-alpha-norm, fig.width=8.5, fig.height=7}
 sim_outputs$plots$p_alpha_norm
 ```
+
 
 
 
@@ -251,6 +258,7 @@ sim_outputs$plots$p_joint
 
 
 
+
 At $T = 150$, the empirical correlations are $-0.992$ (form 3.a) and $0.990$ (form 3.b). Asymptotically, $\alpha$ is therefore overestimated exactly when $\beta$ is overestimated.
 
 ### Finite-Sample Bias of $\hat{\beta}$
@@ -260,6 +268,7 @@ Given $N(T) = n$, $2n\beta/\hat{\beta} \sim \chi^2(2n)$, so $\mathbb{E}[\hat{\be
 ```{r q6-fig-bias, fig.width=8, fig.height=4.5}
 sim_outputs$plots$p_bias
 ```
+
 
 
 
@@ -277,6 +286,7 @@ ci_outputs <- run_all_ci_validation(save_figs = FALSE)
 
 
 
+
 ### CIs for $\beta$: Exact or Asymptotic
 
 We compare the exact CI derived from the $\chi^2(2n)$ distribution (Corollary 3.6) with the asymptotic Gaussian CI (Corollary 3.13).
@@ -284,6 +294,7 @@ We compare the exact CI derived from the $\chi^2(2n)$ distribution (Corollary 3.
 ```{r q7-fig-beta, fig.width=8.5, fig.height=7}
 ci_outputs$plots$p_beta
 ```
+
 
 
 
@@ -301,6 +312,7 @@ ci_outputs$plots$p_alpha
 
 
 
+
 The log form covers between 93.6% and 94.9%. The linear form under-covers at small horizons (88.1% at $T = 3$, 91.2% at $T = 10$), and its lower bound is negative in 40% of cases at $T = 3$ and 33% at $T = 5$. The two forms meet around $T = 40$ ($\mathbb{E}[N(T)] \approx 250$). In every case, the CI for $\alpha$ remains wide: at $T = 150$ ($\mathbb{E}[N(T)] \approx 1800$), its width is 0.46 for $\alpha = 1$, against 0.14 for $\beta = 1.5$.
 
 ### Intervals for $\beta$ on a Small Sample
@@ -310,6 +322,7 @@ Intervals for $\beta$ obtained over 45 replications at $T = 5$ ($\mathbb{E}[N(T)
 ```{r q7-fig-segments, fig.width=9.5, fig.height=4.5}
 ci_outputs$plots$p_segments
 ```
+
 
 
 
@@ -331,6 +344,7 @@ gof_outputs <- run_all_gof_validation(save_figs = FALSE)
 
 
 
+
 ### Level under $H_0$: Calibrated Test and Naive Test
 
 Rejection rate at the 5% level on data simulated under $H_0$, for $\beta = 0.5$, $1$ and $2$. Bottom: distribution of the p-values for $\mathbb{E}[N(T)] = 20$.
@@ -338,6 +352,7 @@ Rejection rate at the 5% level on data simulated under $H_0$, for $\beta = 0.5$,
 ```{r q8-fig-level, fig.width=9, fig.height=8}
 gof_outputs$plots$p_level
 ```
+
 
 
 
@@ -355,6 +370,7 @@ Three families of processes that are not Weibull processes:
 ```{r q8-fig-power, fig.width=11, fig.height=4.5}
 gof_outputs$plots$p_power
 ```
+
 
 
 
@@ -379,6 +395,7 @@ gof_outputs$plots$p_examples
 
 
 
+
 Under $H_0$, the points stay inside the band (p-value 0.38). For the log-linear intensity ($\delta = -3$) and for the intensity change ($\rho = 0.25$), some points leave the band and the test rejects (p-values below 0.001 and 0.017).
 
 # Application to Real Data (Proschan, 1963)
@@ -391,6 +408,7 @@ df_proschan <- read.csv("data/proschan1963.csv")
 
 # Horizon of each aircraft: T = T_n, time of its last failure (see below)
 ```
+
 
 
 
@@ -435,6 +453,7 @@ knitr::kable(
 plot_proschan_beta(res_proschan)
 ```
 
+
 <!-- 
 TODO (decisions):
 - Order of sections: the code tests the fit first and only estimates the kept segments,
@@ -471,17 +490,20 @@ knitr::kable(
 )
 ```
 
+
 The exponential fractile diagrams below show three segments: `r paste(CONFIG$proschan$examples, collapse = ", ")`. The band is the acceptance region of the calibrated KS test.
 
 ```{r q11-proschan-fractiles, fig.width=12, fig.height=4.5}
 plot_proschan_fractiles(segments_proschan, res_proschan)
 ```
 
+
 For each kept segment, the observed number of failures $N_t$ is compared with the fitted cumulative mean $\hat{\Lambda}(t) = (t / \hat{\alpha})^{\hat{\beta}}$.
 
 ```{r q11-proschan-counts, fig.width=12, fig.height=9}
 plot_proschan_counts(segments_proschan, res_proschan)
 ```
+
 
 <!-- 
 TODO (interpretation):

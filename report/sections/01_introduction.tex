@@ -1,0 +1,31 @@
+% ============================================================================
+% Section 1: Introduction (starts on Page 1)
+%
+% Guidelines checklist (5 steps & tenses):
+%   1. Background / Context (broad -> specific, do NOT mention your study yet) [Present]
+%   2. Literature review / Previous work (+ IEEE citations, paraphrase only)   [Past simple / Present perfect]
+%   3. Research gap (what remains to be studied / why this work matters)       [Present / Present perfect]
+%   4. Aim of the study (+ brief overview of system, parameters, methods)      [Present simple / Past simple]
+%   5. Outline of the report (NO "will" -> use Present tense!)                 [Present]
+% ============================================================================
+\section{Introduction}
+\label{sec:introduction}
+
+% --- 1. Background (Present) ---
+\todo{Write 1--2 paragraphs introducing repairable systems in reliability theory, minimal repair, and why constant-rate models (homogeneous Poisson processes) are insufficient when systems age or improve.}
+
+% --- 2. Previous work (Past simple / Present perfect, paraphrased + IEEE citations) ---
+\todo{Summarize the relevant literature: Cocozza-Thivent \cite{cocozza1997} formalized statistical inference for the power law process, M{\o}ller \cite{moller1976} derived an exact goodness-of-fit framework, and Proschan \cite{proschan1963} published the classic Boeing 720 air-conditioning failure dataset.}
+
+% --- 3. Research gap / Motivation (Present / Present perfect) ---
+\todo{State the practical gap/challenge: asymptotic properties and finite-sample behavior (bias, coverage, test power) require careful theoretical verification and numerical validation before applying the model to real fleet data.}
+
+% --- 4. Aim of the study (Present simple) ---
+\todo{State clearly what this project aims to do (theoretical inference under fixed horizon $T$, numerical validation of MLE convergence, confidence intervals, goodness-of-fit test, and application to the Boeing 720 dataset).}
+
+% --- 5. Outline of the report (Present tense — NEVER use "will") ---
+The remainder of this report is organized as follows.
+Section~\ref{sec:model} introduces the power law process and its physical interpretation in reliability.
+Section~\ref{sec:methods} presents the theoretical derivation of the maximum likelihood estimators, confidence intervals, and goodness-of-fit test.
+Section~\ref{sec:results} reports the numerical validation experiments and the empirical analysis of the Boeing 720 dataset.
+Finally, Section~\ref{sec:conclusion} summarizes the main findings, discusses limitations, and suggests directions for future work.

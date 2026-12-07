@@ -14,9 +14,13 @@
 
 # LaTeX build artifacts
 *.aux
+*.bbl
+*.blg
 *.log
 *.out
 *.toc
+*.lof
+*.lot
 *.fls
 *.fdb_latexmk
 
@@ -24,3 +28,6 @@
 .DS_Store
 *tmp/*
 Thumbs.db
+
+# Moodle Anglais resources
+anglais/

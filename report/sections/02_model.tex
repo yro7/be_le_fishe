@@ -1,0 +1,40 @@
+% ============================================================================
+% Section 2: Description of the mathematical model
+% Guidelines:
+%   - Choose an appropriate, descriptive section title (edit below if needed).
+%   - Include a smooth transition from Section 1 and toward Section 3.
+%   - Maths writing rules:
+%       * Never start a sentence with a mathematical symbol.
+%       * Separate distinct formulas with words (e.g., "where q < p").
+%       * Capitalize Definition 2.1, Theorem 3.1, Figure 1, Section 2.
+%       * Avoid "get", "obtain", "shall", contractions, and filler phrases.
+% ============================================================================
+\section{The Power Law Process Model}
+\label{sec:model}
+
+\todo{Opening transition sentence connecting the reliability motivation from Section~\ref{sec:introduction} to the mathematical formulation of the power law process.}
+
+\subsection{Definition and Minimal-Repair Interpretation}
+\label{subsec:model_def}
+
+\begin{definition}[Power law process \cite{cocozza1997}]
+  \label{def:plp}
+  An inhomogeneous Poisson process $(N_t)_{t \ge 0}$ is called a \emph{power law process} (or Weibull process) with scale parameter $\alpha > 0$ and shape parameter $\beta > 0$ if its intensity function $\lambda$ and cumulative intensity function $\Lambda$ are given by
+  \begin{equation}
+    \label{eq:plp_intensity}
+    \lambda(s) = \frac{\beta}{\alpha}\left(\frac{s}{\alpha}\right)^{\beta - 1},
+    \qquad
+    \Lambda(t) = \int_0^t \lambda(s)\,\mathrm{d}s = \left(\frac{t}{\alpha}\right)^{\beta},
+  \end{equation}
+  for all $s > 0$ and $t \ge 0$.
+\end{definition}
+
+\todo{Explain the physical meaning of $\alpha$ and $\beta$ ($\beta < 1$ reliability growth / burn-in, $\beta = 1$ homogeneous Poisson process, $\beta > 1$ wear-out / ageing) in plain language accessible to non-specialists.}
+
+\subsection{Observation Scheme over a Fixed Horizon}
+\label{subsec:model_horizon}
+
+\todo{Describe the fixed-horizon observation scheme $[0, T]$ (time-truncated data, random number of failures $N_T$, failure times $0 < T_1 < \dots < T_{N_T} \le T$) and distinguish it briefly from failure-truncated observation.}
+
+% --- Transition to Section 3 ---
+\todo{Conclude with a 1-sentence transition introducing how the parameters $\alpha$ and $\beta$ are estimated and tested in Section~\ref{sec:methods}.}

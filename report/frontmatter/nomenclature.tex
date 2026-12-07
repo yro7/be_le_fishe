@@ -1,0 +1,37 @@
+% ============================================================================
+% List of Acronyms and List of Symbols
+% Comment out this \input in main.tex if not required.
+% ============================================================================
+\section*{List of Acronyms and Symbols}
+\addcontentsline{toc}{section}{List of Acronyms and Symbols}
+\markboth{List of Acronyms and Symbols}{List of Acronyms and Symbols}
+
+\subsection*{Acronyms}
+\begin{tabular}{@{}ll@{}}
+  \toprule
+  \textbf{Acronym} & \textbf{Meaning} \\
+  \midrule
+  CI   & Confidence Interval \\
+  hPP  & Homogeneous Poisson Process \\
+  iPP  & Inhomogeneous Poisson Process \\
+  MLE  & Maximum Likelihood Estimator \\
+  PLP  & Power Law Process \\
+  \bottomrule
+\end{tabular}
+
+\vspace{1.2em}
+
+\subsection*{Symbols}
+\begin{tabular}{@{}ll@{}}
+  \toprule
+  \textbf{Symbol} & \textbf{Definition} \\
+  \midrule
+  $T$                 & Fixed observation horizon ($T > 0$) \\
+  $N_t$               & Number of failures observed on $[0, t]$ \\
+  $T_1 < \dots < T_n$ & Successive failure times on $[0, T]$ \\
+  $\lambda(s)$        & Intensity function of the Poisson process at time $s$ \\
+  $\Lambda(t)$        & Cumulative intensity function, $\Lambda(t) = \int_0^t \lambda(s)\,\mathrm{d}s$ \\
+  $\alpha, \beta$     & Scale ($\alpha > 0$) and shape ($\beta > 0$) parameters of the power law process \\
+  $\hat{\alpha}_T, \hat{\beta}_T$ & Maximum likelihood estimators of $\alpha$ and $\beta$ over $[0, T]$ \\
+  \bottomrule
+\end{tabular}
