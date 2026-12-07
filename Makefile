@@ -1,4 +1,4 @@
-.PHONY: all assets pdf rebuild open open-pdf clean distclean
+.PHONY: all assets pdf zip rebuild open open-pdf clean distclean
 
 R_SRCS       := $(wildcard src/*.R) data/proschan1963.csv
 TEX_SRCS     := report/main.tex report/preamble.tex report/references.bib \
@@ -8,7 +8,7 @@ ASSETS_STAMP := report/generated/.assets.stamp
 
 all: pdf
 
-# Step 1: Execute R code -> data/generated/, figures/, report/tables/, report/generated/metrics.tex
+# Step 1: Execute R code -> data/generated/, report/figures/, report/tables/, report/generated/metrics.tex
 assets: $(ASSETS_STAMP)
 
 $(ASSETS_STAMP): $(R_SRCS)
@@ -24,6 +24,14 @@ report/main.pdf: $(ASSETS_STAMP) $(TEX_SRCS)
 		&& bibtex main \
 		&& pdflatex -interaction=nonstopmode main.tex \
 		&& pdflatex -interaction=nonstopmode main.tex
+
+# Package a self-contained Overleaf-ready archive of report/
+zip: $(ASSETS_STAMP)
+	rm -f report.zip
+	cd report && zip -r ../report.zip \
+		main.tex preamble.tex references.bib \
+		assets frontmatter sections tables figures generated/metrics.tex \
+		-x "*.DS_Store"
 
 # Force a complete end-to-end rebuild (R simulations + LaTeX)
 rebuild:
@@ -42,6 +50,6 @@ clean:
 		report/sections/*.aux report/frontmatter/*.aux
 
 distclean: clean
-	rm -f report/main.pdf $(ASSETS_STAMP)
+	rm -f report/main.pdf report.zip $(ASSETS_STAMP)
 	rm -rf data/generated report/generated report/tables
-	rm -f figures/fig*.png
+	rm -f report/figures/fig*.png
