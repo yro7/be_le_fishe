@@ -206,7 +206,7 @@ Let $\delta \in (0, 1)$ and let $z_{1 - \delta/2}$ satisfy $\mathbb{P}(|Z| \le z
   \]
   which corrects the missing $\hat{\alpha}_T$ factor in the typographical expression of Corollary~3.13 in~\cite{cocozza1997}, and may yield a negative lower bound when $\frac{\ln T}{\sqrt{N_T}} z_{1 - \delta/2} > 1$.
 \end{enumerate}
-For $\beta$, inverting $-z_{1 - \delta/2} \le \sqrt{N_T}(\hat{\beta}_T/\beta - 1) \le z_{1 - \delta/2}$ (or the Wald pivot $\sqrt{N_T}(\hat{\beta}_T - \beta)/\hat{\beta}_T$) analogously yields the asymptotic confidence intervals used in Section~\ref{sec:results} and Appendix~\ref{app:extra_results}.
+For $\beta$, inverting $-z_{1 - \delta/2} \le \sqrt{N_T}(\hat{\beta}_T/\beta - 1) \le z_{1 - \delta/2}$ (or the Wald pivot $\sqrt{N_T}(\hat{\beta}_T - \beta)/\hat{\beta}_T$) analogously yields the asymptotic confidence intervals used in Section~\ref{sec:results}.
 \end{proof}
 
 \subsection{Proof of M{\o}ller's Theorem}
@@ -229,63 +229,3 @@ Conversely, suppose that for every $n \ge 2$, the vector $\big(-\ln(T_{n-1}/T_n)
 \]
 Setting $\alpha := \Lambda(1)^{-1/\beta} > 0$, taking $t = 1$ gives $\Lambda(x) = \Lambda(1)x^{\beta} = (x/\alpha)^{\beta}$ for $x \in (0, 1]$, and taking $x = 1/t \in (0, 1]$ for $t > 1$ gives $\Lambda(1)/\Lambda(t) = t^{-\beta}$, so $\Lambda(t) = (t/\alpha)^{\beta}$ for all $t > 0$. Thus $N$ is a power law process with parameters $(\alpha, \beta)$.
 \end{proof}
-
-\clearpage
-\section{Supplementary Numerical Diagnostics}
-\label{app:extra_results}
-
-This appendix collects supplementary Monte Carlo diagnostics and empirical fit plots that complement the main results in Section~\ref{sec:results}. Unless stated otherwise, simulated trajectories use true parameters $\alpha = \ValAlphaTrue$ and $\beta = \ValBetaTrue$ with $M = \ValMleM$ replications per horizon (conditioning on $N_T \ge 2$).
-
-Figure~\ref{fig:norm_beta} shows the empirical density and Gaussian Q--Q plots of $Z_{\beta} = \sqrt{N_T}(\hat{\beta}_T/\beta - 1)$ across the horizons $T \in \{10, 25, 60, 150\}$. At $T = 10$ ($\mathbb{E}[N_T] \approx \ValMeanNTen$), the distribution exhibits slight right skewness in the upper tail, whereas from $T = 25$ ($\mathbb{E}[N_T] \approx \ValMeanNTwentyFive$) onward it matches the standard normal distribution $\mathcal{N}(0, 1)$ closely.
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.84\textwidth]{fig02_normalite_beta.png}
-  \caption[Asymptotic normality of the shape MLE]{Empirical density (top) and Gaussian Q--Q plots (bottom) of the standardized shape estimator $Z_{\beta} = \sqrt{N_T}(\hat{\beta}_T/\beta - 1)$ for $\alpha = 1.0$, $\beta = 1.5$, and $M = 2000$ replications across four horizons $T \in \{10, 25, 60, 150\}$. Red curves indicate the theoretical $\mathcal{N}(0, 1)$ reference.}
-  \label{fig:norm_beta}
-\end{figure}
-
-Figure~\ref{fig:joint_deg} illustrates the joint asymptotic degeneracy of $(\hat{\alpha}_T, \hat{\beta}_T)$ at $T = 150$ ($\mathbb{E}[N_T] \approx \ValMeanNHundredFifty$). Both pairs concentrate tightly along the anti-diagonal $y = -x$ in the logarithmic pivot form and along the main diagonal $y = x$ in the linear pivot form, confirming the singular rank-one limiting covariance matrices stated in Theorem~\ref{thm:mle_normality}.
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.88\textwidth]{fig04_degenerescence_conjointe.png}
-  \caption[Joint asymptotic degeneracy of the MLE pair]{Joint scatter plots of the standardized MLE pairs at horizon $T = 150$ ($\mathbb{E}[N_T] \approx 1837$, $M = 2000$ replications): logarithmic form $(Z_{\alpha}^{\log}, Y_{\beta})$ aligned along $y = -x$ (left) and linear form $(Z_{\alpha}, Z_{\beta})$ aligned along $y = x$ (right).}
-  \label{fig:joint_deg}
-\end{figure}
-
-Figure~\ref{fig:bias_beta} compares the finite-sample relative bias of the raw MLE $\hat{\beta}_T$ and the bias-corrected estimator $\tilde{\beta}_T = \frac{N_T - 1}{N_T}\hat{\beta}_T$ as a function of $\mathbb{E}[N_T]$. The empirical bias of $\hat{\beta}_T$ starts near $\ValBiasRawTenAbs\%$ at $\mathbb{E}[N_T] \approx \ValMeanNTen$ and closely tracks the theoretical $1/(n - 1)$ curve from Proposition~\ref{prop:exact_beta}, while $\tilde{\beta}_T$ remains centered near zero across all horizons.
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.80\textwidth]{fig05_biais_beta_taille_finie.png}
-  \caption[Finite-sample relative bias of shape estimators]{Mean relative bias (\%) of the raw MLE $\hat{\beta}_T$ (red) and the bias-corrected estimator $\tilde{\beta}_T = \frac{N_T - 1}{N_T}\hat{\beta}_T$ (green) as a function of $\mathbb{E}[N_T]$, compared with the theoretical curve $1/(n - 1)$ (dotted black) for $\alpha = 1.0$, $\beta = 1.5$, and $M = 2000$ replications.}
-  \label{fig:bias_beta}
-\end{figure}
-
-Figure~\ref{fig:ci_segments} displays $45$ simulated $95\%$ confidence intervals for $\beta = \ValBetaTrue$ at the small horizon $T = 5$ ($\mathbb{E}[N_T] \approx \ValMeanNFive$). Exact $\chi^2$-based intervals (Corollary~\ref{cor:exact_ci_beta}) are asymmetric upward around $\hat{\beta}_T$, whereas asymptotic Gaussian intervals are symmetric around $\hat{\beta}_T$; both exhibit occasional non-coverage when extreme realizations occur at small sample sizes.
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.88\textwidth]{fig08_segments_ic_beta.png}
-  \caption[Exact versus asymptotic confidence interval segments for $\beta$]{Realized $95\%$ confidence intervals for $\beta = 1.5$ (dashed line) across $45$ Monte Carlo replications at horizon $T = 5$ ($\mathbb{E}[N_T] \approx 11$): exact $\chi^2$-based intervals (left) and asymptotic Gaussian intervals (right). Green segments cover the true parameter and red segments miss it.}
-  \label{fig:ci_segments}
-\end{figure}
-
-Figure~\ref{fig:gof_fractiles} shows exponential fractile diagrams with $95\%$ Lilliefors-calibrated Kolmogorov--Smirnov acceptance bands for three representative realizations with $\mathbb{E}[N_T] = 30$. Under the power law null hypothesis ($\beta = 1.5$, $p = 0.378$), the transformed points align with the identity line inside the band, whereas the log-linear intensity ($p < 0.001$) and piecewise intensity change ($p = 0.017$) produce systematic curvature and exit or approach the band boundaries, leading to rejection at level $\delta = 0.05$.
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.88\textwidth]{fig11_fractiles_exemples.png}
-  \caption[Exponential fractile diagrams under null and alternative models]{Exponential fractile diagrams plotting $\hat{\beta} Y_{(i)}$ against theoretical $\mathcal{E}(1)$ quantiles with $95\%$ Lilliefors-calibrated acceptance bands (shaded blue) for three simulated paths ($\mathbb{E}[N_T] = 30$): a power law process under $\mathcal{H}_0$ ($\beta = 1.5$, left), a log-linear intensity (parameter $-3$, center), and a piecewise intensity change-point at $T/2$ ($\rho = 0.25$, right).}
-  \label{fig:gof_fractiles}
-\end{figure}
-
-Figure~\ref{fig:proschan_counts} compares the observed cumulative failure counts $N_t$ with the fitted power law cumulative intensity $\hat{\Lambda}(t) = (t/\hat{\alpha})^{\hat{\beta}}$ across all $\ValProschanNKept$ Boeing 720 air-conditioning segments retained by the goodness-of-fit test~\cite{proschan1963}. By construction, every fitted curve passes through $(T_n, n)$, and the trajectories closely track both near-homogeneous segments ($\hat{\beta} \approx 1$, such as Aircraft~7913) and segments exhibiting pronounced wear-out ($\hat{\beta} > 1$, such as Aircraft~8044 and Aircraft~7912).
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.88\textwidth]{fig13_proschan_ajustement.png}
-  \caption[Observed and fitted cumulative failures for Boeing 720 segments]{Observed cumulative failure count $N_t$ (black step function) and fitted power law cumulative intensity $\hat{\Lambda}(t) = (t/\hat{\alpha})^{\hat{\beta}}$ (red curve) for the $13$ Boeing 720 segments retained by M{\o}ller's goodness-of-fit test (data from~\cite{proschan1963}; MO denotes post-major-overhaul segments).}
-  \label{fig:proschan_counts}
-\end{figure}
