@@ -1,17 +1,291 @@
 % ============================================================================
 % Appendices
-% Guidelines:
-%   - Appendices are only understandable within the context of your report.
-%   - Annexes (if any) can stand alone.
-%   - Not counted in the ~10-page body limit.
 % ============================================================================
 \section{Detailed Mathematical Proofs}
 \label{app:proofs}
 
-\todo{Move lengthy derivations (e.g., log-likelihood maximization, Fisher information matrix, or proof of Theorem~\ref{thm:mle_asymptotic}) here so that the main body stays concise ($\sim$10 pages).}
+This appendix provides complete, self-contained derivations and proofs for the theoretical results presented in Section~\ref{sec:model} and Section~\ref{sec:methods}. Throughout, $N = (N_t)_{t \ge 0}$ denotes a power law process (Definition~\ref{def:plp}) with parameters $\alpha > 0$ and $\beta > 0$, intensity $\lambda(s) = \frac{\beta}{\alpha}(s/\alpha)^{\beta - 1}$, and cumulative intensity $\Lambda(t) = (t/\alpha)^{\beta}$ as in~\eqref{eq:plp_intensity}.
+
+\subsection{Conditional Distribution of Arrival Times and Likelihood Derivation}
+\label{app:proof_cond_lik}
+
+\paragraph{Conditional distribution given $N_T = n$.}
+Let $T > 0$ and $n \in \mathbb{N}^*$. For an inhomogeneous Poisson process with cumulative intensity $\Lambda$, the conditional distribution of $(T_1, \dots, T_n)$ given $\{N_T = n\}$ coincides with the order statistics of $n$ independent and identically distributed (i.i.d.) random variables on $(0, T]$ with density $s \mapsto \lambda(s)/\Lambda(T)$~\cite{cocozza1997}. Substituting~\eqref{eq:plp_intensity} yields
+\[
+  \frac{\lambda(s)}{\Lambda(T)}
+  = \frac{\frac{\beta}{\alpha}\left(\frac{s}{\alpha}\right)^{\beta - 1}}{\left(\frac{T}{\alpha}\right)^{\beta}} \mathbf{1}_{\{0 < s \le T\}}
+  = \frac{\beta s^{\beta - 1}}{T^{\beta}} \mathbf{1}_{\{0 < s \le T\}},
+\]
+where the scale parameter $\alpha$ cancels out. Consequently, the conditional joint density of $(T_1, \dots, T_n)$ given $\{N_T = n\}$ is
+\[
+  f_{T_1, \dots, T_n \mid N_T = n}(t_1, \dots, t_n)
+  = \frac{n!\,\beta^n}{T^{n\beta}} \left(\prod_{i=1}^n t_i^{\beta - 1}\right) \mathbf{1}_{\{0 < t_1 < \dots < t_n \le T\}},
+\]
+and the corresponding marginal cumulative distribution function is $F_{\beta, T}(s) = (s/T)^{\beta}$ for $s \in [0, T]$.
+
+Let $X_1, \dots, X_n$ be i.i.d.\ random variables with density $s \mapsto \frac{\beta s^{\beta - 1}}{T^{\beta}} \mathbf{1}_{\{0 < s \le T\}}$, so that $(T_1, \dots, T_n) \mid \{N_T = n\} \overset{(d)}{=} (X_{(1)}, \dots, X_{(n)})$. Because $s \mapsto (s/T)^{\beta}$ is strictly increasing on $(0, T]$ while $s \mapsto \ln(T/s)$ is strictly decreasing on $(0, T]$, the former preserves the order and the latter reverses it. For every $u \in [0, 1]$ and $y \ge 0$, direct inversion gives
+\[
+  \mathbb{P}\!\left(\left(\frac{X_1}{T}\right)^{\beta} \le u\right) = \mathbb{P}\!\left(X_1 \le T u^{1/\beta}\right) = u,
+  \qquad
+  \mathbb{P}\!\left(\ln\!\left(\frac{T}{X_1}\right) > y\right) = \mathbb{P}\!\left(X_1 < T e^{-y}\right) = e^{-\beta y}.
+\]
+Thus, conditionally on $\{N_T = n\}$, the rescaled powers $\big((T_1/T)^{\beta}, \dots, (T_n/T)^{\beta}\big)$ are distributed as the order statistics of $n$ i.i.d.\ $\mathcal{U}([0, 1])$ random variables, and $\big(\ln(T/T_n), \dots, \ln(T/T_1)\big)$ are distributed as the order statistics of $n$ i.i.d.\ $\mathcal{E}(\beta)$ random variables. In particular, because a sum is invariant under permutation, the statistic $S_T := \sum_{i=1}^{N_T} \ln(T/T_i)$ satisfies
+\[
+  S_T \mid \{N_T = n\} \overset{(d)}{=} \sum_{i=1}^n Y_i \sim \Gamma(n, \beta),
+\]
+where $Y_1, \dots, Y_n$ are i.i.d.\ $\mathcal{E}(\beta)$ variables and $\Gamma(n, \beta)$ denotes the gamma distribution with shape $n$ and rate $\beta$.
+
+\paragraph{Likelihood and log-likelihood over $[0, T]$.}
+By definition of an inhomogeneous Poisson process, $N_T \sim \mathcal{P}(\Lambda(T))$. On $\{N_T = 0\}$, the likelihood equals $\mathbb{P}_{\alpha, \beta}(N_T = 0) = \exp(-\Lambda(T)) = \exp(-(T/\alpha)^{\beta})$. On $\{N_T = n\}$ with $n \ge 1$, multiplying $\mathbb{P}_{\alpha, \beta}(N_T = n) = \frac{\Lambda(T)^n}{n!}\exp(-\Lambda(T))$ by the conditional density $\frac{n!}{\Lambda(T)^n}\prod_{i=1}^n \lambda(t_i)\mathbf{1}_{\{0 < t_1 < \dots < t_n \le T\}}$ yields the joint likelihood of $(N_T, T_1, \dots, T_{N_T})$:
+\[
+  L(\alpha, \beta)
+  = \exp\!\left(-\int_0^T \lambda(s)\,\mathrm{d}s\right) \prod_{i=1}^{N_T} \lambda(T_i)
+  = \left(\frac{\beta}{\alpha^{\beta}}\right)^{N_T} \left(\prod_{i=1}^{N_T} T_i^{\beta - 1}\right) \exp\!\left(-\left(\frac{T}{\alpha}\right)^{\beta}\right),
+\]
+with the convention that an empty product equals $1$. Taking the natural logarithm for $N_T \ge 1$ directly produces the log-likelihood~\eqref{eq:loglik}:
+\[
+  \ell(\alpha, \beta) = N_T\big(\ln\beta - \beta\ln\alpha\big) + (\beta - 1)\sum_{i=1}^{N_T} \ln T_i - \left(\frac{T}{\alpha}\right)^{\beta}.
+\]
+
+\subsection{Existence, Uniqueness, and Global Optimality of the MLE}
+\label{app:proof_mle}
+
+\paragraph{Boundary case $N_T = 0$.}
+When $N_T = 0$, the likelihood reduces to $L(\alpha, \beta) = \exp(-(T/\alpha)^{\beta}) < 1$. For any fixed $\beta > 0$, this function increases strictly toward $1$ as $\alpha \to +\infty$ without ever attaining its supremum, so no maximum likelihood estimator exists on $\{N_T = 0\}$. Because $N_T \sim \mathcal{P}((T/\alpha)^{\beta})$, the probability $\mathbb{P}(N_T \ge 1) = 1 - \exp(-(T/\alpha)^{\beta})$ converges to $1$ as $T \to +\infty$.
+
+\paragraph{Score equations for $N_T = n \ge 1$.}
+Assume that $N_T = n \ge 1$. Because $\Lambda$ is continuous, the arrival times satisfy $0 < T_1 < \dots < T_n < T$ almost surely, so that $S_T = \sum_{i=1}^n \ln(T/T_i) > 0$. On $(0, +\infty)^2$, the log-likelihood $\ell$ is smooth. Differentiating with respect to $\alpha$ gives
+\[
+  \frac{\partial \ell}{\partial \alpha}(\alpha, \beta)
+  = -\frac{n\beta}{\alpha} + \frac{\beta}{\alpha}\left(\frac{T}{\alpha}\right)^{\beta}
+  = \frac{\beta}{\alpha}\left[\left(\frac{T}{\alpha}\right)^{\beta} - n\right].
+\]
+Since $\beta / \alpha > 0$, the partial derivative $\frac{\partial \ell}{\partial \alpha}(\alpha, \beta)$ vanishes if and only if $(T/\alpha)^{\beta} = n$, which defines the profile solution
+\[
+  \alpha(\beta) := T n^{-1/\beta}.
+\]
+Differentiating $\ell$ with respect to $\beta$ gives
+\[
+  \frac{\partial \ell}{\partial \beta}(\alpha, \beta)
+  = \frac{n}{\beta} - n\ln\alpha + \sum_{i=1}^n \ln T_i - \left(\frac{T}{\alpha}\right)^{\beta} \ln\frac{T}{\alpha}.
+\]
+Evaluating this expression at $\alpha = \alpha(\beta)$ uses $(T/\alpha(\beta))^{\beta} = n$ and $\ln\alpha(\beta) = \ln T - \frac{1}{\beta}\ln n$, so that $\ln(T/\alpha(\beta)) = \frac{1}{\beta}\ln n$. The terms involving $\ln n$ cancel, leaving
+\[
+  \frac{\partial \ell}{\partial \beta}\big(\alpha(\beta), \beta\big)
+  = \frac{n}{\beta} - n\ln T + \sum_{i=1}^n \ln T_i
+  = \frac{n}{\beta} - S_T.
+\]
+Setting this derivative to zero yields a unique critical point $(\hat{\alpha}_T, \hat{\beta}_T)$ in $(0, +\infty)^2$, given explicitly by~\eqref{eq:mle_beta} and~\eqref{eq:mle_alpha}:
+\[
+  \hat{\beta}_T = \frac{n}{S_T} = \left(\ln T - \frac{1}{n}\sum_{i=1}^n \ln T_i\right)^{-1},
+  \qquad
+  \hat{\alpha}_T = \alpha(\hat{\beta}_T) = T n^{-1/\hat{\beta}_T}.
+\]
+
+\paragraph{Global concavity via reparameterization.}
+In the original coordinates $(\alpha, \beta)$, the log-likelihood $\ell$ is not jointly concave everywhere. We therefore introduce the $C^1$-diffeomorphism $\Phi : (0, +\infty)^2 \to \mathbb{R} \times (0, +\infty)$ defined by $(a, \beta) = (\beta\ln\alpha, \beta)$, whose inverse is $\alpha = e^{a/\beta}$. Because $\Phi$ is a diffeomorphism, it preserves critical points and global extrema. Rewriting $(T/\alpha)^{\beta} = T^{\beta}e^{-a}$, the transformed log-likelihood is
+\[
+  \tilde{\ell}(a, \beta) := \ell(e^{a/\beta}, \beta) = n\ln\beta - na + (\beta - 1)\sum_{i=1}^n \ln T_i - T^{\beta}e^{-a}.
+\]
+Let $E(a, \beta) := T^{\beta}e^{-a} = \exp(\beta\ln T - a) > 0$. Since $-na$ and $(\beta - 1)\sum_{i=1}^n \ln T_i$ are affine in $(a, \beta)$, the Hessian of $\tilde{\ell}$ is
+\[
+  \nabla^2 \tilde{\ell}(a, \beta)
+  = -H(a, \beta),
+  \qquad
+  H(a, \beta) := \begin{pmatrix} E(a, \beta) & -E(a, \beta)\ln T \\ -E(a, \beta)\ln T & E(a, \beta)(\ln T)^2 + \dfrac{n}{\beta^2} \end{pmatrix}.
+\]
+At every $(a, \beta) \in \mathbb{R} \times (0, +\infty)$, the trace and determinant of $H(a, \beta)$ satisfy
+\[
+  \operatorname{tr}\big(H(a, \beta)\big) = E(a, \beta)\big(1 + (\ln T)^2\big) + \frac{n}{\beta^2} > 0,
+  \qquad
+  \det\big(H(a, \beta)\big) = \frac{n\,E(a, \beta)}{\beta^2} > 0.
+\]
+Hence $H(a, \beta)$ is symmetric positive definite everywhere on the convex domain $\mathbb{R} \times (0, +\infty)$, which proves that $\tilde{\ell}$ is strictly concave. Moreover, along the profile curve $\alpha = \alpha(\beta)$, we have $\ell(\alpha(\beta), \beta) = n\ln\beta + n\ln n - n - \beta S_T - \sum_{i=1}^n \ln T_i$, which tends to $-\infty$ both as $\beta \to 0^+$ (via $n\ln\beta$) and as $\beta \to +\infty$ (because $S_T > 0$). By strict concavity of $\tilde{\ell}$, the unique critical point $(\hat{\alpha}_T, \hat{\beta}_T)$ is the unique global maximizer of $\ell$ on $(0, +\infty)^2$.
+
+\subsection{Exact Distribution of $\hat{\beta}_T$ and Exact Confidence Interval}
+\label{app:proof_exact_beta}
+
+\begin{proof}[Proof of Proposition~\ref{prop:exact_beta}]
+Let $n \in \mathbb{N}^*$. Conditionally on $\{N_T = n\}$, Appendix~\ref{app:proof_cond_lik} shows that $S_T \sim \Gamma(n, \beta)$ with density $s \mapsto \frac{\beta^n}{\Gamma(n)} s^{n - 1} e^{-\beta s} \mathbf{1}_{\{s > 0\}}$. Since $\hat{\beta}_T = n/S_T$, the rescaled statistic $W := \frac{2n\beta}{\hat{\beta}_T} = 2\beta S_T$ has conditional characteristic function
+\[
+  \mathbb{E}\!\left[e^{iuW} \,\middle|\, N_T = n\right]
+  = \int_0^{+\infty} e^{2iu\beta s} \frac{\beta^n}{\Gamma(n)} s^{n - 1} e^{-\beta s}\,\mathrm{d}s
+  = \frac{1}{(1 - 2iu)^n},
+  \qquad u \in \mathbb{R},
+\]
+which is the characteristic function of the $\chi^2(2n)$ distribution~\cite{cocozza1997}. Equivalently, $\frac{\beta}{\hat{\beta}_T} \mid \{N_T = n\} \sim \Gamma(n, n)$.
+
+For the finite-sample bias, assume that $n \ge 2$ and write $\hat{\beta}_T = \frac{2n\beta}{W}$. Using the $\chi^2(2n)$ density $f_{2n}(w) = \frac{1}{2^n \Gamma(n)} w^{n - 1} e^{-w/2} \mathbf{1}_{\{w > 0\}}$, the inverse first moment of $W$ is
+\[
+  \mathbb{E}\!\left[W^{-1} \,\middle|\, N_T = n\right]
+  = \int_0^{+\infty} \frac{1}{2^n \Gamma(n)} w^{n - 2} e^{-w/2}\,\mathrm{d}w
+  = \frac{2^{n - 1}\Gamma(n - 1)}{2^n \Gamma(n)}
+  = \frac{1}{2(n - 1)}.
+\]
+Therefore, for every $n \ge 2$,
+\[
+  \mathbb{E}\!\left[\hat{\beta}_T \,\middle|\, N_T = n\right]
+  = 2n\beta\,\mathbb{E}\!\left[W^{-1} \,\middle|\, N_T = n\right]
+  = \frac{n}{n - 1}\beta > \beta,
+\]
+so $\hat{\beta}_T$ exhibits a positive relative bias equal to $\frac{1}{n - 1}$ (when $n = 1$, $W \sim \chi^2(2) = \mathcal{E}(1/2)$ and $\mathbb{E}[\hat{\beta}_T \mid N_T = 1] = +\infty$). Setting $\tilde{\beta}_T := \frac{N_T - 1}{N_T}\hat{\beta}_T$ on $\{N_T \ge 2\}$ cancels this factor, yielding $\mathbb{E}[\tilde{\beta}_T \mid N_T = n] = \beta$ for all $n \ge 2$ and hence $\mathbb{E}[\tilde{\beta}_T \mid N_T \ge 2] = \beta$ by the law of total expectation.
+
+Finally, for $n \ge 2$, $\hat{\alpha}_T = T \exp(-\ln n / \hat{\beta}_T)$ is a strictly convex function of $\hat{\beta}_T^{-1}$. Since $W = \frac{2n\beta}{\hat{\beta}_T} \mid \{N_T = n\} \sim \chi^2(2n)$ satisfies $\mathbb{E}[W \mid N_T = n] = 2n$, we have $\mathbb{E}[\hat{\beta}_T^{-1} \mid N_T = n] = \beta^{-1}$. Applying Jensen's inequality yields
+\[
+  \mathbb{E}\!\left[\hat{\alpha}_T \,\middle|\, N_T = n\right]
+  = T\,\mathbb{E}\!\left[\exp\!\left(-\frac{\ln n}{\hat{\beta}_T}\right) \,\middle|\, N_T = n\right]
+  > T\exp\!\left(-\frac{\ln n}{\beta}\right)
+  = \alpha\left(\frac{\Lambda(T)}{n}\right)^{1/\beta},
+\]
+confirming that $\hat{\alpha}_T$ is biased at finite horizon $T$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:exact_ci_beta}]
+Fix $\delta \in (0, 1)$ and $n \in \mathbb{N}^*$. By Proposition~\ref{prop:exact_beta}, the conditional distribution of $W = \frac{2n\beta}{\hat{\beta}_T}$ given $\{N_T = n\}$ is $\chi^2(2n)$, which is continuous and free of unknown parameters. Let $x_{2n, \eta}$ denote the $\eta$-quantile of $\chi^2(2n)$. For the two-sided interval,
+\[
+  \mathbb{P}\!\left(x_{2n, \delta/2} \le \frac{2n\beta}{\hat{\beta}_T} \le x_{2n, 1 - \delta/2} \,\middle|\, N_T = n\right) = 1 - \delta.
+\]
+Multiplying by $\frac{\hat{\beta}_T}{2n} > 0$ isolates $\beta$ and yields the exact conditional confidence interval
+\[
+  I_{\mathrm{exact}}(n) = \left[\frac{\hat{\beta}_T}{2n}\, x_{2n, \delta/2},\; \frac{\hat{\beta}_T}{2n}\, x_{2n, 1 - \delta/2}\right].
+\]
+The same pivot gives the one-sided exact confidence intervals $\big[0,\, \frac{\hat{\beta}_T}{2n}\,x_{2n, 1 - \delta}\big]$ and $\big[\frac{\hat{\beta}_T}{2n}\,x_{2n, \delta},\, +\infty\big)$ using $\mathbb{P}(W \le x_{2n, 1 - \delta} \mid N_T = n) = 1 - \delta$ and $\mathbb{P}(W \ge x_{2n, \delta} \mid N_T = n) = 1 - \delta$. Finally, summing over all $n \ge 1$ by the law of total probability gives
+\[
+  \mathbb{P}\!\left(\beta \in I_{\mathrm{exact}}(N_T) \,\middle|\, N_T \ge 1\right)
+  = \sum_{n=1}^{+\infty} \mathbb{P}\!\left(\beta \in I_{\mathrm{exact}}(n) \,\middle|\, N_T = n\right) \mathbb{P}\!\left(N_T = n \,\middle|\, N_T \ge 1\right)
+  = 1 - \delta,
+\]
+which establishes unconditional exact coverage on $\{N_T \ge 1\}$~\cite{cocozza1997}.
+\end{proof}
+
+\subsection{Asymptotic Confidence Intervals for $\alpha$ and $\beta$}
+\label{app:proof_asymp_ci}
+
+\begin{proof}[Proof of Corollary~\ref{cor:asymp_ci}]
+Theorem~\ref{thm:mle_normality} establishes that as $T \to +\infty$,
+\[
+  \frac{\sqrt{\Lambda(T)}}{\ln T}\left(\ln\hat{\alpha}_T - \ln\alpha\right) \xrightarrow{\mathcal{L}} \mathcal{N}(0, 1),
+  \qquad
+  \sqrt{\Lambda(T)}\left(\frac{\hat{\beta}_T}{\beta} - 1\right) \xrightarrow{\mathcal{L}} \mathcal{N}(0, 1).
+\]
+Applying the univariate delta method with the smooth transformation $g(x) = e^x$ at $x_0 = \ln\alpha$ (where $g'(\ln\alpha) = \alpha$) and rate $r_T = \frac{\sqrt{\Lambda(T)}}{\ln T} \to +\infty$ yields the linear-scale convergence
+\[
+  \frac{\sqrt{\Lambda(T)}}{\ln T}\left(\frac{\hat{\alpha}_T}{\alpha} - 1\right) \xrightarrow{\mathcal{L}} \mathcal{N}(0, 1).
+\]
+
+Because $\Lambda(T) = (T/\alpha)^{\beta}$ depends on the unknown parameters $(\alpha, \beta)$, we replace it with $N_T = (T/\hat{\alpha}_T)^{\hat{\beta}_T}$. Since $N_T \sim \mathcal{P}(\Lambda(T))$ with $\mathbb{E}[N_T] = \operatorname{Var}(N_T) = \Lambda(T)$, Chebyshev's inequality implies that for every $\varepsilon > 0$,
+\[
+  \mathbb{P}\!\left(\left|\frac{N_T}{\Lambda(T)} - 1\right| \ge \varepsilon\right)
+  \le \frac{\operatorname{Var}(N_T)}{\varepsilon^2 \Lambda(T)^2}
+  = \frac{1}{\varepsilon^2 \Lambda(T)} \xrightarrow[T \to +\infty]{} 0,
+\]
+and hence $\sqrt{N_T / \Lambda(T)} \xrightarrow{\mathbb{P}} 1$ as $T \to +\infty$. Writing
+\[
+  \frac{\sqrt{N_T}}{\ln T}\ln\!\left(\frac{\hat{\alpha}_T}{\alpha}\right)
+  = \sqrt{\frac{N_T}{\Lambda(T)}} \cdot \frac{\sqrt{\Lambda(T)}}{\ln T}\left(\ln\hat{\alpha}_T - \ln\alpha\right),
+\]
+Slutsky's lemma~\cite{cocozza1997} shows that $\frac{\sqrt{N_T}}{\ln T}\ln(\hat{\alpha}_T/\alpha) \xrightarrow{\mathcal{L}} Z$, where $Z \sim \mathcal{N}(0, 1)$. By the same argument, $\frac{\sqrt{N_T}}{\ln T}(\hat{\alpha}_T/\alpha - 1) \xrightarrow{\mathcal{L}} Z$, and combining this with $\alpha/\hat{\alpha}_T \xrightarrow{\text{a.s.}} 1$ (Theorem~\ref{thm:mle_as}) gives the Wald pivot $\frac{\sqrt{N_T}}{\hat{\alpha}_T \ln T}(\hat{\alpha}_T - \alpha) \xrightarrow{\mathcal{L}} Z$, while $\sqrt{N_T}(\hat{\beta}_T/\beta - 1) \xrightarrow{\mathcal{L}} Z$.
+
+Let $\delta \in (0, 1)$ and let $z_{1 - \delta/2}$ satisfy $\mathbb{P}(|Z| \le z_{1 - \delta/2}) = 1 - \delta$. Inverting each observable pivot on $\{N_T \ge 1\}$ gives the corresponding two-sided asymptotic confidence intervals at level $1 - \delta$:
+\begin{enumerate}
+  \item \emph{Logarithmic interval for $\alpha$.} Isolating $\ln\alpha$ in $-z_{1 - \delta/2} \le \frac{\sqrt{N_T}}{\ln T}\ln(\hat{\alpha}_T/\alpha) \le z_{1 - \delta/2}$ and exponentiating produces
+  \[
+    I_{\alpha,\mathrm{log}}(1 - \delta)
+    = \left[\hat{\alpha}_T \exp\!\left(-\frac{\ln T}{\sqrt{N_T}}\, z_{1 - \delta/2}\right),\; \hat{\alpha}_T \exp\!\left(\frac{\ln T}{\sqrt{N_T}}\, z_{1 - \delta/2}\right)\right],
+  \]
+  which always lies in $(0, +\infty)$.
+  \item \emph{Inverse-pivotal interval for $\alpha$.} Isolating $\alpha$ in $-z_{1 - \delta/2} \le \frac{\sqrt{N_T}}{\ln T}(\hat{\alpha}_T/\alpha - 1) \le z_{1 - \delta/2}$ when $\frac{\ln T}{\sqrt{N_T}} z_{1 - \delta/2} < 1$ yields
+  \[
+    I_{\alpha,\mathrm{inv}}(1 - \delta)
+    = \left[\frac{\hat{\alpha}_T}{1 + \dfrac{\ln T}{\sqrt{N_T}}\, z_{1 - \delta/2}},\; \frac{\hat{\alpha}_T}{1 - \dfrac{\ln T}{\sqrt{N_T}}\, z_{1 - \delta/2}}\right].
+  \]
+  \item \emph{Linear (Wald) interval for $\alpha$.} Isolating $\alpha$ in $-z_{1 - \delta/2} \le \frac{\sqrt{N_T}}{\hat{\alpha}_T \ln T}(\hat{\alpha}_T - \alpha) \le z_{1 - \delta/2}$ gives
+  \[
+    I_{\alpha,\mathrm{lin}}(1 - \delta)
+    = \left[\hat{\alpha}_T\left(1 - \frac{\ln T}{\sqrt{N_T}}\, z_{1 - \delta/2}\right),\; \hat{\alpha}_T\left(1 + \frac{\ln T}{\sqrt{N_T}}\, z_{1 - \delta/2}\right)\right],
+  \]
+  which corrects the missing $\hat{\alpha}_T$ factor in the typographical expression of Corollary~3.13 in~\cite{cocozza1997}, and may yield a negative lower bound when $\frac{\ln T}{\sqrt{N_T}} z_{1 - \delta/2} > 1$.
+\end{enumerate}
+For $\beta$, inverting $-z_{1 - \delta/2} \le \sqrt{N_T}(\hat{\beta}_T/\beta - 1) \le z_{1 - \delta/2}$ (or the Wald pivot $\sqrt{N_T}(\hat{\beta}_T - \beta)/\hat{\beta}_T$) analogously yields the asymptotic confidence intervals used in Section~\ref{sec:results} and Appendix~\ref{app:extra_results}.
+\end{proof}
+
+\subsection{Proof of M{\o}ller's Theorem}
+\label{app:proof_moller}
+
+\begin{proof}[Proof of Theorem~\ref{thm:moller}]
+We establish both the fixed-horizon conditional statement and M{\o}ller's failure-truncated characterization~\cite{moller1976}.
+
+\emph{Fixed-horizon statement.} If $N$ is a power law process with parameters $(\alpha, \beta)$, Appendix~\ref{app:proof_cond_lik} shows directly that, conditionally on $\{N_T = n\}$ ($n \ge 1$), the transformed variables $Y_i = \ln(T/T_i)$ ($i = 1, \dots, n$) satisfy $(Y_n, \dots, Y_1) \overset{(d)}{=} (E_{(1)}, \dots, E_{(n)})$, where $E_1, \dots, E_n$ are i.i.d.\ $\mathcal{E}(\beta)$ random variables. Hence, up to the order reversal, $(Y_1, \dots, Y_n)$ is distributed as an i.i.d.\ sample from $\mathcal{E}(\beta)$ whose law does not depend on $\alpha$.
+
+\emph{Characterization under failure truncation ($N$ with continuous, strictly increasing $\Lambda$ and $\Lambda(0) = 0$).} Let $U_k := \Lambda(T_k)$ for $k \in \mathbb{N}^*$. By the time-change property of inhomogeneous Poisson processes, $(U_k)_{k \ge 1}$ are the arrival times of a homogeneous Poisson process with intensity $1$. Therefore, for every $n \ge 2$, conditionally on $\{T_n = t_n\}$ (equivalently $\{U_n = \Lambda(t_n)\}$), the vector $(U_1, \dots, U_{n - 1})$ has the distribution of the order statistics of $n - 1$ i.i.d.\ $\mathcal{U}([0, \Lambda(t_n)])$ random variables. Consequently, conditionally on $\{T_n = t_n\}$, the ratios $(T_1/T_n, \dots, T_{n - 1}/T_n)$ are distributed as the order statistics of $n - 1$ i.i.d.\ random variables on $(0, 1]$ with cumulative distribution function
+\[
+  G_{t_n}(x) := \mathbb{P}\!\left(\frac{T_1}{T_n} \le x \,\middle|\, T_n = t_n\right) = \frac{\Lambda(t_n x)}{\Lambda(t_n)}, \qquad x \in (0, 1].
+\]
+Suppose first that $N$ is a power law process with cumulative intensity $\Lambda(t) = (t/\alpha)^{\beta}$. Then $G_{t_n}(x) = x^{\beta}$ for all $t_n > 0$ and $x \in (0, 1]$, independent of both $t_n$ and $\alpha$. Applying the strictly decreasing map $x \mapsto -\ln x$, the transformed vector $\big(-\ln(T_{n-1}/T_n), \dots, -\ln(T_1/T_n)\big)$ is distributed as the order statistics of $n - 1$ i.i.d.\ variables $E_1, \dots, E_{n - 1}$ satisfying $\mathbb{P}(E_1 > y) = G_{t_n}(e^{-y}) = e^{-\beta y}$ for $y \ge 0$, which means $E_1, \dots, E_{n - 1} \stackrel{\text{i.i.d.}}{\sim} \mathcal{E}(\beta)$ independently of $T_n$.
+
+Conversely, suppose that for every $n \ge 2$, the vector $\big(-\ln(T_{n-1}/T_n), \dots, -\ln(T_1/T_n)\big)$ is distributed as the order statistics of $n - 1$ i.i.d.\ $\mathcal{E}(\beta)$ variables. Taking $n = 2$ shows that, unconditionally, $-\ln(T_1/T_2) \sim \mathcal{E}(\beta)$, so $\mathbb{P}(T_1/T_2 \le x) = x^{\beta}$ for $x \in (0, 1]$; more generally, averaging $G_{T_n}(x) = \Lambda(T_n x)/\Lambda(T_n)$ over $T_n$ for all $n \ge 2$ or noting that the exponential order statistics are independent of $T_n$ yields $G_t(x) = x^{\beta}$ for every $t > 0$ and $x \in (0, 1]$, that is,
+\[
+  \frac{\Lambda(tx)}{\Lambda(t)} = x^{\beta}, \qquad t > 0 \text{ and } x \in (0, 1].
+\]
+Setting $\alpha := \Lambda(1)^{-1/\beta} > 0$, taking $t = 1$ gives $\Lambda(x) = \Lambda(1)x^{\beta} = (x/\alpha)^{\beta}$ for $x \in (0, 1]$, and taking $x = 1/t \in (0, 1]$ for $t > 1$ gives $\Lambda(1)/\Lambda(t) = t^{-\beta}$, so $\Lambda(t) = (t/\alpha)^{\beta}$ for all $t > 0$. Thus $N$ is a power law process with parameters $(\alpha, \beta)$.
+\end{proof}
 
 \clearpage
-\section{Additional Numerical Results}
+\section{Supplementary Numerical Diagnostics}
 \label{app:extra_results}
 
-\todo{Optional: place supplementary tables or diagnostic plots referenced in Section~\ref{sec:results} here.}
+This appendix collects supplementary Monte Carlo diagnostics and empirical fit plots that complement the main results in Section~\ref{sec:results}. Unless stated otherwise, simulated trajectories use true parameters $\alpha = \ValAlphaTrue$ and $\beta = \ValBetaTrue$ with $M = \ValMleM$ replications per horizon (conditioning on $N_T \ge 2$).
+
+Figure~\ref{fig:norm_beta} shows the empirical density and Gaussian Q--Q plots of $Z_{\beta} = \sqrt{N_T}(\hat{\beta}_T/\beta - 1)$ across the horizons $T \in \{10, 25, 60, 150\}$. At $T = 10$ ($\mathbb{E}[N_T] \approx \ValMeanNTen$), the distribution exhibits slight right skewness in the upper tail, whereas from $T = 25$ ($\mathbb{E}[N_T] \approx \ValMeanNTwentyFive$) onward it matches the standard normal distribution $\mathcal{N}(0, 1)$ closely.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.84\textwidth]{fig02_normalite_beta.png}
+  \caption[Asymptotic normality of the shape MLE]{Empirical density (top) and Gaussian Q--Q plots (bottom) of the standardized shape estimator $Z_{\beta} = \sqrt{N_T}(\hat{\beta}_T/\beta - 1)$ for $\alpha = 1.0$, $\beta = 1.5$, and $M = 2000$ replications across four horizons $T \in \{10, 25, 60, 150\}$. Red curves indicate the theoretical $\mathcal{N}(0, 1)$ reference.}
+  \label{fig:norm_beta}
+\end{figure}
+
+Figure~\ref{fig:joint_deg} illustrates the joint asymptotic degeneracy of $(\hat{\alpha}_T, \hat{\beta}_T)$ at $T = 150$ ($\mathbb{E}[N_T] \approx \ValMeanNHundredFifty$). Both pairs concentrate tightly along the anti-diagonal $y = -x$ in the logarithmic pivot form and along the main diagonal $y = x$ in the linear pivot form, confirming the singular rank-one limiting covariance matrices stated in Theorem~\ref{thm:mle_normality}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.88\textwidth]{fig04_degenerescence_conjointe.png}
+  \caption[Joint asymptotic degeneracy of the MLE pair]{Joint scatter plots of the standardized MLE pairs at horizon $T = 150$ ($\mathbb{E}[N_T] \approx 1837$, $M = 2000$ replications): logarithmic form $(Z_{\alpha}^{\log}, Y_{\beta})$ aligned along $y = -x$ (left) and linear form $(Z_{\alpha}, Z_{\beta})$ aligned along $y = x$ (right).}
+  \label{fig:joint_deg}
+\end{figure}
+
+Figure~\ref{fig:bias_beta} compares the finite-sample relative bias of the raw MLE $\hat{\beta}_T$ and the bias-corrected estimator $\tilde{\beta}_T = \frac{N_T - 1}{N_T}\hat{\beta}_T$ as a function of $\mathbb{E}[N_T]$. The empirical bias of $\hat{\beta}_T$ starts near $\ValBiasRawTenAbs\%$ at $\mathbb{E}[N_T] \approx \ValMeanNTen$ and closely tracks the theoretical $1/(n - 1)$ curve from Proposition~\ref{prop:exact_beta}, while $\tilde{\beta}_T$ remains centered near zero across all horizons.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.80\textwidth]{fig05_biais_beta_taille_finie.png}
+  \caption[Finite-sample relative bias of shape estimators]{Mean relative bias (\%) of the raw MLE $\hat{\beta}_T$ (red) and the bias-corrected estimator $\tilde{\beta}_T = \frac{N_T - 1}{N_T}\hat{\beta}_T$ (green) as a function of $\mathbb{E}[N_T]$, compared with the theoretical curve $1/(n - 1)$ (dotted black) for $\alpha = 1.0$, $\beta = 1.5$, and $M = 2000$ replications.}
+  \label{fig:bias_beta}
+\end{figure}
+
+Figure~\ref{fig:ci_segments} displays $45$ simulated $95\%$ confidence intervals for $\beta = \ValBetaTrue$ at the small horizon $T = 5$ ($\mathbb{E}[N_T] \approx \ValMeanNFive$). Exact $\chi^2$-based intervals (Corollary~\ref{cor:exact_ci_beta}) are asymmetric upward around $\hat{\beta}_T$, whereas asymptotic Gaussian intervals are symmetric around $\hat{\beta}_T$; both exhibit occasional non-coverage when extreme realizations occur at small sample sizes.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.88\textwidth]{fig08_segments_ic_beta.png}
+  \caption[Exact versus asymptotic confidence interval segments for $\beta$]{Realized $95\%$ confidence intervals for $\beta = 1.5$ (dashed line) across $45$ Monte Carlo replications at horizon $T = 5$ ($\mathbb{E}[N_T] \approx 11$): exact $\chi^2$-based intervals (left) and asymptotic Gaussian intervals (right). Green segments cover the true parameter and red segments miss it.}
+  \label{fig:ci_segments}
+\end{figure}
+
+Figure~\ref{fig:gof_fractiles} shows exponential fractile diagrams with $95\%$ Lilliefors-calibrated Kolmogorov--Smirnov acceptance bands for three representative realizations with $\mathbb{E}[N_T] = 30$. Under the power law null hypothesis ($\beta = 1.5$, $p = 0.378$), the transformed points align with the identity line inside the band, whereas the log-linear intensity ($p < 0.001$) and piecewise intensity change ($p = 0.017$) produce systematic curvature and exit or approach the band boundaries, leading to rejection at level $\delta = 0.05$.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.88\textwidth]{fig11_fractiles_exemples.png}
+  \caption[Exponential fractile diagrams under null and alternative models]{Exponential fractile diagrams plotting $\hat{\beta} Y_{(i)}$ against theoretical $\mathcal{E}(1)$ quantiles with $95\%$ Lilliefors-calibrated acceptance bands (shaded blue) for three simulated paths ($\mathbb{E}[N_T] = 30$): a power law process under $\mathcal{H}_0$ ($\beta = 1.5$, left), a log-linear intensity (parameter $-3$, center), and a piecewise intensity change-point at $T/2$ ($\rho = 0.25$, right).}
+  \label{fig:gof_fractiles}
+\end{figure}
+
+Figure~\ref{fig:proschan_counts} compares the observed cumulative failure counts $N_t$ with the fitted power law cumulative intensity $\hat{\Lambda}(t) = (t/\hat{\alpha})^{\hat{\beta}}$ across all $\ValProschanNKept$ Boeing 720 air-conditioning segments retained by the goodness-of-fit test~\cite{proschan1963}. By construction, every fitted curve passes through $(T_n, n)$, and the trajectories closely track both near-homogeneous segments ($\hat{\beta} \approx 1$, such as Aircraft~7913) and segments exhibiting pronounced wear-out ($\hat{\beta} > 1$, such as Aircraft~8044 and Aircraft~7912).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.88\textwidth]{fig13_proschan_ajustement.png}
+  \caption[Observed and fitted cumulative failures for Boeing 720 segments]{Observed cumulative failure count $N_t$ (black step function) and fitted power law cumulative intensity $\hat{\Lambda}(t) = (t/\hat{\alpha})^{\hat{\beta}}$ (red curve) for the $13$ Boeing 720 segments retained by M{\o}ller's goodness-of-fit test (data from~\cite{proschan1963}; MO denotes post-major-overhaul segments).}
+  \label{fig:proschan_counts}
+\end{figure}
