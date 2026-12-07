@@ -335,16 +335,20 @@ plot_finite_sample_bias <- function(mc_df, beta_true = CONFIG$model$beta_true) {
   bias_summary$theo_bias_hat <- 1 / (bias_summary$mean_N - 1)
   
   p_bias <- ggplot(bias_summary, aes(x = mean_N)) +
-    geom_line(aes(y = bias_hat * 100, color = "Raw MLE hat(beta)"), linewidth = 1) +
-    geom_point(aes(y = bias_hat * 100, color = "Raw MLE hat(beta)"), size = 3) +
-    geom_line(aes(y = theo_bias_hat * 100, color = "Theoretical curve 1 / (n - 1)"), linetype = "dotted", linewidth = 1) +
-    geom_line(aes(y = bias_tilde * 100, color = "Unbiased estimator tilde(beta)"), linewidth = 1) +
-    geom_point(aes(y = bias_tilde * 100, color = "Unbiased estimator tilde(beta)"), size = 3) +
+    geom_line(aes(y = bias_hat * 100, color = "hat"), linewidth = 1) +
+    geom_point(aes(y = bias_hat * 100, color = "hat"), size = 3) +
+    geom_line(aes(y = theo_bias_hat * 100, color = "theo"), linetype = "dotted", linewidth = 1) +
+    geom_line(aes(y = bias_tilde * 100, color = "tilde"), linewidth = 1) +
+    geom_point(aes(y = bias_tilde * 100, color = "tilde"), size = 3) +
     geom_hline(yintercept = 0, linetype = "dashed", color = "black") +
     scale_color_manual(values = c(
-      "Raw MLE hat(beta)" = "firebrick",
-      "Theoretical curve 1 / (n - 1)" = "black",
-      "Unbiased estimator tilde(beta)" = "#31a354"
+      "hat" = "firebrick",
+      "theo" = "black",
+      "tilde" = "#31a354"
+    ), labels = c(
+      "hat" = expression("Raw MLE " ~ hat(beta)),
+      "theo" = "Theoretical curve 1 / (n - 1)",
+      "tilde" = expression("Unbiased estimator " ~ tilde(beta))
     )) +
     labs(
       title = expression("Mean relative bias as a function of " ~ E(N(T))),
