@@ -1,27 +1,47 @@
-.PHONY: all html pdf open open-pdf clean clean-pdf
+.PHONY: all assets pdf rebuild open open-pdf clean distclean
 
-all: html
+R_SRCS       := $(wildcard src/*.R) data/proschan1963.csv
+TEX_SRCS     := report/main.tex report/preamble.tex report/references.bib \
+                $(wildcard report/frontmatter/*.tex) \
+                $(wildcard report/sections/*.tex)
+ASSETS_STAMP := report/generated/.assets.stamp
 
-html:
-	./render.R
+all: pdf
 
-pdf:
+# Step 1: Execute R code -> data/generated/, figures/, report/tables/, report/generated/metrics.tex
+assets: $(ASSETS_STAMP)
+
+$(ASSETS_STAMP): $(R_SRCS)
+	Rscript src/export_report_assets.R
+	@mkdir -p report/generated
+	@touch $(ASSETS_STAMP)
+
+# Step 2: Compile LaTeX PDF from generated assets + LaTeX sources
+pdf: report/main.pdf
+
+report/main.pdf: $(ASSETS_STAMP) $(TEX_SRCS)
 	cd report && pdflatex -interaction=nonstopmode main.tex \
 		&& bibtex main \
 		&& pdflatex -interaction=nonstopmode main.tex \
 		&& pdflatex -interaction=nonstopmode main.tex
 
-open:
-	open src/rapport/rapport.html
+# Force a complete end-to-end rebuild (R simulations + LaTeX)
+rebuild:
+	rm -f $(ASSETS_STAMP)
+	$(MAKE) clean
+	$(MAKE) pdf
 
-open-pdf:
+open:
 	open report/main.pdf
 
-clean:
-	rm -f src/rapport/rapport.html src/rapport/*.knit.md
+open-pdf: open
 
-clean-pdf:
+clean:
 	rm -f report/*.aux report/*.bbl report/*.blg report/*.log report/*.out \
 		report/*.toc report/*.lof report/*.lot report/*.fls report/*.fdb_latexmk \
 		report/sections/*.aux report/frontmatter/*.aux
 
+distclean: clean
+	rm -f report/main.pdf $(ASSETS_STAMP)
+	rm -rf data/generated report/generated report/tables
+	rm -f figures/fig*.png

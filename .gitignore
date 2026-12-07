@@ -31,3 +31,7 @@ Thumbs.db
 
 # Moodle Anglais resources
 anglais/
+
+# Pipeline cache & stamps (rebuilt by `make`)
+data/generated/
+report/generated/.assets.stamp
