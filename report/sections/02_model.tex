@@ -23,6 +23,7 @@ Let $N = (N_t)_{t \ge 0}$ denote a counting process recording cumulative failure
   for all $s > 0$ and $t \ge 0$.
 \end{definition}
 
+% TODO: fix P(︁ (t/α)β)︁  qui apparaît pas avec une belle fraction
 From Definition~\ref{def:plp}, the failure count $N_t$ follows $\mathcal{P}\bigl((t/\alpha)^\beta\bigr)$ with mean $\mathbb{E}[N_t] = \Lambda(t) = (t/\alpha)^\beta$. The scale parameter $\alpha > 0$ carries the unit of time and satisfies $\Lambda(\alpha) = 1$ (characteristic horizon for one expected failure, with $T_1 \sim \mathcal{W}(\alpha, \beta)$). The dimensionless shape parameter $\beta > 0$ governs monotonicity via $\lambda'(s) = \frac{\beta(\beta - 1)}{\alpha^2}(s/\alpha)^{\beta - 2}$: $\beta < 1$ gives decreasing intensity (burn-in or \emph{reliability growth}), $\beta = 1$ recovers an hPP ($\lambda \equiv 1/\alpha$), and $\beta > 1$ gives increasing intensity (\emph{wear-out} or ageing, linear for $\beta = 2$). Figure~\ref{fig:plp_model} illustrates these regimes against normalized time $t/\alpha$.
 
 \begin{figure}[htbp]
@@ -33,8 +34,3 @@ From Definition~\ref{def:plp}, the failure count $N_t$ follows $\mathcal{P}\bigl
 \end{figure}
 
 When $\beta \neq 1$, inter-arrival times $W_i$ are neither independent nor identically distributed; a power law process is therefore not a renewal process~\cite{moller1976}.
-
-\subsection{Observation Scheme over a Fixed Horizon}
-\label{subsec:model_horizon}
-
-Throughout this study, we consider \emph{fixed-horizon} (time-truncated) observation over a deterministic window $[0, T]$ ($T > 0$), yielding a random count $N_T \sim \mathcal{P}\bigl((T/\alpha)^\beta\bigr)$ and arrival times $0 < T_1 < \dots < T_{N_T} \le T$, rather than \emph{failure-truncated} observation stopping at a fixed count $n$. Because $\Lambda$ increases strictly on $[0, \infty)$ with inverse $\Lambda^{-1}(s) = \alpha s^{1/\beta}$, the transformed points $S_k = (T_k/\alpha)^\beta$ form a unit-rate hPP~\cite{cocozza1997, albert2026}, underpinning simulation and inference in Section~\ref{sec:methods}.
