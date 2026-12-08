@@ -1,4 +1,4 @@
-.PHONY: all assets pdf zip rebuild open open-pdf clean distclean
+.PHONY: overleaf overleaf-dry all assets pdf zip rebuild open open-pdf clean distclean
 
 R_SRCS       := $(wildcard src/*.R) data/proschan1963.csv
 TEX_SRCS     := report/main.tex report/preamble.tex report/references.bib \
@@ -32,6 +32,13 @@ zip: $(ASSETS_STAMP)
 		main.tex preamble.tex references.bib \
 		assets frontmatter sections tables figures generated/metrics.tex \
 		-x "*.DS_Store"
+
+# Two-way merge with the Overleaf Workshop local replica (keep its VS Code window open)
+overleaf:
+	python3 scripts/overleaf_sync.py
+
+overleaf-dry:
+	python3 scripts/overleaf_sync.py --dry-run
 
 # Force a complete end-to-end rebuild (R simulations + LaTeX)
 rebuild:
