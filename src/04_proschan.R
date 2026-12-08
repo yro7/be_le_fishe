@@ -145,36 +145,106 @@ plot_proschan_beta <- function(res, level = CONFIG$conf_level) {
     theme_gof()
 }
 
-#' Nombre de pannes observé et moyenne cumulée estimée, pour chaque segment retenu
-plot_proschan_counts <- function(segments, res) {
+#' Nombre de pannes observé, moyenne cumulée estimée et enveloppe simulée, par segment retenu
+#'
+#' L'enveloppe ponctuelle à `level` de N_t vient de `n_paths` trajectoires simulées sous le
+#' processus de Weibull ajusté (alpha_hat, beta_hat) sur [0, T_n]. Les paramètres sont estimés
+#' sur les mêmes données : contrôle visuel, pas un test (le test reste celui de Møller).
+plot_proschan_counts <- function(segments, res, n_paths = CONFIG$proschan$n_paths,
+                                 level = CONFIG$conf_level, seed = CONFIG$proschan$seed) {
+  set.seed(seed)
   kept <- res[res$status == "kept", ]
-  make_label <- function(i) sprintf("%s: beta_hat = %.2f", kept$segment[i], kept$beta_hat[i])
+  make_label <- function(i) {
+    sprintf("%s (n = %d): beta_hat = %.2f", kept$segment[i], kept$n[i], kept$beta_hat[i])
+  }
   labels <- vapply(seq_len(nrow(kept)), make_label, character(1))
+  probs <- c((1 - level) / 2, (1 + level) / 2)
 
-  obs <- do.call(rbind, lapply(seq_len(nrow(kept)), function(i) {
+  per_segment <- lapply(seq_len(nrow(kept)), function(i) {
+    a <- kept$alpha_hat[i]
+    b <- kept$beta_hat[i]
+    grid <- seq(0, kept$T_n[i], length.out = 300)
+    # N_t sur la grille pour chaque trajectoire simulée (une colonne par trajectoire)
+    paths <- vapply(seq_len(n_paths), function(k) {
+      findInterval(grid, sim_power_law_process(a, b, kept$T_n[i]))
+    }, numeric(length(grid)))
     w <- segments[[kept$segment[i]]]$w
-    data.frame(label = labels[i], t = c(0, w), N = 0:length(w))
-  }))
-  fit <- do.call(rbind, lapply(seq_len(nrow(kept)), function(i) {
-    t <- seq(0, kept$T_n[i], length.out = 200)
-    data.frame(label = labels[i], t = t, Lambda = (t / kept$alpha_hat[i])^kept$beta_hat[i])
-  }))
-  obs$label <- factor(obs$label, levels = labels)
-  fit$label <- factor(fit$label, levels = labels)
+    list(
+      env = data.frame(label = labels[i], t = grid,
+                       lo = apply(paths, 1, quantile, probs[1], type = 1),
+                       hi = apply(paths, 1, quantile, probs[2], type = 1)),
+      obs = data.frame(label = labels[i], t = c(0, w), N = 0:length(w)),
+      fit = data.frame(label = labels[i], t = grid, Lambda = (grid / a)^b)
+    )
+  })
+  stack <- function(part) {
+    d <- do.call(rbind, lapply(per_segment, `[[`, part))
+    d$label <- factor(d$label, levels = labels)
+    d
+  }
+  env <- stack("env")
+  obs <- stack("obs")
+  fit <- stack("fit")
 
   ggplot() +
-    geom_step(data = obs, aes(x = t, y = N, color = "Observed"), linewidth = 0.7) +
+    geom_ribbon(data = env, aes(x = t, ymin = lo, ymax = hi, fill = "Envelope"), alpha = 0.6) +
     geom_line(data = fit, aes(x = t, y = Lambda, color = "Fitted"), linewidth = 0.8) +
+    geom_step(data = obs, aes(x = t, y = N, color = "Observed"), linewidth = 0.7) +
     facet_wrap(~ label, scales = "free", ncol = 4) +
+    scale_fill_manual(
+      values = c("Envelope" = "grey80"),
+      labels = c("Envelope" = sprintf("Pointwise %g%% envelope (%d simulated paths)",
+                                      100 * level, n_paths))
+    ) +
     scale_color_manual(
-      values = c("Observed" = "grey25", "Fitted" = "firebrick"),
+      values = c("Observed" = "grey15", "Fitted" = "firebrick"),
       labels = c("Observed" = expression(N[t] ~ " observed"),
                  "Fitted" = expression(hat(Lambda)(t) ~ " fitted"))
     ) +
     labs(
-      title = "Cumulative number of failures: observed and fitted model",
-      subtitle = "Kept segments; by construction the curve goes through (T_n, n)",
-      x = "Time since the start of the segment (h)", y = "Cumulative failures", color = NULL
+      title = "Cumulative number of failures: observed, fitted and simulated under the fitted model",
+      subtitle = "Kept segments; parameters estimated on the same data (visual check, not a test)",
+      x = "Time since the start of the segment (h)", y = "Cumulative failures",
+      color = NULL, fill = NULL
+    ) +
+    theme_gof()
+}
+
+#' Intensités estimées de tous les segments retenus sur un même graphe
+#'
+#' Chaque courbe est tracée sur [T_1, T_n], la plage couverte par les pannes observées :
+#' avant T_1, lambda_hat(t) -> 0 (beta_hat > 1) ou -> +inf (beta_hat < 1) n'est qu'une
+#' extrapolation pilotée par l'incertitude sur beta_hat.
+plot_proschan_intensities <- function(segments, res) {
+  kept <- res[res$status == "kept", ]
+  curves <- do.call(rbind, lapply(seq_len(nrow(kept)), function(i) {
+    w <- segments[[kept$segment[i]]]$w
+    a <- kept$alpha_hat[i]
+    b <- kept$beta_hat[i]
+    t <- seq(min(w), kept$T_n[i], length.out = 300)
+    data.frame(segment = kept$segment[i], trend = kept$trend[i], t = t,
+               lambda = (b / a) * (t / a)^(b - 1))
+  }))
+  ends <- do.call(rbind, lapply(split(curves, curves$segment), function(d) d[nrow(d), ]))
+
+  ggplot(curves, aes(x = t, y = lambda, group = segment, color = trend)) +
+    geom_line(linewidth = 0.8) +
+    geom_label(data = ends, aes(label = segment), hjust = -0.08, size = 2.9,
+               linewidth = 0, label.padding = unit(0.1, "lines"), fill = "white",
+               show.legend = FALSE) +
+    scale_y_log10() +
+    scale_x_continuous(expand = expansion(mult = c(0.02, 0.13))) +
+    scale_color_manual(
+      values = c("hPP plausible" = "#2b8cbe", "wear-out" = "#e6550d"),
+      labels = c("hPP plausible" = expression(1 %in% "95% CI of" ~ beta),
+                 "wear-out" = expression("95% CI of" ~ beta ~ "above 1"))
+    ) +
+    labs(
+      title = expression(bold("Fitted intensities") ~ hat(lambda)(t) ~ bold("of the kept segments")),
+      subtitle = "Each curve drawn between the first and last observed failures; log scale on the intensity",
+      x = "Time since the start of the segment (h)",
+      y = expression(hat(lambda)(t) ~ " (failures per hour, log scale)"),
+      color = NULL
     ) +
     theme_gof()
 }
@@ -205,17 +275,20 @@ run_proschan <- function(save_figs = TRUE, output_dir = "report/figures") {
   p_beta <- plot_proschan_beta(res)
   p_counts <- plot_proschan_counts(segments, res)
   p_fractiles <- plot_proschan_fractiles(segments, res)
+  p_intensities <- plot_proschan_intensities(segments, res)
   if (save_figs) {
     ggsave(file.path(output_dir, "fig12_proschan_beta.png"), p_beta, width = 8.5, height = 6, dpi = 200)
     ggsave(file.path(output_dir, "fig13_proschan_ajustement.png"), p_counts, width = 12, height = 9, dpi = 200)
     ggsave(file.path(output_dir, "fig14_proschan_fractiles.png"), p_fractiles, width = 12, height = 4.5, dpi = 200)
+    ggsave(file.path(output_dir, "fig15_proschan_intensites.png"), p_intensities, width = 8.5, height = 6, dpi = 200)
     cat("Figures saved in:", normalizePath(output_dir), "\n")
   }
 
   invisible(list(
     segments = segments,
     results = res,
-    plots = list(p_beta = p_beta, p_counts = p_counts, p_fractiles = p_fractiles)
+    plots = list(p_beta = p_beta, p_counts = p_counts, p_fractiles = p_fractiles,
+                 p_intensities = p_intensities)
   ))
 }
 

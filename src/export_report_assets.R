@@ -3,7 +3,7 @@
 # Single-source-of-truth pipeline:
 #   src/*.R + data/proschan1963.csv
 #     -> data/generated/*.csv, pipeline_results.rds
-#     -> report/figures/fig00..fig14.png
+#     -> report/figures/fig00..fig15.png
 #     -> report/tables/proschan_gof.tex, proschan_fit.tex
 #     -> report/generated/metrics.tex (LaTeX macros synced with prose)
 # ==============================================================================
@@ -280,6 +280,7 @@ metrics <- c(
   ValProschanNTestable  = as.character(n_testable),
   ValProschanNKept      = as.character(n_kept),
   ValProschanNKeptHpp   = as.character(n_kept_hpp),
+  ValProschanNPaths     = format(CONFIG$proschan$n_paths, big.mark = ","),
   ValProschanExpFP      = fmt_num((1 - CONFIG$conf_level) * n_testable, 2),
   ValProschanRejN       = as.character(rej_row$n),
   ValProschanRejM       = as.character(rej_row$n - 1L),
@@ -307,6 +308,6 @@ writeLines(metric_lines, "report/generated/metrics.tex")
 
 cat("\nPipeline export completed:\n")
 cat("  - data/generated/*.csv & pipeline_results.rds\n")
-cat("  - report/figures/fig00..fig14.png\n")
+cat("  - report/figures/fig00..fig15.png\n")
 cat("  - report/tables/proschan_gof.tex & proschan_fit.tex\n")
 cat("  - report/generated/metrics.tex (", length(metrics), " macros)\n", sep = "")

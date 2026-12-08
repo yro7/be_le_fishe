@@ -63,6 +63,7 @@ CONFIG <- list(
   proschan = list(
     file     = "data/proschan1963.csv",
     seed     = 2028,   # p-valeurs calibrées par Monte-Carlo
-    examples = c("7907", "7912", "7913")  # segments des diagrammes des fractiles
+    examples = c("7907", "7912", "7913"),  # segments des diagrammes des fractiles
+    n_paths  = 2000    # trajectoires simulées pour l'enveloppe de la fig. 13
   )
 )
