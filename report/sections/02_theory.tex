@@ -1,0 +1,285 @@
+% ============================================================================
+% Section 2: Theoretical Study
+% ============================================================================
+\section{Theoretical Study}
+\label{sec:theoretical_study}
+
+% --- Model definition (moved from the former "Model" section) ---
+\subsection{The Power Law Process}
+\label{subsec:model_def}
+
+Let $N = (N_t)_{t \ge 0}$ denote a counting process recording cumulative failures on $[0, t]$, with arrival times $0 < T_1 < T_2 < \dots$ and inter-arrival times $W_1 = T_1$ and $W_i = T_i - T_{i-1}$ for $i \ge 2$. Under minimal repair, each repair restores the system instantaneously to its pre-failure state, so the failure rate depends solely on system age $s$~\cite{cocozza1997}.
+
+\begin{definition}[Power law process \cite{cocozza1997}]
+  \label{def:plp}
+  Let $\alpha > 0$ and $\beta > 0$. An inhomogeneous Poisson process $(N_t)_{t \ge 0}$ is called a \emph{power law process} (or Weibull process) with scale parameter $\alpha$ and shape parameter $\beta$ if its intensity function $\lambda$ and cumulative intensity function $\Lambda$ are given by
+  \begin{equation}
+    \label{eq:plp_intensity}
+    \lambda(s) = \frac{\beta}{\alpha}\left(\frac{s}{\alpha}\right)^{\beta - 1},
+    \qquad
+    \Lambda(t) = \int_0^t \lambda(s)\,\mathrm{d}s = \left(\frac{t}{\alpha}\right)^{\beta},
+  \end{equation}
+  for all $s > 0$ and $t \ge 0$.
+\end{definition}
+
+From Definition~\ref{def:plp}, the failure count $N_t$ follows $\mathcal{P}\bigl((t/\alpha)^\beta\bigr)$ with mean $\mathbb{E}[N_t] = \Lambda(t) = (t/\alpha)^\beta$. The scale parameter $\alpha > 0$ carries the unit of time and satisfies $\Lambda(\alpha) = 1$ (characteristic horizon for one expected failure, with $T_1 \sim \mathcal{W}(\alpha, \beta)$). The dimensionless shape parameter $\beta > 0$ governs monotonicity via $\lambda'(s) = \frac{\beta(\beta - 1)}{\alpha^2}(s/\alpha)^{\beta - 2}$: $\beta < 1$ gives decreasing intensity (burn-in or \emph{reliability growth}), $\beta = 1$ recovers an hPP ($\lambda \equiv 1/\alpha$), and $\beta > 1$ gives increasing intensity (\emph{wear-out} or ageing, linear for $\beta = 2$). Figure~\ref{fig:plp_model} illustrates these regimes against normalized time $t/\alpha$.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.60\textwidth]{fig00_plp_model.png}
+  \caption[Intensity and cumulative mean of the power law process]{Intensity $\lambda(t)$ (left) and cumulative mean $\Lambda(t)$ (right) of the power law process against normalized time $t/\alpha$ for $\beta \in \{0.5, 1, 1.5, 2, 3\}$. All cumulative mean curves intersect at $\Lambda(\alpha) = 1$.}
+  \label{fig:plp_model}
+\end{figure}
+
+When $\beta \neq 1$, inter-arrival times $W_i$ are neither independent nor identically distributed; a power law process is therefore not a renewal process~\cite{moller1976}.
+
+
+% ----------------------------------------------------------------------------
+% 2.1 Estimation of the parameters alpha and beta
+% ----------------------------------------------------------------------------
+\subsection{Estimation of the parameters \texorpdfstring{$\alpha$}{alpha} and \texorpdfstring{$\beta$}{beta}}
+\label{sec:parametres}
+
+\noindent\textbf{Proposition 1.}
+Let $0<t_1<\cdots<t_n\leq T$ be the failure times observed over the interval $[0,T]$. The maximum likelihood estimators of the parameters $\alpha$ and $\beta$ of the Weibull process are given by:
+
+\[
+\boxed{
+\widehat{\alpha}
+=
+\frac{T}{n^{1/\widehat{\beta}}}
+}
+\]
+
+where $\widehat{\beta}$ is the unique positive solution of the equation:
+
+\[
+\boxed{
+\frac{1}{\widehat{\beta}}
+=
+\frac{1}{n}\sum_{i=1}^{n}
+\ln\left(\frac{T}{t_i}\right)
+}
+\]
+
+The proof of these results is presented in Appendix~\ref{app:proofs}.
+
+% ----------------------------------------------------------------------------
+% 2.2 Distribution of the estimators
+% ----------------------------------------------------------------------------
+\subsection{Distribution of the estimators}
+\label{sec:distribution_estimators}
+
+\medskip
+
+\noindent\textbf{Proposition 2.} \label{app:law}
+Under the regularity conditions of the Weibull process, the asymptotic properties and the exact distribution of the estimator $\widehat{\beta}$ are given by the following relations:
+
+\[
+\boxed{
+\frac{2n\beta}{\widehat{\beta}}
+\sim \chi^2(2n)
+}
+\]
+
+Furthermore, as $t\to+\infty$, the estimator $\widehat{\alpha}$ satisfies:
+
+\[
+\boxed{
+\frac{\sqrt{\Lambda(t)}}{\ln(t)}
+\left(\ln(\widehat{\alpha})-\ln(\alpha)\right)
+\xrightarrow{\mathcal{L}}
+\mathcal{N}(0,1)
+}
+\]
+
+where the cumulative intensity is defined by:
+
+\[
+\Lambda(t)
+=
+\int_0^t \lambda(s)\,ds
+=
+\left(\frac{t}{\alpha}\right)^\beta.
+\]
+
+The proofs of these results are presented in \cite{cocozza1997}.
+
+\medskip
+\noindent\textbf{Proposition 3: Strong consistency of the estimators}
+
+The maximum likelihood estimators of the parameters
+$\alpha$ and $\beta$ of the Weibull process are strongly consistent.
+More precisely, as $t\to+\infty$, we have almost surely:
+
+\[
+\boxed{
+\widehat{\beta}
+\xrightarrow[t\to+\infty]{\mathrm{p.s.}}
+\beta
+}
+\]
+
+and 
+
+\[
+\boxed{
+\widehat{\alpha}
+\xrightarrow[t\to+\infty]{\mathrm{p.s.}}
+\alpha
+}
+\]
+
+\medskip
+\noindent\textbf{Proposition 4: Finite-sample bias and asymptotic normality of $\widehat{\alpha}$}
+
+Unlike $\widehat{\beta}$—whose exact conditional distribution is chi-squared with $2n$ degrees of freedom—no simple closed-form exact distribution is available for $\widehat{\alpha}$ at finite $T$, and the estimator is undefined on $\{N(T) = 0\}$~\cite{cocozza1997}. Moreover, at finite horizon $T$, $\widehat{\alpha}$ is a biased estimator of $\alpha$: for any $n \ge 2$, conditionally on $\{N(T) = n\}$,
+
+\[
+\boxed{
+\mathbb{E}\big[\widehat{\alpha} \mid N(T) = n\big] > \alpha \left( \frac{\Lambda(T)}{n} \right)^{1/\beta}
+}
+\]
+
+(see Appendix~\ref{app:bias_proof} for the proof). Nevertheless, by Proposition~3, this finite-sample bias vanishes asymptotically and $\widehat{\alpha}$ is weakly consistent ($\widehat{\alpha} \xrightarrow[T \to +\infty]{\mathbb{P}} \alpha$) and asymptotically unbiased.
+
+Furthermore, from the asymptotic normality of $\ln(\widehat{\alpha})$ in Proposition~2, applying the univariate Delta method (see Appendix~\ref{app:delta_proof}) yields the asymptotic normality of $\widehat{\alpha}$ as $T \to +\infty$:
+
+\begin{equation}
+\boxed{
+\frac{\sqrt{\Lambda(T)}}{\ln T} \left( \widehat{\alpha} - \alpha \right) \xrightarrow[T \to +\infty]{\mathcal{L}} \mathcal{N}(0, \alpha^2)
+}
+\label{eq:clt_alpha}
+\end{equation}
+
+% ----------------------------------------------------------------------------
+% 2.3 Confidence intervals
+% ----------------------------------------------------------------------------
+\subsection{Confidence intervals}
+\label{sec:confidence_intervals}
+
+% 2.3.1 Intervals for beta
+\subsubsection{Confidence intervals for \texorpdfstring{$\beta$}{beta}}
+\label{sec:ci_beta}
+
+\medskip
+\noindent\textbf{Proposition 5: Confidence interval for $\beta$}
+
+Let $\widehat{\beta}$ be the maximum likelihood estimator
+of the parameter $\beta$, calculated from $n$ observed failures.
+A confidence interval at level $1-\alpha$ for the parameter
+$\beta$ is given by:
+\[
+\boxed{
+IC_{1-\alpha}(\beta)
+=
+\left[
+\frac{\widehat{\beta}\chi^2_{\alpha/2}(2n)}{2n}
+\ ;\
+\frac{\widehat{\beta}\chi^2_{1-\alpha/2}(2n)}{2n}
+\right]
+}
+\]
+where $\chi^2_p(2n)$ denotes the quantile of order $p$ of the
+chi-square distribution with $2n$ degrees of freedom.
+
+% 2.3.2 Intervals for alpha
+\subsubsection{Asymptotic confidence intervals for \texorpdfstring{$\alpha$}{alpha}}
+\label{sec:ci_alpha}
+
+Since $\Lambda(T) = (T/\alpha)^{\beta}$ depends on the unknown parameters $(\alpha, \beta)$, we replace it by its estimator $\widehat{\Lambda}(T) = (T/\widehat{\alpha})^{\widehat{\beta}} = n = N(T)$ to obtain observable pivotal quantities~\cite{cocozza1997}.
+
+\medskip
+\noindent\textbf{Proposition 6: Asymptotic pivotal quantities for $\alpha$~\cite{cocozza1997}}
+
+Let $Z \sim \mathcal{N}(0, 1)$. As $T \to +\infty$,
+\begin{align}
+\boxed{ \frac{\sqrt{n}}{\ln T} \ln\left(\frac{\widehat{\alpha}}{\alpha}\right) \xrightarrow[T \to +\infty]{\mathcal{L}} Z } \label{eq:pivot_log_alpha} \\[4pt]
+\boxed{ \frac{\sqrt{n}}{\ln T} \left(\frac{\widehat{\alpha}}{\alpha} - 1\right) \xrightarrow[T \to +\infty]{\mathcal{L}} Z } \label{eq:pivot_alpha} \\[4pt]
+\boxed{ \frac{\sqrt{n}}{\widehat{\alpha} \ln T} \left(\widehat{\alpha} - \alpha\right) \xrightarrow[T \to +\infty]{\mathcal{L}} Z } \label{eq:pivot_wald_alpha}
+\end{align}
+The proof of these asymptotic pivots is detailed in Appendix~\ref{app:pivots_proof}.
+
+Following~\cite{cocozza1997}, let $\gamma \in (0, 1)$ denote the confidence level (commonly denoted $1 - \alpha$ in standard statistical texts, avoided here to prevent confusion with the scale parameter $\alpha$), and let $z_{(1+\gamma)/2}$ be the $\frac{1+\gamma}{2}$-quantile of the standard normal distribution $\mathcal{N}(0, 1)$, so that $\mathbb{P}(-z_{(1+\gamma)/2} \le Z \le z_{(1+\gamma)/2}) = \gamma$.
+
+\medskip
+\noindent\textbf{Proposition 7: Asymptotic confidence intervals for $\alpha$~\cite{cocozza1997}}
+
+For $T$ large (and $n = N(T) \ge 1$), three two-sided asymptotic confidence intervals for $\alpha$ at asymptotic level $\gamma \in (0, 1)$ are given by:
+\begin{empheq}[box=\fbox]{align}
+I_{\mathrm{log}}(\gamma) &= \left[ \widehat{\alpha} \exp\!\left( -\frac{\ln T}{\sqrt{n}} z_{(1+\gamma)/2} \right) \,;\, \widehat{\alpha} \exp\!\left( \frac{\ln T}{\sqrt{n}} z_{(1+\gamma)/2} \right) \right] \label{eq:ic_alpha_log} \\[6pt]
+I_{\mathrm{inv}}(\gamma) &= \left[ \frac{\widehat{\alpha}}{1 + \frac{\ln T}{\sqrt{n}} z_{(1+\gamma)/2}} \,;\, \frac{\widehat{\alpha}}{1 - \frac{\ln T}{\sqrt{n}} z_{(1+\gamma)/2}} \right] \label{eq:ic_alpha_inv} \\[6pt]
+I_{\mathrm{Wald}}(\gamma) &= \left[ \widehat{\alpha} \left( 1 - \frac{\ln T}{\sqrt{n}} z_{(1+\gamma)/2} \right) \,;\, \widehat{\alpha} \left( 1 + \frac{\ln T}{\sqrt{n}} z_{(1+\gamma)/2} \right) \right] \label{eq:ic_alpha_wald}
+\end{empheq}
+where $I_{\mathrm{inv}}(\gamma)$ is valid when $\frac{\ln T}{\sqrt{n}} z_{(1+\gamma)/2} < 1$. The algebraic derivation of these three intervals is provided in Appendix~\ref{app:ci_proof}.
+
+% ----------------------------------------------------------------------------
+% 2.4 Goodness-of-Fit Test
+% ----------------------------------------------------------------------------
+\subsection{Goodness-of-Fit Test}
+\label{sec:goodness_of_fit}
+
+Before relying on parameter estimates and asymptotic confidence intervals, one must assess whether the power law process provides an adequate fit to the observed failure data. Following M{\o}ller~\cite{moller1976}, an exact characterization of the power law process transforms this goodness-of-fit problem into testing exponentiality via the Kolmogorov--Smirnov test with Lilliefors critical values.
+
+\subsubsection{Theoretical Foundation}
+
+In M{\o}ller~\cite{moller1976}, the power law process is studied under the name \textit{Rasch--Weibull process} with cumulative intensity $m(t) = \lambda t^{\gamma}$ and intensity function $\nu(t) = \lambda \gamma t^{\gamma - 1}$, which corresponds to our parameterization $\Lambda(t) = (t/\alpha)^{\beta}$ through $\gamma = \beta$ and $\lambda = \alpha^{-\beta}$.
+
+Consider an observation of the process on $[0, T]$ with $N(T) = n \ge 2$ events occurring at arrival times $0 < t_1 < t_2 < \dots < t_n \le T$ (denoted $W_1 < \dots < W_n$ in~\cite{moller1976}, kept as $t_1 < \dots < t_n$ here for consistency of notation).
+
+\begin{theorem}[\cite{moller1976}]
+\label{thm:moller}
+Let $N = (N(t))_{t \in \mathbb{R}_+}$ be an inhomogeneous Poisson process with continuous, strictly increasing cumulative intensity $\Lambda(t)$ and arrival times $0 < t_1 < t_2 < \dots$. Then $N$ is a power law process with shape parameter $\beta > 0$ if and only if, for every $n \ge 2$, the transformed variables
+\[
+X_m := -\ln\left(\frac{t_{n - m}}{t_n}\right), \quad m = 1, \dots, n - 1,
+\]
+are distributed as the order statistics $E_{(1)} \le E_{(2)} \le \dots \le E_{(n-1)}$ of $n - 1$ independent and identically distributed exponential random variables $E_1, \dots, E_{n-1} \sim \mathcal{E}(\beta)$ with rate parameter $\beta > 0$ (whose cumulative distribution function is $F_{\beta}(x) = 1 - e^{-\beta x}$ for $x \ge 0$, and $0$ otherwise).
+\end{theorem}
+
+The key advantage of this characterization~\cite{moller1976} is twofold:
+\begin{enumerate}
+    \item \textbf{Elimination of the scale parameter $\alpha$:} Because each ratio $t_{n-m}/t_n$ is scale-invariant, the distribution of $(X_1, \dots, X_{n-1})$ does not depend on $\alpha$.
+    \item \textbf{Reduction to a classical univariate test:} Testing whether $(t_1, \dots, t_n)$ comes from a power law process reduces to testing whether the $n - 1$ transformed values $X_1 < X_2 < \dots < X_{n-1}$ form an ordered sample from an exponential distribution $\mathcal{E}(\beta)$ with unknown rate $\beta > 0$.
+\end{enumerate}
+
+\subsubsection{Kolmogorov--Smirnov / Lilliefors Testing Procedure}
+
+We wish to test the null hypothesis $\mathcal{H}_0$: \textit{"The observed counting process $N$ is a power law process"} against the alternative $\mathcal{H}_1$: \textit{"$N$ is not a power law process"} at significance level $\gamma \in (0, 1)$. Given an observed sample $0 < t_1 < \dots < t_n \le T$ ($n \ge 2$), the testing procedure consists of four steps:
+
+\begin{enumerate}
+    \item \textbf{Logarithmic ratio transformation:} Compute the $n - 1$ ordered transformed statistics
+    \[
+    X_m = -\ln\left(\frac{t_{n - m}}{t_n}\right), \quad m = 1, \dots, n - 1,
+    \]
+    which satisfy $0 < X_1 < X_2 < \dots < X_{n-1}$ almost surely.
+
+    \item \textbf{Estimation of the unknown rate $\beta$:} Under $\mathcal{H}_0$, the $X_m$'s behave as order statistics from $\mathcal{E}(\beta)$, whose mean is $\beta^{-1}$. Following~\cite{moller1976}, the unknown rate parameter $\beta$ is estimated by the inverse of the sample mean of $(X_1, \dots, X_{n-1})$:
+    \[
+    \tilde{\beta} = \left( \frac{1}{n - 1} \sum_{m=1}^{n-1} X_m \right)^{-1} = \left( \ln t_n - \frac{1}{n - 1} \sum_{i=1}^{n-1} \ln t_i \right)^{-1}.
+    \]
+    Notice that $\tilde{\beta}$ coincides with the conditional maximum likelihood estimator of $\beta$ given $t_n$ (replacing $T$ by $t_n$ and $n$ by $n - 1$ in the fixed-window MLE $\widehat{\beta}$).
+
+    \item \textbf{Empirical distribution and Kolmogorov--Smirnov statistic:} Define the empirical cumulative distribution function $H_{n-1}$ of the transformed sample $(X_1, \dots, X_{n-1})$ by
+    \[
+    H_{n-1}(x) = \frac{1}{n - 1} \sum_{m=1}^{n-1} \mathbb{I}_{\{X_m \le x\}}, \quad x \ge 0,
+    \]
+    and compare it with the fitted exponential cumulative distribution function $\hat{F}(x) = 1 - \exp(-\tilde{\beta} x)$ via the two-sided Kolmogorov--Smirnov (KS) statistic:
+    \[
+    D_{n-1} = \sup_{x > 0} \big| H_{n-1}(x) - \hat{F}(x) \big| = \max_{1 \le m \le n-1} \max\left( \frac{m}{n - 1} - \hat{F}(X_m), \, \hat{F}(X_m) - \frac{m - 1}{n - 1} \right).
+    \]
+
+    \item \textbf{Lilliefors critical values and decision rule:} Because the rate parameter $\tilde{\beta}$ is estimated from the sample rather than specified under $\mathcal{H}_0$, the fitted distribution $\hat{F}$ is pulled closer to the empirical distribution $H_{n-1}$, making the standard Kolmogorov--Smirnov critical values overly conservative (they would lead to under-rejecting $\mathcal{H}_0$). As highlighted in~\cite{moller1976}, one must therefore use the \textbf{Lilliefors critical values} $c_{n-1, 1-\gamma}$~\cite{lilliefors1969} tailored for testing exponentiality with an unknown parameter.
+    
+    At significance level $\gamma \in (0, 1)$, we reject $\mathcal{H}_0$ whenever
+    \[
+    D_{n-1} > c_{n-1, 1-\gamma},
+    \]
+    or equivalently when the Lilliefors $p$-value (computed either from tabulated quantiles or via Monte Carlo simulation under $\mathcal{E}(1)$) is strictly less than $\gamma$.
+\end{enumerate}
+
+\paragraph{Graphical Complement (Fractile Diagram).}
+Alongside the numerical statistic $D_{n-1}$, M{\o}ller~\cite{moller1976} introduces a fractile (Q--Q) plot consisting of the points
+\[
+\left( X_m \,;\, -\ln\left(1 - \frac{m - 1/2}{n - 1}\right) \right), \quad m = 1, \dots, n - 1.
+\]
+Under $\mathcal{H}_0$, these points align linearly through the origin with slope $\tilde{\beta}$ and remain within the $1 - \gamma$ Lilliefors acceptance bands, providing a direct visual diagnostic of departures from the power law model.
