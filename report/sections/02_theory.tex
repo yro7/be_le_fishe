@@ -41,7 +41,7 @@ When $\beta \neq 1$, inter-arrival times $W_i$ are neither independent nor ident
 \label{sec:parametres}
 
 \noindent\textbf{Proposition 1.}
-Let $0<t_1<\cdots<t_n\leq T$ be the failure times observed over the interval $[0,T]$. The maximum likelihood estimators of the parameters $\alpha$ and $\beta$ of the Weibull process are given by:
+Let $0<t_1<\cdots<t_n\leq T$ be the failure times observed over the interval $[0,T]$, with $n = N(T) \ge 1$. The maximum likelihood estimators of the parameters $\alpha$ and $\beta$ of the Weibull process exist, are unique, and are given by:
 
 \[
 \boxed{
@@ -51,7 +51,7 @@ Let $0<t_1<\cdots<t_n\leq T$ be the failure times observed over the interval $[0
 }
 \]
 
-where $\widehat{\beta}$ is the unique positive solution of the equation:
+where $\widehat{\beta} > 0$ is given explicitly by:
 
 \[
 \boxed{
@@ -62,7 +62,7 @@ where $\widehat{\beta}$ is the unique positive solution of the equation:
 }
 \]
 
-The proof of these results is presented in Appendix~\ref{app:proofs}.
+If $N(T) = 0$, the likelihood $\exp(-(T/\alpha)^\beta)$ increases strictly toward $1$ as $\alpha \to +\infty$, so no maximum likelihood estimator exists. The proof of these results is presented in Appendix~\ref{app:proofs}.
 
 % ----------------------------------------------------------------------------
 % 2.2 Distribution of the estimators
@@ -73,7 +73,7 @@ The proof of these results is presented in Appendix~\ref{app:proofs}.
 \medskip
 
 \noindent\textbf{Proposition 2.} \label{app:law}
-Under the regularity conditions of the Weibull process, the asymptotic properties and the exact distribution of the estimator $\widehat{\beta}$ are given by the following relations:
+Let $n \ge 1$. Conditionally on $\{N(T) = n\}$, the estimator $\widehat{\beta}$ has the exact distribution
 
 \[
 \boxed{
@@ -131,9 +131,9 @@ and
 \]
 
 \medskip
-\noindent\textbf{Proposition 4: Finite-sample bias and asymptotic normality of $\widehat{\alpha}$}
+\noindent\textbf{Proposition 4: Finite-sample behaviour and asymptotic normality of $\widehat{\alpha}$}
 
-Unlike $\widehat{\beta}$—whose exact conditional distribution is chi-squared with $2n$ degrees of freedom—no simple closed-form exact distribution is available for $\widehat{\alpha}$ at finite $T$, and the estimator is undefined on $\{N(T) = 0\}$~\cite{cocozza1997}. Moreover, at finite horizon $T$, $\widehat{\alpha}$ is a biased estimator of $\alpha$: for any $n \ge 2$, conditionally on $\{N(T) = n\}$,
+Unlike $\widehat{\beta}$—whose exact conditional distribution is chi-squared with $2n$ degrees of freedom—no simple closed-form exact distribution is available for $\widehat{\alpha}$ at finite $T$, and the estimator is undefined on $\{N(T) = 0\}$~\cite{cocozza1997}. Moreover, estimating $\beta$ inflates $\widehat{\alpha}$ on average: for any $n \ge 2$, conditionally on $\{N(T) = n\}$,
 
 \[
 \boxed{
@@ -141,7 +141,7 @@ Unlike $\widehat{\beta}$—whose exact conditional distribution is chi-squared w
 }
 \]
 
-(see Appendix~\ref{app:bias_proof} for the proof). Nevertheless, by Proposition~3, this finite-sample bias vanishes asymptotically and $\widehat{\alpha}$ is weakly consistent ($\widehat{\alpha} \xrightarrow[T \to +\infty]{\mathbb{P}} \alpha$) and asymptotically unbiased.
+where the right-hand side $T n^{-1/\beta}$ is the value that $\widehat{\alpha}$ would take if $\beta$ were known (see Appendix~\ref{app:bias_proof} for the proof). This inequality alone does not compare $\mathbb{E}[\widehat{\alpha} \mid N(T) = n]$ with $\alpha$, since $T n^{-1/\beta} = \alpha$ only when $n = \Lambda(T)$; moreover, the unconditional expectation $\mathbb{E}[\widehat{\alpha}]$ is not defined, because $\widehat{\alpha}$ does not exist on $\{N(T) = 0\}$. Nevertheless, by Proposition~3, $\widehat{\alpha}$ is strongly, hence weakly, consistent ($\widehat{\alpha} \xrightarrow[T \to +\infty]{\mathbb{P}} \alpha$).
 
 Furthermore, from the asymptotic normality of $\ln(\widehat{\alpha})$ in Proposition~2, applying the univariate Delta method (see Appendix~\ref{app:delta_proof}) yields the asymptotic normality of $\widehat{\alpha}$ as $T \to +\infty$:
 

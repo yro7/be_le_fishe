@@ -269,13 +269,17 @@ To determine the nature of the critical point, we check the sign of the determin
 \[
 \det\left(H(\widehat{\alpha},\widehat{\beta})\right)
 =
-\frac{n^2}{\widehat{\alpha}^2}
+\frac{\widehat{\beta}^{\,2} n}{\widehat{\alpha}^2}
 \left(
-\widehat{\beta}^{\,2}
-\ln^2\left(\frac{T}{\widehat{\alpha}}\right)
+n\ln^2\left(\frac{T}{\widehat{\alpha}}\right)
 +
-\frac{\widehat{\beta}+1}{\widehat{\beta}}
+\frac{n}{\widehat{\beta}^{\,2}}
 \right)
+-
+\frac{\widehat{\beta}^{\,2} n^2}{\widehat{\alpha}^2}
+\ln^2\left(\frac{T}{\widehat{\alpha}}\right)
+=
+\frac{n^2}{\widehat{\alpha}^2}
 >0
 \]
 
@@ -291,7 +295,11 @@ Thus, the critical point
 \[
 (\widehat{\alpha},\widehat{\beta})
 \]
-is a local maximum.
+is a local maximum. It is in fact the global maximum. For fixed $\beta$, $\frac{\partial \ell}{\partial \alpha}$ has the sign of $(T/\alpha)^\beta - n$, which is positive for $\alpha < T n^{-1/\beta}$ and negative afterwards, so $\alpha \mapsto \ell(\alpha, \beta)$ is maximized at $\alpha^*(\beta) = T n^{-1/\beta}$. Substituting $(T/\alpha^*(\beta))^\beta = n$ gives the profile log-likelihood
+\[
+\ell\bigl(\alpha^*(\beta), \beta\bigr) = n \ln \beta - \beta \sum_{i=1}^{n} \ln\left(\frac{T}{t_i}\right) + C,
+\]
+where $C$ does not depend on $\beta$. Its second derivative $-n/\beta^2$ is negative, so it is strictly concave on $(0, +\infty)$, and its unique critical point is $\widehat{\beta}$. Hence $(\widehat{\alpha}, \widehat{\beta})$ is the unique global maximizer of $\ell$.
 
 Conclusion: The maximum likelihood estimators are
 
@@ -372,11 +380,11 @@ IC_{1-\alpha}(\beta)
 }
 \]
 
-\subsubsection{Proof of Finite-Sample Bias of $\widehat{\alpha}$}
+\subsubsection{Proof of the Jensen Inequality for $\widehat{\alpha}$ (Proposition 4)}
 \label{app:bias_proof}
 
 \begin{proof}
-Recall that an estimator $\widehat{\alpha}$ is unbiased for $\alpha$ if $\mathbb{E}[\widehat{\alpha}] = \alpha$. Conditionally on $\{N(T) = n\}$ ($n \ge 2$), the estimator $\widehat{\alpha} = T \exp(-\ln n / \widehat{\beta})$ is a strictly convex function of $\widehat{\beta}^{-1}$, since $x \mapsto T \exp(-x \ln n)$ has strictly positive second derivative $T (\ln n)^2 \exp(-x \ln n) > 0$ for all $n \ge 2$. 
+Conditionally on $\{N(T) = n\}$ ($n \ge 2$), the estimator $\widehat{\alpha} = T \exp(-\ln n / \widehat{\beta})$ is a strictly convex function of $\widehat{\beta}^{-1}$, since $x \mapsto T \exp(-x \ln n)$ has strictly positive second derivative $T (\ln n)^2 \exp(-x \ln n) > 0$ for all $n \ge 2$. 
 
 By Proposition 3.5 of \cite{cocozza1997}, conditionally on $\{N(T) = n\}$, the rescaled statistic $\frac{2 n \beta}{\widehat{\beta}}$ follows a chi-squared distribution $\chi^2(2n)$ with $2n$ degrees of freedom. Since the expectation of a $\chi^2(2n)$ random variable equals its degrees of freedom $2n$, we obtain
 \[
@@ -390,7 +398,7 @@ Applying Jensen's inequality for strictly convex functions ($\mathbb{E}[\varphi(
 = T n^{-1/\beta}
 = \alpha \left( \frac{\Lambda(T)}{n} \right)^{1/\beta},
 \]
-where the last equality uses $\Lambda(T) = (T/\alpha)^\beta$, i.e., $T = \alpha \Lambda(T)^{1/\beta}$. Thus, $\widehat{\alpha}$ is biased at finite horizon $T$.
+where the last equality uses $\Lambda(T) = (T/\alpha)^\beta$, i.e., $T = \alpha \Lambda(T)^{1/\beta}$. Thus, conditionally on $\{N(T) = n\}$, estimating $\beta$ inflates $\widehat{\alpha}$ on average compared with $T n^{-1/\beta}$, the value obtained when $\beta$ is known.
 \end{proof}
 
 \subsubsection{Derivation of the Asymptotic Normality of $\widehat{\alpha}$ via the Delta Method}
