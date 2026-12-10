@@ -1,294 +1,123 @@
-# Partie données réelles : pannes de climatisation des Boeing 720 (Proschan, 1963)
+# Pannes de climatisation des Boeing 720 (Proschan, 1963) : figures 13 à 15
 #
 # Unité d'analyse : le segment (avion x avant/après révision), horloge remise à 0.
 # Horizon : T = T_n, instant de la dernière panne du segment.
+source("src/config.R")
+source("src/power_law.R")
 
-suppressPackageStartupMessages({
-  library(ggplot2)
-  library(patchwork)
-})
+# 1. Données : instants de pannes de chaque segment ("7908", "7908 MO" = après révision).
+#    On recumule les intervalles : arrival_time est faux après une révision, car Proschan
+#    omet l'intervalle qui la contient. --------------------------------------------
+df <- read.csv("data/proschan1963.csv")
+df$segment <- paste0(df$plane, ifelse(df$after_overhaul == "True", " MO", ""))
+segments <- lapply(split(df$interval, factor(df$segment, unique(df$segment))), cumsum)
 
-# Glue config
-if (!exists("CONFIG") || !exists("mle_power_law") || !exists("plot_gof_fractile")) {
-  src_dir <- if (file.exists("src/power_law.R")) {
-    "src"
-  } else if (file.exists("power_law.R")) {
-    "."
-  } else {
-    file.path(rprojroot::find_rstudio_root_file(), "src")
+# 2. Test d'adéquation, puis estimation et IC si le modèle est retenu -------------
+analyze_segment <- function(name) {
+  times <- segments[[name]]
+  T_n <- max(times)
+  gof <- gof_power_law(times)
+  row <- data.frame(segment = name, n = length(times), T_n, D = gof$D, p_value = gof$p_value,
+                    status = "untestable", beta_hat = NA, beta_low = NA, beta_up = NA,
+                    alpha_hat = NA, alpha_low = NA, alpha_up = NA)
+  if (is.na(gof$p_value)) return(row)
+  row$status <- if (gof$p_value <= RISK) "rejected" else "retained"
+  if (row$status == "retained") {
+    est <- mle_power_law(times, T_n)
+    row[c("beta_hat", "beta_low", "beta_up")] <-
+      as.list(c(est$beta_hat, confint_power_law(est, T_n)["beta_exact", ]))
+    row[c("alpha_hat", "alpha_low", "alpha_up")] <- as.list(c(est$alpha_hat, confint_alpha_exact(est)))
   }
-  if (!exists("CONFIG")) source(file.path(src_dir, "config.R"))
-  if (!exists("mle_power_law")) source(file.path(src_dir, "power_law.R"))
-  if (!exists("plot_gof_fractile")) source(file.path(src_dir, "03_test_adequation.R"))
+  row
 }
+res <- do.call(rbind, lapply(names(segments), analyze_segment))
+kept <- res[res$status == "retained", ]
 
-# 1. Données
+# 3. Figures ----------------------------------------------------------------------
 
-#' Charge les segments (avion x avant/après révision)
-#'
-#' Proschan omet l'intervalle qui contient la révision : arrival_time (cumul sur toute
-#' la vie de l'avion) est donc faux après elle. On recumule interval dans chaque segment.
-#'
-#' @param file Chemin du CSV
-#' @return Liste nommée par segment ("7908", "7908 MO", ... MO = après révision,
-#'         comme Proschan) de listes (plane, phase, w)
-load_segments <- function(file = CONFIG$proschan$file) {
-  df <- read.csv(file)
-  df$after_overhaul <- as.logical(df$after_overhaul)
-  df <- df[order(df$plane, df$failure_index), ]
-  df$segment <- paste0(df$plane, ifelse(df$after_overhaul, " MO", ""))
-
-  lapply(split(df, factor(df$segment, levels = unique(df$segment))), function(d) {
-    list(
-      plane = d$plane[1],
-      phase = if (d$after_overhaul[1]) "after" else "before",
-      w = cumsum(d$interval)
-    )
-  })
-}
-
-# 2. Analyse d'un segment
-
-#' Test d'adéquation puis, si le modèle est retenu, estimation et IC
-#'
-#' Statut : "untestable" (trop peu de pannes), "rejected" (p-valeur <= risk) ou "retained".
-#' Les colonnes d'estimation valent NA si le modèle n'est pas retenu.
-#'
-#' @param w     Instants de pannes du segment
-#' @param level Niveau de confiance des IC
-#' @param risk  Risque de première espèce du test
-#' @return data.frame à une ligne
-analyze_segment <- function(w, level = CONFIG$conf_level, risk = 1 - CONFIG$conf_level) {
-  T_end <- max(w)
-  gof <- gof_power_law(w, risk = risk)  # sans T_end : T = T_n, la dernière panne est retirée
-  status <- if (is.na(gof$p_value)) {
-    "untestable"
-  } else if (gof$p_value <= risk) {
-    "rejected"
-  } else {
-    "retained"
-  }
-
-  # Estimation seulement si le modèle est retenu
-  est <- list(beta_hat = NA_real_, alpha_hat = NA_real_)
-  if (status == "retained") est <- mle_power_law(w, T_end)
-  # confint_* renvoient des NA si les estimateurs sont NA
-  ci_beta <- confint_power_law(length(w), est$beta_hat, est$alpha_hat, T_end, level)$beta_exact
-  ci_alpha <- confint_alpha_exact(length(w), est$beta_hat, est$alpha_hat, level)
-
-  # Position de 1 par rapport à l'IC de beta
-  trend <- if (status != "retained") {
-    NA_character_
-  } else if (ci_beta["lower"] > 1) {
-    "wear-out"
-  } else if (ci_beta["upper"] < 1) {
-    "improvement"
-  } else {
-    "hPP plausible"
-  }
-
-  data.frame(
-    n = length(w),
-    T_n = T_end,
-    D = gof$D,
-    p_value = gof$p_value,
-    status = status,
-    beta_hat = est$beta_hat,
-    beta_low = unname(ci_beta["lower"]),
-    beta_up = unname(ci_beta["upper"]),
-    alpha_hat = est$alpha_hat,
-    alpha_low = unname(ci_alpha["lower"]),
-    alpha_up = unname(ci_alpha["upper"]),
-    trend = trend
-  )
-}
-
-#' Analyse tous les segments : une ligne par segment
-analyze_proschan <- function(segments = load_segments(), level = CONFIG$conf_level,
-                             risk = 1 - CONFIG$conf_level, seed = CONFIG$proschan$seed) {
-  set.seed(seed)
-  rows <- lapply(names(segments), function(id) {
-    s <- segments[[id]]
-    cbind(data.frame(segment = id, plane = s$plane, phase = s$phase),
-          analyze_segment(s$w, level = level, risk = risk))
-  })
-  do.call(rbind, rows)
-}
-
-# 3. graphs
-
-phase_colors <- c("before" = PAL[["data"]], "after" = PAL[["alt"]])
-
-#' beta_hat et IC par segment, avec la référence beta = 1 (hPP)
-plot_proschan_beta <- function(res, level = CONFIG$conf_level) {
-  res$label <- factor(sprintf("%s (n = %d)", res$segment, res$n),
-                      levels = rev(sprintf("%s (n = %d)", res$segment, res$n)))
-  kept <- res[res$status == "retained", ]
-  dropped <- res[res$status != "retained", ]
-
-  ggplot(kept, aes(x = beta_hat, y = label, color = phase)) +
-    geom_vline(xintercept = 1, linetype = "dashed") +
-    geom_segment(aes(x = beta_low, xend = beta_up, yend = label), linewidth = 0.9) +
-    geom_point(size = 2.4) +
-    geom_text(data = dropped, aes(x = 1, label = status), color = "grey40",
-              size = 3.2, fontface = "italic", hjust = -0.1) +
-    scale_x_log10(breaks = c(0.25, 0.5, 1, 2, 4)) +
-    scale_y_discrete(drop = FALSE) +
-    scale_color_manual(values = phase_colors) +
-    labs(
-      x = expression(hat(beta) ~ " (log scale)"),
-      y = NULL,
-      color = "Overhaul"
-    ) +
-    theme_gof()
-}
-
-#' Nombre de pannes observé, moyenne cumulée estimée et enveloppe simulée, par segment retenu
-#'
-#' L'enveloppe ponctuelle à `level` de N_t vient de `n_paths` trajectoires simulées sous le
-#' processus de Weibull ajusté (alpha_hat, beta_hat) sur [0, T_n]. Les paramètres sont estimés
-#' sur les mêmes données : contrôle visuel, pas un test (le test reste celui de Møller).
-plot_proschan_counts <- function(segments, res, n_paths = CONFIG$proschan$n_paths,
-                                 level = CONFIG$conf_level, seed = CONFIG$proschan$seed) {
-  set.seed(seed)
-  kept <- res[res$status == "retained", ]
-  make_label <- function(i) {
-    sprintf("%s (n = %d)", kept$segment[i], kept$n[i])
-  }
-  labels <- vapply(seq_len(nrow(kept)), make_label, character(1))
-  probs <- c((1 - level) / 2, (1 + level) / 2)
-
-  per_segment <- lapply(seq_len(nrow(kept)), function(i) {
-    a <- kept$alpha_hat[i]
-    b <- kept$beta_hat[i]
-    grid <- seq(0, kept$T_n[i], length.out = 300)
-    # N_t sur la grille pour chaque trajectoire simulée (une colonne par trajectoire)
-    paths <- vapply(seq_len(n_paths), function(k) {
-      findInterval(grid, sim_power_law_process(a, b, kept$T_n[i]))
-    }, numeric(length(grid)))
-    w <- segments[[kept$segment[i]]]$w
-    list(
-      env = data.frame(label = labels[i], t = grid,
-                       lo = apply(paths, 1, quantile, probs[1], type = 1),
-                       hi = apply(paths, 1, quantile, probs[2], type = 1)),
-      obs = data.frame(label = labels[i], t = c(0, w), N = 0:length(w)),
-      fit = data.frame(label = labels[i], t = grid, Lambda = (grid / a)^b)
-    )
-  })
-  stack <- function(part) {
-    d <- do.call(rbind, lapply(per_segment, `[[`, part))
-    d$label <- factor(d$label, levels = labels)
-    d
-  }
-  env <- stack("env")
-  obs <- stack("obs")
-  fit <- stack("fit")
-
-  ggplot() +
-    geom_ribbon(data = env, aes(x = t, ymin = lo, ymax = hi, fill = "Envelope"), alpha = 0.6) +
-    geom_line(data = fit, aes(x = t, y = Lambda, color = "Fitted"), linewidth = 0.8) +
-    geom_step(data = obs, aes(x = t, y = N, color = "Observed"), linewidth = 0.7) +
-    facet_wrap(~ label, scales = "free", ncol = 5) +
-    scale_x_continuous(breaks = function(l) pretty(l, n = 3)) +
-    scale_y_continuous(breaks = function(l) pretty(l, n = 3)) +
-    scale_fill_manual(
-      values = c("Envelope" = "grey80"),
-      labels = c("Envelope" = sprintf("Pointwise %g%% envelope (%d simulated paths)",
-                                      100 * level, n_paths))
-    ) +
-    scale_color_manual(
-      values = c("Observed" = "grey15", "Fitted" = PAL[["bad"]]),
-      labels = c("Observed" = expression(N(t) ~ " observed"),
-                 "Fitted" = expression(hat(Lambda)(t) ~ " fitted"))
-    ) +
-    labs(
-      x = "Time since the start of the segment (h)", y = "Cumulative failures",
-      color = NULL, fill = NULL
-    ) +
-    theme_report(base_size = 12) +
-    theme(strip.text = element_text(size = rel(0.8), margin = margin(2, 0, 2, 0)))
-}
-
-#' Intensités estimées de tous les segments retenus sur un même graphe
-#'
-#' Chaque courbe est tracée sur [T_1, T_n], la plage couverte par les pannes observées :
-#' avant T_1, lambda_hat(t) -> 0 (beta_hat > 1) ou -> +inf (beta_hat < 1) n'est qu'une
-#' extrapolation pilotée par l'incertitude sur beta_hat.
-plot_proschan_intensities <- function(segments, res) {
-  kept <- res[res$status == "retained", ]
-  curves <- do.call(rbind, lapply(seq_len(nrow(kept)), function(i) {
-    w <- segments[[kept$segment[i]]]$w
-    a <- kept$alpha_hat[i]
-    b <- kept$beta_hat[i]
-    t <- seq(min(w), kept$T_n[i], length.out = 300)
-    data.frame(segment = kept$segment[i], trend = kept$trend[i], t = t,
-               lambda = (b / a) * (t / a)^(b - 1))
+# Applique f à chaque segment retenu (ligne de kept + instants times) et empile les data.frames
+for_each_kept <- function(f) {
+  out <- do.call(rbind, lapply(seq_len(nrow(kept)), function(i) {
+    s <- kept[i, ]
+    cbind(segment = s$segment, label = sprintf("%s (n = %d)", s$segment, s$n),
+          f(s, segments[[s$segment]]))
   }))
-  ends <- do.call(rbind, lapply(split(curves, curves$segment), function(d) d[nrow(d), ]))
-
-  ggplot(curves, aes(x = t, y = lambda, group = segment, color = trend)) +
-    geom_line(linewidth = 0.8) +
-    geom_label(data = ends, aes(label = segment), hjust = -0.08, size = 2.9,
-               linewidth = 0, label.padding = unit(0.1, "lines"), fill = "white",
-               show.legend = FALSE) +
-    scale_y_log10() +
-    scale_x_continuous(expand = expansion(mult = c(0.02, 0.13))) +
-    scale_color_manual(
-      values = c("hPP plausible" = PAL[["data"]], "wear-out" = PAL[["alt"]]),
-      labels = c("hPP plausible" = expression(1 %in% "95% CI of" ~ beta),
-                 "wear-out" = expression("95% CI of" ~ beta ~ "above 1"))
-    ) +
-    labs(
-      x = "Time since the start of the segment (h)",
-      y = expression(hat(lambda)(t) ~ " (failures per hour, log scale)"),
-      color = NULL
-    ) +
-    theme_gof()
+  out$label <- factor(out$label, unique(out$label))
+  out
 }
 
-#' Diagrammes des fractiles de quelques segments
-plot_proschan_fractiles <- function(segments, res, examples = CONFIG$proschan$examples) {
-  plots <- lapply(examples, function(id) {
-    r <- res[res$segment == id, ]
-    plot_gof_fractile(segments[[id]]$w, title = paste0("Segment ", id, " (", r$status, ")")) +
-      labs(subtitle = sprintf("n = %d; D = %.3f; p-value = %.3f", r$n, r$D, r$p_value))
-  })
-  wrap_plots(plots, nrow = 1)
+# Fig. 13 : N(t) observé, Lambda_hat(t) et enveloppe ponctuelle à 95 % de trajectoires simulées
+# sous le modèle ajusté. Contrôle visuel : les paramètres viennent des mêmes données.
+set.seed(CONFIG$proschan$seed)
+fits <- for_each_kept(function(s, times) {
+  t <- seq(0, s$T_n, length.out = 300)
+  N <- replicate(CONFIG$proschan$n_paths,
+                 findInterval(t, sim_power_law_process(s$alpha_hat, s$beta_hat, s$T_n)))
+  data.frame(t, Lambda = (t / s$alpha_hat)^s$beta_hat,
+             low = apply(N, 1, quantile, RISK / 2, type = 1),
+             up = apply(N, 1, quantile, 1 - RISK / 2, type = 1))
+})
+observed <- for_each_kept(function(s, times) data.frame(t = c(0, times), N = 0:s$n))
+
+few_breaks <- function(limits) pretty(limits, n = 3)
+p_counts <- ggplot(fits, aes(t)) +
+  geom_ribbon(aes(ymin = low, ymax = up, fill = "Envelope"), alpha = 0.6) +
+  geom_line(aes(y = Lambda, color = "Fitted"), linewidth = 0.8) +
+  geom_step(data = observed, aes(y = N, color = "Observed"), linewidth = 0.7) +
+  facet_wrap(~ label, scales = "free", ncol = 5) +
+  scale_x_continuous(breaks = few_breaks) +
+  scale_y_continuous(breaks = few_breaks) +
+  scale_fill_manual(values = "grey80", labels = sprintf(
+    "Pointwise %g%% envelope (%d simulated paths)", 100 * (1 - RISK), CONFIG$proschan$n_paths)) +
+  scale_color_manual(
+    values = c(Fitted = PAL[["bad"]], Observed = "grey15"),
+    labels = c(Fitted = expression(hat(Lambda)(t) ~ " fitted"),
+               Observed = expression(N(t) ~ " observed"))) +
+  labs(x = "Time since the start of the segment (h)", y = "Cumulative failures",
+       color = NULL, fill = NULL) +
+  theme_report(12) +
+  theme(strip.text = element_text(size = rel(0.8), margin = margin(2, 0, 2, 0)))
+save_fig("fig13_proschan_ajustement.png", p_counts, 1.00, 3.3)
+
+# Fig. 14 : diagrammes des fractiles (Møller, 1976). Sous H0, les beta_hat Y_(i) suivent la
+# bissectrice ; la bande est celle du test : |H - F| <= d  <=>  F^{-1}(H - d) <= x <= F^{-1}(H + d).
+plot_fractile <- function(name) {
+  gof <- gof_power_law(segments[[name]])
+  s <- res[res$segment == name, ]
+  m <- length(gof$y)
+  i <- seq_len(m)
+  q_exp <- function(p) qexp(pmin(pmax(p, 0), 1 - 1e-6))
+  pts <- data.frame(theo = q_exp((i - 0.5) / m), obs = gof$y / mean(gof$y),
+                    low = q_exp(i / m - gof$crit_value), up = q_exp((i - 1) / m + gof$crit_value))
+  ggplot(pts, aes(theo)) +
+    geom_ribbon(aes(ymin = low, ymax = up), fill = "#9ecae1", alpha = 0.5) +
+    geom_abline(linetype = "dashed") +
+    geom_point(aes(y = obs), size = 1.8) +
+    coord_cartesian(ylim = c(0, 1.15 * max(pts$obs, pts$theo))) +
+    labs(title = sprintf("Segment %s (%s)", name, s$status),
+         subtitle = sprintf("n = %d; D = %.3f; p-value = %.3f", s$n, s$D, s$p_value),
+         x = "Theoretical quantile Exp(1)", y = expression(hat(beta) %*% Y[(i)]))
 }
+save_fig("fig14_proschan_fractiles.png",
+         wrap_plots(lapply(CONFIG$proschan$examples, plot_fractile), nrow = 1), 0.90, 2.1)
 
-# 4. main
-
-run_proschan <- function(save_figs = TRUE, output_dir = "report/figures") {
-  cat("BE Poisson: Proschan (1963) data\n")
-
-  if (save_figs && !dir.exists(output_dir)) {
-    dir.create(output_dir, recursive = TRUE)
-  }
-
-  segments <- load_segments()
-  res <- analyze_proschan(segments)
-  print(res, digits = 3, row.names = FALSE)
-
-  p_beta <- plot_proschan_beta(res)
-  p_counts <- plot_proschan_counts(segments, res)
-  p_fractiles <- plot_proschan_fractiles(segments, res)
-  p_intensities <- plot_proschan_intensities(segments, res)
-  if (save_figs) {
-    save_report_fig(file.path(output_dir, "fig13_proschan_ajustement.png"), p_counts, 1.00, 3.3)
-    save_report_fig(file.path(output_dir, "fig14_proschan_fractiles.png"), p_fractiles, 0.90, 2.1)
-    save_report_fig(file.path(output_dir, "fig15_proschan_intensites.png"), p_intensities, 0.66, 2.8)
-    cat("Figures saved in:", normalizePath(output_dir), "\n")
-  }
-
-  invisible(list(
-    segments = segments,
-    results = res,
-    plots = list(p_beta = p_beta, p_counts = p_counts, p_fractiles = p_fractiles,
-                 p_intensities = p_intensities)
-  ))
-}
-
-# Exécution autonome si appelé en CLI ou source
-if (sys.nframe() == 0) {
-  run_proschan(save_figs = TRUE)
-}
+# Fig. 15 : intensités estimées, tracées sur [T_1, T_n] (pas d'extrapolation avant T_1)
+curves <- for_each_kept(function(s, times) {
+  t <- seq(min(times), s$T_n, length.out = 300)
+  data.frame(t, lambda = s$beta_hat / s$alpha_hat * (t / s$alpha_hat)^(s$beta_hat - 1),
+             trend = if (s$beta_low > 1) "wear-out" else "hPP plausible")
+})
+p_intensities <- ggplot(curves, aes(t, lambda, group = segment, color = trend)) +
+  geom_line(linewidth = 0.8) +
+  geom_label(data = curves[!duplicated(curves$segment, fromLast = TRUE), ], aes(label = segment),
+             hjust = -0.08, size = 2.9, linewidth = 0, label.padding = unit(0.1, "lines"),
+             fill = "white", show.legend = FALSE) +
+  scale_y_log10() +
+  scale_x_continuous(expand = expansion(mult = c(0.02, 0.13))) +
+  scale_color_manual(
+    values = c("hPP plausible" = PAL[["data"]], "wear-out" = PAL[["alt"]]),
+    labels = c("hPP plausible" = expression(1 %in% "95% CI of" ~ beta),
+               "wear-out" = expression("95% CI of" ~ beta ~ "above 1"))) +
+  labs(x = "Time since the start of the segment (h)",
+       y = expression(hat(lambda)(t) ~ " (failures per hour, log scale)"), color = NULL)
+save_fig("fig15_proschan_intensites.png", p_intensities, 0.66, 2.8)
