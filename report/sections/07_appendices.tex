@@ -1,12 +1,11 @@
 % ============================================================================
 % Appendix
 % ============================================================================
-\section{Appendix}
-
-\subsection{Mathematical proofs}
+\section{Mathematical Proofs}
 \label{app:proofs}
 
-\subsubsection{Proof of the estimation of the parameters $\alpha$ and $\beta$ by maximum likelihood (MLE)}
+\subsection{Proof of the Maximum Likelihood Estimators of \texorpdfstring{$\alpha$}{alpha} and \texorpdfstring{$\beta$}{beta}}
+\label{app:mle_proof}
 We use the maximum likelihood method to estimate our two parameters.
 First, we calculate the likelihood.
 
@@ -117,7 +116,7 @@ Thus, the log-likelihood is written as:
 % ============================================================================
 % Estimator of alpha
 % ============================================================================
-\subsubsection*{Estimator of $\alpha$:}
+\subsubsection{Estimator of \texorpdfstring{$\alpha$}{alpha}}
 
 We differentiate the log-likelihood with respect to $\alpha$:
 
@@ -154,7 +153,9 @@ We therefore obtain the estimator:
 % ============================================================================
 % Estimator of beta
 % ============================================================================
-\subsubsection*{Estimator of $\beta$:} We now differentiate the log-likelihood with respect to $\beta$:
+\subsubsection{Estimator of \texorpdfstring{$\beta$}{beta}}
+
+We now differentiate the log-likelihood with respect to $\beta$:
 
 \[
 \begin{aligned}
@@ -325,62 +326,63 @@ With:
 \boxed{n=N(T)}
 \]
 
-\subsubsection{Proof of the confidence interval for $\beta$}
+\subsection{Proof of the Confidence Interval for \texorpdfstring{$\beta$}{beta}}
+\label{app:ci_beta_proof}
 
-We saw in Proposition \ref{app:law} that $\widehat{\beta}$ satisfies:
+We saw in Proposition~\ref{prop:law} that $\widehat{\beta}$ satisfies:
 
 \[
 \frac{2n\beta}{\widehat{\beta}}
 \sim \chi^2(2n)
 \]
-conditionally on $N(t)=n$.
+conditionally on $N(T)=n$.
 
-Let $\chi^2_p(2n)$ be the quantile of order $p$ of a chi-square distribution with $2n$ degrees of freedom.
+Let $x_{2n,p}$ be the quantile of order $p$ of a chi-square distribution with $2n$ degrees of freedom.
 
-At level $1-\alpha$, we have:
+At level $1-\delta$, we have:
 
 \[
 P\left(
-\chi^2_{\alpha/2}(2n)
+x_{2n,\delta/2}
 \leq
 \frac{2n\beta}{\widehat{\beta}}
 \leq
-\chi^2_{1-\alpha/2}(2n)
+x_{2n,1-\delta/2}
 \right)
-=1-\alpha.
+=1-\delta.
 \]
 
 We deduce:
 
 \[
 P\left(
-\frac{\widehat{\beta}\chi^2_{\alpha/2}(2n)}{2n}
+\frac{\widehat{\beta}\, x_{2n,\delta/2}}{2n}
 \leq \beta \leq
-\frac{\widehat{\beta}\chi^2_{1-\alpha/2}(2n)}{2n}
+\frac{\widehat{\beta}\, x_{2n,1-\delta/2}}{2n}
 \right)
-=1-\alpha.
+=1-\delta.
 \]
 
 With:
 \[
-n=N(t).
+n=N(T).
 \]
 
-Therefore, finally, at confidence level $1-\alpha$, the confidence interval for $\beta$ is:
+Therefore, finally, at confidence level $1-\delta$, the confidence interval for $\beta$ is:
 
 \[
 \boxed{
-IC_{1-\alpha}(\beta)
+\mathrm{CI}_{1-\delta}(\beta)
 =
 \left[
-\frac{\widehat{\beta}\chi^2_{\alpha/2}(2n)}{2n}
+\frac{\widehat{\beta}\, x_{2n,\delta/2}}{2n}
 \ ;\
-\frac{\widehat{\beta}\chi^2_{1-\alpha/2}(2n)}{2n}
+\frac{\widehat{\beta}\, x_{2n,1-\delta/2}}{2n}
 \right]
 }
 \]
 
-\subsubsection{Proof of the Jensen Inequality for $\widehat{\alpha}$ (Proposition 4)}
+\subsection{Proof of the Jensen Inequality for \texorpdfstring{$\widehat{\alpha}$}{alpha-hat} (Proposition~\ref{prop:alpha})}
 \label{app:bias_proof}
 
 \begin{proof}
@@ -401,7 +403,7 @@ Applying Jensen's inequality for strictly convex functions ($\mathbb{E}[\varphi(
 where the last equality uses $\Lambda(T) = (T/\alpha)^\beta$, i.e., $T = \alpha \Lambda(T)^{1/\beta}$. Thus, conditionally on $\{N(T) = n\}$, estimating $\beta$ inflates $\widehat{\alpha}$ on average compared with $T n^{-1/\beta}$, the value obtained when $\beta$ is known.
 \end{proof}
 
-\subsubsection{Derivation of the Asymptotic Normality of $\widehat{\alpha}$ via the Delta Method}
+\subsection{Derivation of the Asymptotic Normality of \texorpdfstring{$\widehat{\alpha}$}{alpha-hat} via the Delta Method}
 \label{app:delta_proof}
 
 \begin{proof}
@@ -409,19 +411,19 @@ Recall the univariate Delta method: if a sequence of estimators $(Y_T)_{T > 0}$ 
 \[
 r_T \big( f(Y_T) - f(x_0) \big) \xrightarrow[T \to +\infty]{\mathcal{L}} \mathcal{N}\big(0, [f'(x_0)]^2 \sigma^2\big).
 \]
-Applying this result to $Y_T = \ln \widehat{\alpha}$, $x_0 = \ln \alpha$, $\sigma^2 = 1$, $r_T = \frac{\sqrt{\Lambda(T)}}{\ln T} \to +\infty$ (since $\Lambda(T) = (T/\alpha)^\beta$ grows polynomially in $T$ while $\ln T$ grows logarithmically), and $f(x) = e^x$—which is smooth on $\mathbb{R}$ with $f'(\ln \alpha) = e^{\ln \alpha} = \alpha$—directly transforms the asymptotic normality of $\ln(\widehat{\alpha})$ in Proposition~\ref{app:law} into \eqref{eq:clt_alpha}:
+Applying this result to $Y_T = \ln \widehat{\alpha}$, $x_0 = \ln \alpha$, $\sigma^2 = 1$, $r_T = \frac{\sqrt{\Lambda(T)}}{\ln T} \to +\infty$ (since $\Lambda(T) = (T/\alpha)^\beta$ grows polynomially in $T$ while $\ln T$ grows logarithmically), and $f(x) = e^x$—which is smooth on $\mathbb{R}$ with $f'(\ln \alpha) = e^{\ln \alpha} = \alpha$—directly transforms the asymptotic normality of $\ln(\widehat{\alpha})$ in Proposition~\ref{prop:law} into \eqref{eq:clt_alpha}:
 \[
 \frac{\sqrt{\Lambda(T)}}{\ln T} \left( \widehat{\alpha} - \alpha \right) \xrightarrow[T \to +\infty]{\mathcal{L}} \mathcal{N}(0, \alpha^2).
 \]
 \end{proof}
 
-\subsubsection{Proof of the Asymptotic Pivotal Quantities (Proposition 3.12 of \cite{cocozza1997})}
+\subsection{Proof of the Asymptotic Pivotal Quantities (Proposition 3.12 of \cite{cocozza1997})}
 \label{app:pivots_proof}
 
 \begin{proof}
 By definition of an inhomogeneous Poisson process, the count variable $n = N(T)$ follows a Poisson distribution $\mathcal{P}(\Lambda(T))$, whose mean and variance are both equal to its intensity parameter: $\mathbb{E}[N(T)] = \mathrm{Var}(N(T)) = \Lambda(T)$. 
 
-By Bienaym\'e--Chebyshev's inequality—which states that $\mathbb{P}(|Y - \mathbb{E}[Y]| \ge \delta) \le \mathrm{Var}(Y)/\delta^2$ for any square-integrable random variable $Y$ and $\delta > 0$—we obtain, for any $\varepsilon > 0$ (setting $Y = N(T) / \Lambda(T)$ with $\mathbb{E}[Y] = 1$ and $\mathrm{Var}(Y) = \mathrm{Var}(N(T))/\Lambda(T)^2 = 1/\Lambda(T)$):
+By Bienaym\'e--Chebyshev's inequality—which states that $\mathbb{P}(|Y - \mathbb{E}[Y]| \ge a) \le \mathrm{Var}(Y)/a^2$ for any square-integrable random variable $Y$ and $a > 0$—we obtain, for any $\varepsilon > 0$ (setting $Y = N(T) / \Lambda(T)$ with $\mathbb{E}[Y] = 1$ and $\mathrm{Var}(Y) = \mathrm{Var}(N(T))/\Lambda(T)^2 = 1/\Lambda(T)$):
 \[
 \mathbb{P}\left( \left| \frac{N(T)}{\Lambda(T)} - 1 \right| \ge \varepsilon \right) \le \frac{\mathrm{Var}(N(T))}{\varepsilon^2 \Lambda(T)^2} = \frac{1}{\varepsilon^2 \Lambda(T)} \xrightarrow[T \to +\infty]{} 0,
 \]
@@ -433,39 +435,39 @@ Recall Slutsky's Lemma: if $U_T \xrightarrow[T \to +\infty]{\mathcal{L}} U$ and 
 \[
 \frac{\sqrt{n}}{\ln T} \ln\left(\frac{\widehat{\alpha}}{\alpha}\right) = \sqrt{\frac{n}{\Lambda(T)}} \times \frac{\sqrt{\Lambda(T)}}{\ln T}\left(\ln \widehat{\alpha} - \ln \alpha\right),
 \]
-Slutsky's Lemma combined with Proposition~\ref{app:law} yields \eqref{eq:pivot_log_alpha}. Similarly, writing
+Slutsky's Lemma combined with Proposition~\ref{prop:law} yields \eqref{eq:pivot_log_alpha}. Similarly, writing
 \[
 \frac{\sqrt{n}}{\ln T} \left(\frac{\widehat{\alpha}}{\alpha} - 1\right) = \sqrt{\frac{n}{\Lambda(T)}} \times \frac{1}{\alpha} \frac{\sqrt{\Lambda(T)}}{\ln T}\left(\widehat{\alpha} - \alpha\right)
 \]
-and applying Slutsky's Lemma to \eqref{eq:clt_alpha} yields \eqref{eq:pivot_alpha}. Finally, since $\widehat{\alpha} \xrightarrow[T \to +\infty]{\mathrm{p.s.}} \alpha$ (Proposition 3.7 of \cite{cocozza1997}) implies $\frac{\alpha}{\widehat{\alpha}} \xrightarrow[T \to +\infty]{\mathbb{P}} 1$, multiplying \eqref{eq:pivot_alpha} by $\frac{\alpha}{\widehat{\alpha}}$ and invoking Slutsky's Lemma once more gives \eqref{eq:pivot_wald_alpha}.
+and applying Slutsky's Lemma to \eqref{eq:clt_alpha} yields \eqref{eq:pivot_alpha}. Finally, since $\widehat{\alpha} \xrightarrow[T \to +\infty]{\mathrm{a.s.}} \alpha$ (Proposition 3.7 of \cite{cocozza1997}) implies $\frac{\alpha}{\widehat{\alpha}} \xrightarrow[T \to +\infty]{\mathbb{P}} 1$, multiplying \eqref{eq:pivot_alpha} by $\frac{\alpha}{\widehat{\alpha}}$ and invoking Slutsky's Lemma once more gives \eqref{eq:pivot_wald_alpha}.
 \end{proof}
 
-\subsubsection{Derivation of the Asymptotic Confidence Intervals (Corollary 3.13 of \cite{cocozza1997})}
+\subsection{Derivation of the Asymptotic Confidence Intervals (Corollary 3.13 of \cite{cocozza1997})}
 \label{app:ci_proof}
 
 \begin{proof}
-By definition of $z_{(1+\gamma)/2}$ as the $\frac{1+\gamma}{2}$-quantile of $Z \sim \mathcal{N}(0, 1)$, we have $\mathbb{P}(-z_{(1+\gamma)/2} \le Z \le z_{(1+\gamma)/2}) = \gamma$. Each confidence interval is obtained by inverting the asymptotic double inequality $-z_{(1+\gamma)/2} \le Q_T \le z_{(1+\gamma)/2}$ for each pivotal quantity $Q_T$ in Proposition 3.12 of \cite{cocozza1997}:
+By definition of $z_{1-\delta/2}$ as the quantile of order $1-\delta/2$ of $Z \sim \mathcal{N}(0, 1)$, we have $\mathbb{P}(-z_{1-\delta/2} \le Z \le z_{1-\delta/2}) = 1-\delta$. Each confidence interval is obtained by inverting the asymptotic double inequality $-z_{1-\delta/2} \le Q_T \le z_{1-\delta/2}$ for each pivotal quantity $Q_T$ in Proposition 3.12 of \cite{cocozza1997}:
 
 \begin{enumerate}
-    \item \textbf{Logarithmic interval $I_{\mathrm{log}}(\gamma)$:} From \eqref{eq:pivot_log_alpha},
+    \item \textbf{Logarithmic interval $I_{\mathrm{log}}$:} From \eqref{eq:pivot_log_alpha},
     \begin{align*}
-    -z_{(1+\gamma)/2} \le \frac{\sqrt{n}}{\ln T} \ln\left(\frac{\widehat{\alpha}}{\alpha}\right) \le z_{(1+\gamma)/2}
-    &\iff -\frac{\ln T}{\sqrt{n}} z_{(1+\gamma)/2} \le \ln \widehat{\alpha} - \ln \alpha \le \frac{\ln T}{\sqrt{n}} z_{(1+\gamma)/2} \\
-    &\iff \ln \widehat{\alpha} - \frac{\ln T}{\sqrt{n}} z_{(1+\gamma)/2} \le \ln \alpha \le \ln \widehat{\alpha} + \frac{\ln T}{\sqrt{n}} z_{(1+\gamma)/2}.
+    -z_{1-\delta/2} \le \frac{\sqrt{n}}{\ln T} \ln\left(\frac{\widehat{\alpha}}{\alpha}\right) \le z_{1-\delta/2}
+    &\iff -\frac{\ln T}{\sqrt{n}} z_{1-\delta/2} \le \ln \widehat{\alpha} - \ln \alpha \le \frac{\ln T}{\sqrt{n}} z_{1-\delta/2} \\
+    &\iff \ln \widehat{\alpha} - \frac{\ln T}{\sqrt{n}} z_{1-\delta/2} \le \ln \alpha \le \ln \widehat{\alpha} + \frac{\ln T}{\sqrt{n}} z_{1-\delta/2}.
     \end{align*}
     Applying the strictly increasing exponential function to all three members gives \eqref{eq:ic_alpha_log}.
 
-    \item \textbf{Inverse interval $I_{\mathrm{inv}}(\gamma)$:} From \eqref{eq:pivot_alpha},
+    \item \textbf{Inverse interval $I_{\mathrm{inv}}$:} From \eqref{eq:pivot_alpha},
     \[
-    -z_{(1+\gamma)/2} \le \frac{\sqrt{n}}{\ln T}\left(\frac{\widehat{\alpha}}{\alpha} - 1\right) \le z_{(1+\gamma)/2}
-    \iff 1 - \frac{\ln T}{\sqrt{n}} z_{(1+\gamma)/2} \le \frac{\widehat{\alpha}}{\alpha} \le 1 + \frac{\ln T}{\sqrt{n}} z_{(1+\gamma)/2}.
+    -z_{1-\delta/2} \le \frac{\sqrt{n}}{\ln T}\left(\frac{\widehat{\alpha}}{\alpha} - 1\right) \le z_{1-\delta/2}
+    \iff 1 - \frac{\ln T}{\sqrt{n}} z_{1-\delta/2} \le \frac{\widehat{\alpha}}{\alpha} \le 1 + \frac{\ln T}{\sqrt{n}} z_{1-\delta/2}.
     \]
-    When the lower bound satisfies $1 - \frac{\ln T}{\sqrt{n}} z_{(1+\gamma)/2} > 0$, all three terms are strictly positive; taking reciprocals (which reverses the inequalities) and multiplying by $\widehat{\alpha} > 0$ yields \eqref{eq:ic_alpha_inv}.
+    When the lower bound satisfies $1 - \frac{\ln T}{\sqrt{n}} z_{1-\delta/2} > 0$, all three terms are strictly positive; taking reciprocals (which reverses the inequalities) and multiplying by $\widehat{\alpha} > 0$ yields \eqref{eq:ic_alpha_inv}.
 
-    \item \textbf{Wald interval $I_{\mathrm{Wald}}(\gamma)$:} From \eqref{eq:pivot_wald_alpha},
+    \item \textbf{Wald interval $I_{\mathrm{Wald}}$:} From \eqref{eq:pivot_wald_alpha},
     \[
-    -z_{(1+\gamma)/2} \le \frac{\sqrt{n}}{\widehat{\alpha} \ln T}(\widehat{\alpha} - \alpha) \le z_{(1+\gamma)/2}
-    \iff -\widehat{\alpha} \frac{\ln T}{\sqrt{n}} z_{(1+\gamma)/2} \le \widehat{\alpha} - \alpha \le \widehat{\alpha} \frac{\ln T}{\sqrt{n}} z_{(1+\gamma)/2},
+    -z_{1-\delta/2} \le \frac{\sqrt{n}}{\widehat{\alpha} \ln T}(\widehat{\alpha} - \alpha) \le z_{1-\delta/2}
+    \iff -\widehat{\alpha} \frac{\ln T}{\sqrt{n}} z_{1-\delta/2} \le \widehat{\alpha} - \alpha \le \widehat{\alpha} \frac{\ln T}{\sqrt{n}} z_{1-\delta/2},
     \]
     which directly rearranges to \eqref{eq:ic_alpha_wald}.
 \end{enumerate}
