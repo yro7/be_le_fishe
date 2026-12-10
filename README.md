@@ -13,16 +13,15 @@ The compiled report is located at [`report/main.pdf`](report/main.pdf). This REA
 ├── Makefile                      # Incremental code-to-PDF build pipeline
 ├── BE_Poisson.Rproj              # RStudio project file
 ├── data/
-│   ├── proschan1963.csv          # Raw Boeing 720 air-conditioning failure intervals
-│   └── generated/                # (gitignored) Exported simulation CSVs & pipeline_results.rds
+│   └── proschan1963.csv          # Raw Boeing 720 air-conditioning failure intervals
 ├── src/
-│   ├── config.R                  # Central parameters, horizons, seeds, and Monte Carlo counts
+│   ├── config.R                  # Parameters, seeds, Monte Carlo counts, and figure theme
 │   ├── power_law.R               # Core PLP simulation, MLE, CIs, and Møller/Lilliefors GoF
 │   ├── 01_convergences_mle.R     # MLE convergence, asymptotic normality, degeneracy, and bias
 │   ├── 02_intervalles_confiance.R# Empirical coverage and width of exact/asymptotic CIs
 │   ├── 03_test_adequation.R      # GoF empirical level and power against out-of-model alternatives
 │   ├── 04_proschan.R             # Boeing 720 segmentation, GoF testing, and parameter estimation
-│   └── export_report_assets.R    # End-to-end exporter: data, figures, LaTeX tables, and metrics
+│   └── export_report_assets.R    # Runs all analyses, then exports the LaTeX table and metrics
 ├── KScorrect/                    # Git submodule: forked KScorrect (branch `be`, adds `cache = TRUE`)
 ├── report/                       # Self-contained LaTeX project (ready to zip for Overleaf)
 │   ├── main.tex                  # Master LaTeX entrypoint (metadata, document structure)
@@ -57,7 +56,7 @@ git submodule update --init --recursive
 Install the required CRAN packages and the local `KScorrect` submodule:
 
 ```bash
-Rscript -e 'install.packages(c("ggplot2", "patchwork", "rprojroot"))'
+Rscript -e 'install.packages(c("ggplot2", "patchwork"))'
 R CMD INSTALL KScorrect
 ```
 
@@ -75,9 +74,8 @@ The report is built directly from the R code so that figures, tables, and numeri
 src/*.R + data/proschan1963.csv
         │
         ▼  Rscript src/export_report_assets.R
-        ├── data/generated/*.csv & pipeline_results.rds
         ├── report/figures/fig00..fig14.png
-        ├── report/tables/proschan_{gof,fit}.tex
+        ├── report/tables/proschan_results.tex
         └── report/generated/metrics.tex   (\Val... macros loaded by report/main.tex)
         │
         ▼  pdflatex -> bibtex -> pdflatex (x2)
@@ -94,13 +92,13 @@ report/main.pdf
 | `make zip` | Creates a self-contained `report.zip` archive ready to import directly into Overleaf. |
 | `make open` | Opens `report/main.pdf`. |
 | `make clean` | Removes LaTeX auxiliary files (`*.aux`, `*.log`, `*.bbl`, etc.). |
-| `make distclean` | Runs `clean` and deletes all generated outputs (`report/main.pdf`, `report.zip`, `data/generated/`, `report/generated/`, `report/tables/`, `report/figures/fig*.png`). |
+| `make distclean` | Runs `clean` and deletes all generated outputs (`report/main.pdf`, `report.zip`, `report/generated/`, `report/tables/`, `report/figures/fig*.png`). |
 
 ---
 
 ## Running Individual Analyses & Configuration
 
-- **Central configuration**: edit [`src/config.R`](src/config.R) to adjust true parameters (`alpha_true`, `beta_true`), horizons (`T_values`), Monte Carlo counts (`M`, `B`), or seeds. Running `make` afterward automatically detects the change, regenerates all figures/tables/macros, and recompiles the PDF.
+- **Central configuration**: edit [`src/config.R`](src/config.R) to adjust true parameters (`ALPHA`, `BETA`), horizons (`T_values`), Monte Carlo counts (`M`, `B`), or seeds. Running `make` afterward automatically detects the change, regenerates all figures/tables/macros, and recompiles the PDF.
 - **Standalone scripts**: each analysis script can be run independently from the repository root:
   ```bash
   Rscript src/01_convergences_mle.R
@@ -122,4 +120,3 @@ report/main.pdf
   - `report/figures/fig00..fig14.png`
   - `report/tables/proschan_results.tex`
   - `report/generated/metrics.tex`
-  - `data/generated/`
