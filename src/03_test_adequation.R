@@ -172,7 +172,7 @@ monte_carlo_gof_power <- function(mean_N_values = CONFIG$gof$mean_N_values,
 
 # 4. graphs
 
-theme_gof <- function() theme_report()
+theme_gof <- function(...) theme_report(...)
 
 #' Niveau empirique (calibré vs naïf) et histogrammes des p-valeurs sous H0
 plot_gof_level <- function(level_res, mean_N_hist = CONFIG$gof$mean_N_hist) {
@@ -205,7 +205,7 @@ plot_gof_level <- function(level_res, mean_N_hist = CONFIG$gof$mean_N_hist) {
       y = "Rejection rate (%)",
       color = "Calibration", linetype = expression(beta), shape = expression(beta)
     ) +
-    theme_gof() +
+    theme_gof(base_size = 13) +
     theme(legend.box = "vertical", legend.spacing.y = unit(0, "pt"))
 
   df_p <- level_res$pvalues[level_res$pvalues$mean_N == mean_N_hist, ]
@@ -221,7 +221,7 @@ plot_gof_level <- function(level_res, mean_N_hist = CONFIG$gof$mean_N_hist) {
                      ", all beta pooled)"),
       x = "p-value", y = "Density"
     ) +
-    theme_gof()
+    theme_gof(base_size = 13)
 
   p_level / p_hist + plot_layout(heights = c(1.3, 1))
 }
@@ -242,7 +242,7 @@ plot_gof_power <- function(power_res) {
       y = "Rejection rate (%)",
       color = "Parameter"
     ) +
-    theme_gof() +
+    theme_gof(base_size = 13) +
     theme(legend.position = "right")
 }
 
@@ -295,7 +295,7 @@ plot_gof_examples <- function(ex = CONFIG$gof$examples, T_alt = CONFIG$gof$T_alt
   w_h0 <- sim_power_law_process(alpha = alpha, beta = ex$beta, T_end = T_h0)
   w_ll <- sim_loglinear_process(delta = ex$delta, mean_N = ex$mean_N, T_end = T_alt)
   w_cp <- sim_changepoint_process(rho = ex$rho, mean_N = ex$mean_N, T_end = T_alt)
-  p1 <- plot_gof_fractile(w_h0, T_end = T_h0, title = paste0("H0: Weibull process (beta = ", ex$beta, ")"))
+  p1 <- plot_gof_fractile(w_h0, T_end = T_h0, title = paste0("H0: PLP (beta = ", ex$beta, ")"))
   p2 <- plot_gof_fractile(w_ll, T_end = T_alt, title = paste0("Log-linear (delta = ", ex$delta, ")"))
   p3 <- plot_gof_fractile(w_cp, T_end = T_alt, title = paste0("Intensity change (rho = ", ex$rho, ")"))
   p1 + p2 + p3
@@ -316,14 +316,14 @@ run_all_gof_validation <- function(save_figs = TRUE, output_dir = "report/figure
   level_res <- monte_carlo_gof_level(M = M_level, B = B)
   p_level <- plot_gof_level(level_res)
   if (save_figs) {
-    save_report_fig(file.path(output_dir, "fig09_niveau_test_adequation.png"), p_level, 0.75, 3.3)
+    save_report_fig(file.path(output_dir, "fig09_niveau_test_adequation.png"), p_level, 0.95, 4.0)
   }
 
   cat("2. Power against the alternatives (M =", M_power, "replications per point)...\n")
   power_res <- monte_carlo_gof_power(M = M_power, B = B)
   p_power <- plot_gof_power(power_res)
   if (save_figs) {
-    save_report_fig(file.path(output_dir, "fig10_puissance_test_adequation.png"), p_power, 0.90, 2.2)
+    save_report_fig(file.path(output_dir, "fig10_puissance_test_adequation.png"), p_power, 1.00, 2.5)
   }
 
   cat("3. Illustrative fractile diagrams...\n")

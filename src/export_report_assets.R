@@ -132,7 +132,7 @@ writeLines(gof_lines, "report/tables/proschan_gof.tex")
 fit_lines <- c(
   "\\begin{tabular}{@{}lrrlcccc@{}}",
   "  \\toprule",
-  "  \\textbf{Segment} & $n$ & $T_n$ (h) & \\textbf{Status} & $\\hat{\\beta}_T$ & \\textbf{95\\% CI ($\\beta$)} & $\\hat{\\alpha}_T$ (h) & \\textbf{95\\% CI ($\\alpha$, h)} \\\\",
+  "  \\textbf{Segment} & $n$ & $T_n$ (h) & \\textbf{Status} & $\\widehat{\\beta}$ & \\textbf{95\\% CI ($\\beta$)} & $\\widehat{\\alpha}$ (h) & \\textbf{95\\% CI ($\\alpha$, h)} \\\\",
   "  \\midrule",
   sprintf(
     "  %s & %d & %s & %s & %s & %s & %s & %s \\\\",
@@ -190,7 +190,7 @@ naive_p_hist <- gof_pvl[
 ]
 
 # Proschan derived metrics
-kept_df <- res[res$status == "kept", ]
+kept_df <- res[res$status == "retained", ]
 n_testable <- sum(res$status != "untestable")
 n_kept     <- nrow(kept_df)
 n_kept_hpp <- sum(kept_df$beta_low <= 1 & kept_df$beta_up >= 1, na.rm = TRUE)

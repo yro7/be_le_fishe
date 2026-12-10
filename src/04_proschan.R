@@ -51,7 +51,7 @@ load_segments <- function(file = CONFIG$proschan$file) {
 
 #' Test d'adéquation puis, si le modèle est retenu, estimation et IC
 #'
-#' Statut : "untestable" (trop peu de pannes), "rejected" (p-valeur <= risk) ou "kept".
+#' Statut : "untestable" (trop peu de pannes), "rejected" (p-valeur <= risk) ou "retained".
 #' Les colonnes d'estimation valent NA si le modèle n'est pas retenu.
 #'
 #' @param w     Instants de pannes du segment
@@ -66,18 +66,18 @@ analyze_segment <- function(w, level = CONFIG$conf_level, risk = 1 - CONFIG$conf
   } else if (gof$p_value <= risk) {
     "rejected"
   } else {
-    "kept"
+    "retained"
   }
 
   # Estimation seulement si le modèle est retenu
   est <- list(beta_hat = NA_real_, alpha_hat = NA_real_)
-  if (status == "kept") est <- mle_power_law(w, T_end)
+  if (status == "retained") est <- mle_power_law(w, T_end)
   # confint_* renvoient des NA si les estimateurs sont NA
   ci_beta <- confint_power_law(length(w), est$beta_hat, est$alpha_hat, T_end, level)$beta_exact
   ci_alpha <- confint_alpha_exact(length(w), est$beta_hat, est$alpha_hat, level)
 
   # Position de 1 par rapport à l'IC de beta
-  trend <- if (status != "kept") {
+  trend <- if (status != "retained") {
     NA_character_
   } else if (ci_beta["lower"] > 1) {
     "wear-out"
@@ -123,8 +123,8 @@ phase_colors <- c("before" = PAL[["data"]], "after" = PAL[["alt"]])
 plot_proschan_beta <- function(res, level = CONFIG$conf_level) {
   res$label <- factor(sprintf("%s (n = %d)", res$segment, res$n),
                       levels = rev(sprintf("%s (n = %d)", res$segment, res$n)))
-  kept <- res[res$status == "kept", ]
-  dropped <- res[res$status != "kept", ]
+  kept <- res[res$status == "retained", ]
+  dropped <- res[res$status != "retained", ]
 
   ggplot(kept, aes(x = beta_hat, y = label, color = phase)) +
     geom_vline(xintercept = 1, linetype = "dashed") +
@@ -151,9 +151,11 @@ plot_proschan_beta <- function(res, level = CONFIG$conf_level) {
 plot_proschan_counts <- function(segments, res, n_paths = CONFIG$proschan$n_paths,
                                  level = CONFIG$conf_level, seed = CONFIG$proschan$seed) {
   set.seed(seed)
-  kept <- res[res$status == "kept", ]
+  kept <- res[res$status == "retained", ]
   make_label <- function(i) {
-    sprintf("%s (n = %d): beta_hat = %.2f", kept$segment[i], kept$n[i], kept$beta_hat[i])
+    # Expression plotmath (labeller = label_parsed)
+    sprintf("'%s (n = %d): ' * hat(beta) == '%.2f'",
+            kept$segment[i], kept$n[i], kept$beta_hat[i])
   }
   labels <- vapply(seq_len(nrow(kept)), make_label, character(1))
   probs <- c((1 - level) / 2, (1 + level) / 2)
@@ -188,7 +190,7 @@ plot_proschan_counts <- function(segments, res, n_paths = CONFIG$proschan$n_path
     geom_ribbon(data = env, aes(x = t, ymin = lo, ymax = hi, fill = "Envelope"), alpha = 0.6) +
     geom_line(data = fit, aes(x = t, y = Lambda, color = "Fitted"), linewidth = 0.8) +
     geom_step(data = obs, aes(x = t, y = N, color = "Observed"), linewidth = 0.7) +
-    facet_wrap(~ label, scales = "free", ncol = 4) +
+    facet_wrap(~ label, scales = "free", ncol = 4, labeller = label_parsed) +
     scale_fill_manual(
       values = c("Envelope" = "grey80"),
       labels = c("Envelope" = sprintf("Pointwise %g%% envelope (%d simulated paths)",
@@ -196,15 +198,15 @@ plot_proschan_counts <- function(segments, res, n_paths = CONFIG$proschan$n_path
     ) +
     scale_color_manual(
       values = c("Observed" = "grey15", "Fitted" = PAL[["bad"]]),
-      labels = c("Observed" = expression(N[t] ~ " observed"),
+      labels = c("Observed" = expression(N(t) ~ " observed"),
                  "Fitted" = expression(hat(Lambda)(t) ~ " fitted"))
     ) +
     labs(
       x = "Time since the start of the segment (h)", y = "Cumulative failures",
       color = NULL, fill = NULL
     ) +
-    theme_gof() +
-    theme(strip.text = element_text(size = rel(0.65)))
+    theme_report(base_size = 12) +
+    theme(strip.text = element_text(size = rel(0.8), margin = margin(2, 0, 2, 0)))
 }
 
 #' Intensités estimées de tous les segments retenus sur un même graphe
@@ -213,7 +215,7 @@ plot_proschan_counts <- function(segments, res, n_paths = CONFIG$proschan$n_path
 #' avant T_1, lambda_hat(t) -> 0 (beta_hat > 1) ou -> +inf (beta_hat < 1) n'est qu'une
 #' extrapolation pilotée par l'incertitude sur beta_hat.
 plot_proschan_intensities <- function(segments, res) {
-  kept <- res[res$status == "kept", ]
+  kept <- res[res$status == "retained", ]
   curves <- do.call(rbind, lapply(seq_len(nrow(kept)), function(i) {
     w <- segments[[kept$segment[i]]]$w
     a <- kept$alpha_hat[i]
@@ -273,7 +275,7 @@ run_proschan <- function(save_figs = TRUE, output_dir = "report/figures") {
   p_intensities <- plot_proschan_intensities(segments, res)
   if (save_figs) {
     save_report_fig(file.path(output_dir, "fig12_proschan_beta.png"), p_beta, 0.66, 2.8)
-    save_report_fig(file.path(output_dir, "fig13_proschan_ajustement.png"), p_counts, 0.95, 3.8)
+    save_report_fig(file.path(output_dir, "fig13_proschan_ajustement.png"), p_counts, 1.00, 4.6)
     save_report_fig(file.path(output_dir, "fig14_proschan_fractiles.png"), p_fractiles, 0.90, 2.1)
     save_report_fig(file.path(output_dir, "fig15_proschan_intensites.png"), p_intensities, 0.66, 2.8)
     cat("Figures saved in:", normalizePath(output_dir), "\n")
