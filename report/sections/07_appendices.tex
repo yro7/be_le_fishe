@@ -9,21 +9,18 @@
 We use the maximum likelihood method to estimate our two parameters.
 First, we calculate the likelihood.
 
-We consider the intensity function:
-
+We consider the intensity function
 \[
 \lambda(s)=\frac{\beta}{\alpha}
 \left(\frac{s}{\alpha}\right)^{\beta-1}.
 \]
 
-We work over a fixed time window $[0,T]$, where $T$ is fixed, and we observe the $n=N(T)$ failures at the following times:
-
+We work over a fixed time window $[0,T]$, where $T$ is fixed, and we observe the $n=N(T)$ failures at the times
 \[
 0<t_1<t_2<\cdots<t_n\leq T.
 \]
 
-We calculate the cumulative intensity:
-
+The cumulative intensity is
 \[
 \begin{aligned}
 \Lambda(T)
@@ -39,16 +36,14 @@ We calculate the cumulative intensity:
 \end{aligned}
 \]
 
-We deduce the distribution of $N(T)$:
-
+We deduce that $N(T)$ has the distribution
 \[
 N(T)\sim\mathcal{P}\left(
 \left(\frac{T}{\alpha}\right)^\beta
 \right).
 \]
 
-For a non-homogeneous Poisson process, when observing the events $t_1,\ldots,t_n$ over $[0,T]$, the likelihood is:
-
+For a non-homogeneous Poisson process, when observing the events $t_1,\ldots,t_n$ over $[0,T]$, the likelihood is
 \[
 L(\alpha,\beta)
 =
@@ -56,8 +51,7 @@ L(\alpha,\beta)
 \prod_{i=1}^{n}\lambda(t_i).
 \]
 
-By replacing $\Lambda(T)$ and $\lambda(t_i)$ with their expressions, we obtain:
-
+By replacing $\Lambda(T)$ and $\lambda(t_i)$ with their expressions, we find
 \[
 L(\alpha,\beta)
 =
@@ -71,8 +65,7 @@ L(\alpha,\beta)
 \right).
 \]
 
-Finally, we obtain the expression of the likelihood:
-
+Grouping the constant factors, the likelihood becomes
 \[
 L(\alpha,\beta)
 =
@@ -81,11 +74,10 @@ L(\alpha,\beta)
 \right)
 \left(\frac{\beta}{\alpha}\right)^n
 \prod_{i=1}^{n}
-\left(\frac{t_i}{\alpha}\right)^{\beta-1}
+\left(\frac{t_i}{\alpha}\right)^{\beta-1}.
 \]
 
-Taking the logarithm, we obtain:
-
+Taking the logarithm gives
 \[
 \begin{aligned}
 \ell(\alpha,\beta)
@@ -103,13 +95,12 @@ Taking the logarithm, we obtain:
 \end{aligned}
 \]
 
-Thus, the log-likelihood is written as:
-
+Thus, the log-likelihood is
 \[
 \begin{aligned}
 \ell(\alpha,\beta)
 ={}&-\left(\frac{T}{\alpha}\right)^\beta
-+n\ln(\beta)-n\beta\ln(\alpha)+(\beta-1)\sum_{i=1}^{n}\ln(t_i)
++n\ln(\beta)-n\beta\ln(\alpha)+(\beta-1)\sum_{i=1}^{n}\ln(t_i).
 \end{aligned}
 \]
 
@@ -118,8 +109,7 @@ Thus, the log-likelihood is written as:
 % ============================================================================
 \subsubsection{Estimator of \texorpdfstring{$\alpha$}{alpha}}
 
-We differentiate the log-likelihood with respect to $\alpha$:
-
+We differentiate the log-likelihood with respect to $\alpha$, which gives
 \[
 \frac{\partial \ell}{\partial \alpha}
 =
@@ -129,8 +119,7 @@ We differentiate the log-likelihood with respect to $\alpha$:
 \right].
 \]
 
-We look for the critical point, so we seek to solve:
-
+We look for the critical point, so we solve
 \[
 \begin{aligned}
 \frac{\partial \ell}{\partial \alpha}=0
@@ -140,14 +129,13 @@ We look for the critical point, so we seek to solve:
 \end{aligned}
 \]
 
-We therefore obtain the estimator:
-
+The estimator is therefore
 \[
 \boxed{
 \widehat{\alpha}
 =
 \frac{T}{n^{1/\beta}}
-}
+}\,.
 \]
 
 % ============================================================================
@@ -155,8 +143,7 @@ We therefore obtain the estimator:
 % ============================================================================
 \subsubsection{Estimator of \texorpdfstring{$\beta$}{beta}}
 
-We now differentiate the log-likelihood with respect to $\beta$:
-
+We now differentiate the log-likelihood with respect to $\beta$, which gives
 \[
 \begin{aligned}
 \frac{\partial \ell}{\partial \beta}
@@ -167,106 +154,97 @@ We now differentiate the log-likelihood with respect to $\beta$:
 \end{aligned}
 \]
 
-We have already obtained:
-
+The estimator of $\alpha$ satisfies
 \[
 \left(\frac{T}{\widehat{\alpha}}\right)^\beta=n.
 \]
 
-By substituting into the previous equation, the maximum likelihood condition becomes:
-
+By substituting into the previous equation, the maximum likelihood condition becomes
 \[
 \begin{aligned}-n\ln\left(\frac{T}{\widehat{\alpha}}\right)
 +\frac{n}{\widehat{\beta}}\quad-n\ln(\widehat{\alpha})
 +\sum_{i=1}^{n}\ln(t_i)
-=0.
+=0,
 \end{aligned}
 \]
-
-
+that is,
 \[
 -n\ln(T)+\frac{n}{\widehat{\beta}}
 +\sum_{i=1}^{n}\ln(t_i)=0.
 \]
 
-Therefore:
+Therefore,
 \[
 \frac{n}{\widehat{\beta}}
 =
 n\ln(T)-\sum_{i=1}^{n}\ln(t_i).
 \]
 
-We then obtain:
+It follows that
 \[
 \widehat{\beta}
 =
 \frac{n}{\displaystyle\sum_{i=1}^{n}
 \ln\left(\frac{T}{t_i}\right)}
 \]
-
-Therefore:
+and
 \[
 \begin{aligned}
 \widehat{\alpha}
-&=\frac{T}{n^{1/\widehat{\beta}}}=Tn^{-1/\widehat{\beta}}
+&=\frac{T}{n^{1/\widehat{\beta}}}=Tn^{-1/\widehat{\beta}}.
 \end{aligned}
 \]
 
 To ensure that these are indeed the maximum likelihood estimators, we check the concavity of the likelihood.
 
-We set:
+We set
 \[
 A=\left(\frac{T}{\alpha}\right)^\beta,
 \qquad
 L=\ln\left(\frac{T}{\alpha}\right).
 \]
-
+The second derivative with respect to $\alpha$ is
 \[
 \frac{\partial^2\ell}{\partial\alpha^2}
 =
 \frac{\beta}{\alpha^2}
-\left(n-(\beta+1)A\right)
+\left(n-(\beta+1)A\right).
 \]
 
-At the critical point, we have $A=n$. Thus:
-
+At the critical point, we have $A=n$, and thus
 \[
 \frac{\partial^2\ell}{\partial\alpha^2}
 =
 -\frac{\beta^2 n}{\alpha^2}<0.
 \]
 
-Similarly:
-
+Similarly,
 \[
 \frac{\partial^2\ell}{\partial\beta^2}
 =
 -A\left(\ln\left(\frac{T}{\alpha}\right)\right)^2
--\frac{n}{\beta^2}<0
+-\frac{n}{\beta^2}<0.
 \]
 
-Finally, the mixed second derivative is:
-
+Finally, the mixed second derivative is
 \[
 \frac{\partial^2\ell}{\partial\alpha\partial\beta}
 =
 \frac{A-n}{\alpha}
 +
 \frac{\beta A}{\alpha}
-\ln\left(\frac{T}{\alpha}\right)
+\ln\left(\frac{T}{\alpha}\right).
 \]
 
-At the critical point, since $A=n$, we obtain:
-
+At the critical point, since $A=n$, this reduces to
 \[
 \frac{\partial^2\ell}{\partial\alpha\partial\beta}
 =
 \frac{\widehat{\beta}n}{\widehat{\alpha}}
-\ln\left(\frac{T}{\widehat{\alpha}}\right)
+\ln\left(\frac{T}{\widehat{\alpha}}\right).
 \]
 
-To determine the nature of the critical point, we check the sign of the determinant of the Hessian matrix:
-
+To determine the nature of the critical point, we check the sign of the determinant of the Hessian matrix, which is
 \[
 \det\left(H(\widehat{\alpha},\widehat{\beta})\right)
 =
@@ -281,7 +259,7 @@ n\ln^2\left(\frac{T}{\widehat{\alpha}}\right)
 \ln^2\left(\frac{T}{\widehat{\alpha}}\right)
 =
 \frac{n^2}{\widehat{\alpha}^2}
->0
+>0.
 \]
 
 Moreover,
@@ -302,8 +280,7 @@ is a local maximum. It is in fact the global maximum. For fixed $\beta$, $\frac{
 \]
 where $C$ does not depend on $\beta$. Its second derivative $-n/\beta^2$ is negative, so it is strictly concave on $(0, +\infty)$, and its unique critical point is $\widehat{\beta}$. Hence $(\widehat{\alpha}, \widehat{\beta})$ is the unique global maximizer of $\ell$.
 
-Conclusion: The maximum likelihood estimators are
-
+In conclusion, the maximum likelihood estimators are
 \[
 \boxed{
 \widehat{\alpha}
@@ -318,19 +295,14 @@ Conclusion: The maximum likelihood estimators are
 \displaystyle\sum_{i=1}^{n}
 \ln\left(\frac{T}{t_i}\right)
 }
-}
+}\,,
 \]
-
-With:
-\[
-\boxed{n=N(T)}
-\]
+with $n=N(T)$.
 
 \subsection{Proof of the Confidence Interval for \texorpdfstring{$\beta$}{beta}}
 \label{app:ci_beta_proof}
 
-We saw in Proposition~\ref{prop:law} that $\widehat{\beta}$ satisfies:
-
+We saw in Proposition~\ref{prop:law} that $\widehat{\beta}$ satisfies
 \[
 \frac{2n\beta}{\widehat{\beta}}
 \sim \chi^2(2n)
@@ -339,8 +311,7 @@ conditionally on $N(T)=n$.
 
 Let $x_{2n,p}$ be the quantile of order $p$ of a chi-square distribution with $2n$ degrees of freedom.
 
-At level $1-\delta$, we have:
-
+At level $1-\delta$, we have
 \[
 P\left(
 x_{2n,\delta/2}
@@ -352,24 +323,18 @@ x_{2n,1-\delta/2}
 =1-\delta.
 \]
 
-We deduce:
-
+We deduce that
 \[
 P\left(
 \frac{\widehat{\beta}\, x_{2n,\delta/2}}{2n}
 \leq \beta \leq
 \frac{\widehat{\beta}\, x_{2n,1-\delta/2}}{2n}
 \right)
-=1-\delta.
+=1-\delta,
 \]
+with $n=N(T)$.
 
-With:
-\[
-n=N(T).
-\]
-
-Therefore, finally, at confidence level $1-\delta$, the confidence interval for $\beta$ is:
-
+Therefore, finally, at confidence level $1-\delta$, the confidence interval for $\beta$ is
 \[
 \boxed{
 \mathrm{CI}_{1-\delta}(\beta)
@@ -379,7 +344,7 @@ Therefore, finally, at confidence level $1-\delta$, the confidence interval for 
 \ ;\
 \frac{\widehat{\beta}\, x_{2n,1-\delta/2}}{2n}
 \right]
-}
+}\,.
 \]
 
 \subsection{Proof of the Jensen Inequality for \texorpdfstring{$\widehat{\alpha}$}{alpha-hat} (Proposition~\ref{prop:alpha})}
@@ -388,11 +353,11 @@ Therefore, finally, at confidence level $1-\delta$, the confidence interval for 
 \begin{proof}
 Conditionally on $\{N(T) = n\}$ ($n \ge 2$), the estimator $\widehat{\alpha} = T \exp(-\ln n / \widehat{\beta})$ is a strictly convex function of $\widehat{\beta}^{-1}$, since $x \mapsto T \exp(-x \ln n)$ has strictly positive second derivative $T (\ln n)^2 \exp(-x \ln n) > 0$ for all $n \ge 2$. 
 
-By Proposition 3.5 of \cite{cocozza1997}, conditionally on $\{N(T) = n\}$, the rescaled statistic $\frac{2 n \beta}{\widehat{\beta}}$ follows a chi-squared distribution $\chi^2(2n)$ with $2n$ degrees of freedom. Since the expectation of a $\chi^2(2n)$ random variable equals its degrees of freedom $2n$, we obtain
+By Proposition 3.5 of \cite{cocozza1997}, conditionally on $\{N(T) = n\}$, the rescaled statistic $\frac{2 n \beta}{\widehat{\beta}}$ follows a chi-squared distribution $\chi^2(2n)$ with $2n$ degrees of freedom. Since the expectation of a $\chi^2(2n)$ random variable equals its degrees of freedom $2n$, it follows that
 \[
 \mathbb{E}\left[\frac{2 n \beta}{\widehat{\beta}} \,\middle|\, N(T) = n\right] = 2n \implies \mathbb{E}\left[\widehat{\beta}^{-1} \,\middle|\, N(T) = n\right] = \beta^{-1}.
 \]
-Applying Jensen's inequality for strictly convex functions ($\mathbb{E}[\varphi(Y)] > \varphi(\mathbb{E}[Y])$ for a non-degenerate random variable $Y$) yields:
+Applying Jensen's inequality for strictly convex functions ($\mathbb{E}[\varphi(Y)] > \varphi(\mathbb{E}[Y])$ for a non-degenerate random variable $Y$) yields
 \[
 \mathbb{E}\big[\widehat{\alpha} \mid N(T) = n\big] 
 = T \, \mathbb{E}\!\left[ \exp\left( -\frac{\ln n}{\widehat{\beta}} \right) \,\middle|\, N(T) = n \right] 
@@ -423,7 +388,7 @@ Applying this result to $Y_T = \ln \widehat{\alpha}$, $x_0 = \ln \alpha$, $\sigm
 \begin{proof}
 By definition of an inhomogeneous Poisson process, the count variable $n = N(T)$ follows a Poisson distribution $\mathcal{P}(\Lambda(T))$, whose mean and variance are both equal to its intensity parameter: $\mathbb{E}[N(T)] = \mathrm{Var}(N(T)) = \Lambda(T)$. 
 
-By Bienaym\'e--Chebyshev's inequality—which states that $\mathbb{P}(|Y - \mathbb{E}[Y]| \ge a) \le \mathrm{Var}(Y)/a^2$ for any square-integrable random variable $Y$ and $a > 0$—we obtain, for any $\varepsilon > 0$ (setting $Y = N(T) / \Lambda(T)$ with $\mathbb{E}[Y] = 1$ and $\mathrm{Var}(Y) = \mathrm{Var}(N(T))/\Lambda(T)^2 = 1/\Lambda(T)$):
+By Bienaym\'e--Chebyshev's inequality—which states that $\mathbb{P}(|Y - \mathbb{E}[Y]| \ge a) \le \mathrm{Var}(Y)/a^2$ for any square-integrable random variable $Y$ and $a > 0$—we have, for any $\varepsilon > 0$ (setting $Y = N(T) / \Lambda(T)$ with $\mathbb{E}[Y] = 1$ and $\mathrm{Var}(Y) = \mathrm{Var}(N(T))/\Lambda(T)^2 = 1/\Lambda(T)$)
 \[
 \mathbb{P}\left( \left| \frac{N(T)}{\Lambda(T)} - 1 \right| \ge \varepsilon \right) \le \frac{\mathrm{Var}(N(T))}{\varepsilon^2 \Lambda(T)^2} = \frac{1}{\varepsilon^2 \Lambda(T)} \xrightarrow[T \to +\infty]{} 0,
 \]
@@ -446,7 +411,7 @@ and applying Slutsky's Lemma to \eqref{eq:clt_alpha} yields \eqref{eq:pivot_alph
 \label{app:ci_proof}
 
 \begin{proof}
-By definition of $z_{1-\delta/2}$ as the quantile of order $1-\delta/2$ of $Z \sim \mathcal{N}(0, 1)$, we have $\mathbb{P}(-z_{1-\delta/2} \le Z \le z_{1-\delta/2}) = 1-\delta$. Each confidence interval is obtained by inverting the asymptotic double inequality $-z_{1-\delta/2} \le Q_T \le z_{1-\delta/2}$ for each pivotal quantity $Q_T$ in Proposition 3.12 of \cite{cocozza1997}:
+By definition of $z_{1-\delta/2}$ as the quantile of order $1-\delta/2$ of $Z \sim \mathcal{N}(0, 1)$, we have $\mathbb{P}(-z_{1-\delta/2} \le Z \le z_{1-\delta/2}) = 1-\delta$. Each confidence interval follows from inverting the asymptotic double inequality $-z_{1-\delta/2} \le Q_T \le z_{1-\delta/2}$ for each pivotal quantity $Q_T$ in Proposition 3.12 of \cite{cocozza1997}:
 
 \begin{enumerate}
     \item \textbf{Logarithmic interval $I_{\mathrm{log}}$:} From \eqref{eq:pivot_log_alpha},
