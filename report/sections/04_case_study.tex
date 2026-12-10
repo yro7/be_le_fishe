@@ -1,0 +1,46 @@
+% ============================================================================
+% Section 4: Case Study (Boeing 720 Dataset)
+% ============================================================================
+\section{Case Study: Boeing 720 Air-Conditioning Failures}
+\sectionmark{Boeing 720 Case Study}
+\label{sec:case_study}
+
+We now apply the methods of Section~\ref{sec:theoretical_study} to the air-conditioning failures of a Boeing~720 fleet, to determine whether each aircraft follows a power law process and whether it shows signs of aging.
+
+Proschan~\cite{proschan1963} reported failure intervals (in operating hours) for $13$ Boeing~720 aircraft. Four units were split at major overhauls (MO), which gives $17$ independent segments with clocks reset to zero. The records do not include the time elapsed after the last failure. We therefore take $T = T_n$, so that observation is failure-truncated, rather than discarding events from already small samples ($4$ aircraft have fewer than $10$ failures).
+
+This choice affects the inference on $\beta$ but not M{\o}ller's test. In Proposition~\ref{prop:ci_beta}, $\chi^2(2n - 2)$ replaces $\chi^2(2n)$ (Corollary~3.20 of~\cite{cocozza1997}), and $\mathbb{E}[\widehat{\beta}]$ increases to $\frac{n}{n-2}\beta$ for $n \ge 3$. The actual coverage of the $95\%$ fixed-$T$ interval for $\beta$ then falls to $91.8\%$ for $n = 6$, $93.6\%$ for $n = 12$, and $94.5\%$ for $n = 30$. By contrast, M{\o}ller's test remains exact on $m = n - 1$ variables once $Y_n = 0$ is omitted~\cite{moller1976}.
+
+We first test goodness of fit, treating segments with $n \le 3$ as untestable, and then estimate the parameters of the retained segments only. For $\beta$, we use the fixed-$T$ interval of Proposition~\ref{prop:ci_beta}. For $\alpha$, we use the exact fixed-$n$ interval, which does not depend on the unit of time. We compute it by numerically inverting the exact distribution of $\widehat{\beta}\ln(\widehat{\alpha}/\alpha)$ (Proposition~3.21 of~\cite{cocozza1997}).
+
+\begin{table}[htbp]
+  \centering
+  \caption[Goodness-of-fit and estimation results for Boeing 720 segments]{M{\o}ller's test at level $\delta = 0.05$ ($B = \ValGofB$ Lilliefors draws), and maximum likelihood estimates with $95\%$ confidence intervals for the retained segments, over the $\ValProschanNSeg$ Boeing~720 segments (MO: post-major-overhaul; data from~\cite{proschan1963}).}
+  \label{tab:proschan}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{0.88}
+  \input{tables/proschan_results}
+\end{table}
+
+The power law process is compatible with almost all the testable segments (Table~\ref{tab:proschan}). M{\o}ller's test retains $\ValProschanNKept$ of the $\ValProschanNTestable$ segments and rejects only \texttt{7907} ($n = \ValProschanRejN$, $p = \ValProschanRejP$). Chance alone could explain this single rejection, since $0.05 \times \ValProschanNTestable = \ValProschanExpFP$ false rejections are expected when all segments follow a power law process. The rejection is also marginal: \texttt{7907} leaves the acceptance band only at its smallest quantile, whereas \texttt{7912} stays just inside and \texttt{7913} follows the diagonal (Figure~\ref{fig:proschan_fractiles}).
+
+\begin{figure}[ht!]
+  \centering
+  \includegraphics[width=0.90\textwidth]{fig14_proschan_fractiles.png}
+  \caption[Exponential fractile diagrams for three Boeing 720 segments]{Exponential fractile diagrams for segments \texttt{7907} (rejected), \texttt{7912} (borderline, retained), and \texttt{7913} (retained) with calibrated $95\%$ acceptance bands (data from~\cite{proschan1963}).}
+  \label{fig:proschan_fractiles}
+\end{figure}
+
+Most retained segments show no evidence of aging: for $\ValProschanNKeptHpp$ of the $\ValProschanNKept$, the $95\%$ CI for $\beta$ contains $1$, so a homogeneous Poisson process is plausible (Table~\ref{tab:proschan}). Only \texttt{7912} ($\widehat{\beta} = \ValProschanBetaA$, CI $\ValProschanBetaACi$) and \texttt{8044} ($\widehat{\beta} = \ValProschanBetaB$, CI $\ValProschanBetaBCi$) suggest wear-out. This evidence is weak, because both lower bounds exceed $1$ by less than the upward bias caused by $T = T_n$. Major overhauls have no visible effect for \texttt{7908} and \texttt{7909}, but the post-MO samples are small ($n = 10$ and $n = 5$).
+
+The fitted processes also reproduce the observed failure counts (Figure~\ref{fig:proschan_counts}). Every observed path $N(t)$ stays within the pointwise $95\%$ envelope of paths simulated from the fitted process, and only \texttt{7910} (near $500$~h) and \texttt{7912} (near $1200$~h) briefly touch its lower edge. Because the parameters are estimated from the same data, and $\widehat{\Lambda}(t) = (t/\widehat{\alpha})^{\widehat{\beta}}$ passes through $(T_n, n)$ by construction, this visual check complements M{\o}ller's test but does not replace it.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=1.00\textwidth]{fig13_proschan_ajustement.png}
+  \caption[Observed, fitted and simulated cumulative failures for Boeing 720 segments]{Observed cumulative failure count $N(t)$ (black step function), fitted power law cumulative intensity $\widehat{\Lambda}(t) = (t/\widehat{\alpha})^{\widehat{\beta}}$ (red curve), and pointwise $95\%$ envelope of $\ValProschanNPaths$ paths simulated from the fitted process (grey band) for the $\ValProschanNKept$ retained Boeing~720 segments (data from~\cite{proschan1963}; rejected and untestable segments are not shown).}
+  \label{fig:proschan_counts}
+\end{figure}
+
+Differences between aircraft, rather than reliability growth, therefore explain the decreasing failure rate that Proschan~\cite{proschan1963} observed on pooled data. Individual units behave nearly as hPPs ($\beta \approx 1$), but their scale parameters differ strongly: $\widehat{\alpha}$ ranges from $\ValProschanAlphaMin~\text{h}$ (\texttt{7908 MO}) to $\ValProschanAlphaMax~\text{h}$ (\texttt{8044}). The fitted intensities confirm this contrast (Figure~\ref{fig:proschan_intensities}). At the end of each segment, $\widehat{\lambda}(T_n) = \widehat{\beta}\, n / T_n$ ranges from about $0.006$ (\texttt{7915}) to $0.034$ failures per hour (\texttt{7908 MO}), a fivefold spread, whereas within most segments the intensity varies by at most a factor of about two.
