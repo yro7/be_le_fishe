@@ -1,7 +1,8 @@
 % ============================================================================
 % Section 2: Theoretical Study
 % ============================================================================
-\section{Theoretical Study}
+\section{The Power Law Process: Model and Inference}
+\sectionmark{Model and Inference}
 \label{sec:theoretical_study}
 
 \todo{a little transition}
@@ -42,9 +43,11 @@ When $\beta \neq 1$, inter-arrival times $W_i$ are neither independent nor ident
 \subsection{Estimation of the Parameters \texorpdfstring{$\alpha$}{alpha} and \texorpdfstring{$\beta$}{beta}}
 \label{sec:parametres}
 
+The maximum likelihood estimators have a closed form.
+
 \begin{proposition}
 \label{prop:mle}
-Let $0<t_1<\cdots<t_n\leq T$ be the failure times observed over the interval $[0,T]$, with $n = N(T) \ge 1$. The maximum likelihood estimators of the parameters $\alpha$ and $\beta$ of the Weibull process exist, are unique, and are given by:
+Let $0<t_1<\cdots<t_n\leq T$ be the failure times observed over the interval $[0,T]$, with $n = N(T) \ge 1$. The maximum likelihood estimators of the parameters $\alpha$ and $\beta$ of the Weibull process exist, are unique, and are given by
 \[
 \boxed{
 \widehat{\alpha}
@@ -57,7 +60,7 @@ Let $0<t_1<\cdots<t_n\leq T$ be the failure times observed over the interval $[0
 =
 \frac{1}{n}\sum_{i=1}^{n}
 \ln\left(\frac{T}{t_i}\right)
-}
+}\,.
 \]
 \end{proposition}
 
@@ -69,6 +72,8 @@ If $N(T) = 0$, the likelihood $\exp(-(T/\alpha)^\beta)$ increases strictly towar
 \subsection{Distribution of the Estimators}
 \label{sec:distribution_estimators}
 
+Conditionally on the number of failures, the shape estimator has an exact distribution, whereas the distribution of the scale estimator is only known asymptotically.
+
 \begin{proposition}
 \label{prop:law}
 Let $n \ge 1$. Conditionally on $\{N(T) = n\}$, the estimator $\widehat{\beta}$ has the exact distribution
@@ -76,9 +81,9 @@ Let $n \ge 1$. Conditionally on $\{N(T) = n\}$, the estimator $\widehat{\beta}$ 
 \boxed{
 \frac{2n\beta}{\widehat{\beta}}
 \sim \chi^2(2n)
-}
+}\,.
 \]
-Furthermore, as $t\to+\infty$, the estimator $\widehat{\alpha}$ satisfies:
+Furthermore, as $t\to+\infty$, the estimator $\widehat{\alpha}$ satisfies
 \[
 \frac{\sqrt{\Lambda(t)}}{\ln(t)}
 \left(\ln(\widehat{\alpha})-\ln(\alpha)\right)
@@ -94,7 +99,7 @@ The proofs of these results are presented in \cite{cocozza1997}.
 \label{prop:consistency}
 The maximum likelihood estimators of the parameters
 $\alpha$ and $\beta$ of the Weibull process are strongly consistent.
-More precisely, as $t\to+\infty$, we have almost surely:
+More precisely, as $t\to+\infty$, we have almost surely
 \[
 \widehat{\beta}
 \xrightarrow[t\to+\infty]{\mathrm{a.s.}}
@@ -137,12 +142,14 @@ Throughout, $\delta \in (0, 1)$ denotes the risk level, so that every interval h
 \subsubsection{Confidence Intervals for \texorpdfstring{$\beta$}{beta}}
 \label{sec:ci_beta}
 
+The exact distribution of $\widehat{\beta}$ in Proposition~\ref{prop:law} leads to an exact confidence interval for $\beta$.
+
 \begin{proposition}[Confidence interval for $\beta$]
 \label{prop:ci_beta}
 Let $\widehat{\beta}$ be the maximum likelihood estimator
 of the parameter $\beta$, calculated from $n$ observed failures.
 A confidence interval at level $1-\delta$ for the parameter
-$\beta$ is given by:
+$\beta$ is given by
 \[
 \boxed{
 \mathrm{CI}_{1-\delta}(\beta)
@@ -152,7 +159,7 @@ $\beta$ is given by:
 \ ;\
 \frac{\widehat{\beta}\, x_{2n,1-\delta/2}}{2n}
 \right]
-}
+}\,,
 \]
 where $x_{2n,p}$ denotes the quantile of order $p$ of the
 chi-square distribution with $2n$ degrees of freedom.
@@ -164,7 +171,7 @@ The proof is given in Appendix~\ref{app:ci_beta_proof}.
 \subsubsection{Asymptotic Confidence Intervals for \texorpdfstring{$\alpha$}{alpha}}
 \label{sec:ci_alpha}
 
-Since $\Lambda(T) = (T/\alpha)^{\beta}$ depends on the unknown parameters $(\alpha, \beta)$, we replace it by its estimator $\widehat{\Lambda}(T) = (T/\widehat{\alpha})^{\widehat{\beta}} = n = N(T)$ to obtain observable pivotal quantities~\cite{cocozza1997}.
+Since $\Lambda(T) = (T/\alpha)^{\beta}$ depends on the unknown parameters $(\alpha, \beta)$, we replace it by its estimator $\widehat{\Lambda}(T) = (T/\widehat{\alpha})^{\widehat{\beta}} = n = N(T)$ to construct observable pivotal quantities~\cite{cocozza1997}.
 
 \begin{proposition}[Asymptotic pivotal quantities for $\alpha$~\cite{cocozza1997}]
 \label{prop:pivots}
@@ -182,11 +189,11 @@ Following~\cite{cocozza1997}, let $z_{1-\delta/2}$ be the quantile of order $1-\
 
 \begin{proposition}[Asymptotic confidence intervals for $\alpha$~\cite{cocozza1997}]
 \label{prop:ci_alpha}
-For $T$ large (and $n = N(T) \ge 1$), three two-sided asymptotic confidence intervals for $\alpha$ at asymptotic level $1-\delta$ are given by:
+For $T$ large (and $n = N(T) \ge 1$), three two-sided asymptotic confidence intervals for $\alpha$ at asymptotic level $1-\delta$ are given by
 \begin{empheq}[box=\fbox]{align}
-I_{\mathrm{log}} &= \left[ \widehat{\alpha} \exp\!\left( -\frac{\ln T}{\sqrt{n}} z_{1-\delta/2} \right) \,;\, \widehat{\alpha} \exp\!\left( \frac{\ln T}{\sqrt{n}} z_{1-\delta/2} \right) \right] \label{eq:ic_alpha_log} \\
-I_{\mathrm{inv}} &= \left[ \frac{\widehat{\alpha}}{1 + \frac{\ln T}{\sqrt{n}} z_{1-\delta/2}} \,;\, \frac{\widehat{\alpha}}{1 - \frac{\ln T}{\sqrt{n}} z_{1-\delta/2}} \right] \label{eq:ic_alpha_inv} \\
-I_{\mathrm{Wald}} &= \left[ \widehat{\alpha} \left( 1 - \frac{\ln T}{\sqrt{n}} z_{1-\delta/2} \right) \,;\, \widehat{\alpha} \left( 1 + \frac{\ln T}{\sqrt{n}} z_{1-\delta/2} \right) \right] \label{eq:ic_alpha_wald}
+I_{\mathrm{log}} &= \left[ \widehat{\alpha} \exp\!\left( -\frac{\ln T}{\sqrt{n}} z_{1-\delta/2} \right) \,;\, \widehat{\alpha} \exp\!\left( \frac{\ln T}{\sqrt{n}} z_{1-\delta/2} \right) \right], \label{eq:ic_alpha_log} \\
+I_{\mathrm{inv}} &= \left[ \frac{\widehat{\alpha}}{1 + \frac{\ln T}{\sqrt{n}} z_{1-\delta/2}} \,;\, \frac{\widehat{\alpha}}{1 - \frac{\ln T}{\sqrt{n}} z_{1-\delta/2}} \right], \label{eq:ic_alpha_inv} \\
+I_{\mathrm{Wald}} &= \left[ \widehat{\alpha} \left( 1 - \frac{\ln T}{\sqrt{n}} z_{1-\delta/2} \right) \,;\, \widehat{\alpha} \left( 1 + \frac{\ln T}{\sqrt{n}} z_{1-\delta/2} \right) \right], \label{eq:ic_alpha_wald}
 \end{empheq}
 where $I_{\mathrm{inv}}$ is valid when $\frac{\ln T}{\sqrt{n}} z_{1-\delta/2} < 1$.
 \end{proposition}
@@ -224,7 +231,7 @@ The key advantage of this characterization~\cite{moller1976} is twofold:
 
 \subsubsection{Kolmogorov--Smirnov / Lilliefors Testing Procedure}
 
-We wish to test the null hypothesis $\mathcal{H}_0$: \textit{"The observed counting process $N$ is a power law process"} against the alternative $\mathcal{H}_1$: \textit{"$N$ is not a power law process"} at significance level $\delta \in (0, 1)$. Given an observed sample $0 < t_1 < \dots < t_n \le T$ ($n \ge 2$), the testing procedure consists of four steps:
+We wish to test the null hypothesis $\mathcal{H}_0$: \textit{the observed counting process $N$ is a power law process} against the alternative $\mathcal{H}_1$: \textit{$N$ is not a power law process}, at significance level $\delta \in (0, 1)$. Given an observed sample $0 < t_1 < \dots < t_n \le T$ ($n \ge 2$), the testing procedure consists of four steps:
 
 \begin{enumerate}
     \item \textbf{Logarithmic ratio transformation:} Compute the $n - 1$ ordered transformed statistics
@@ -237,13 +244,13 @@ We wish to test the null hypothesis $\mathcal{H}_0$: \textit{"The observed count
     \[
     \tilde{\beta} = \left( \frac{1}{n - 1} \sum_{m=1}^{n-1} X_m \right)^{-1} = \left( \ln t_n - \frac{1}{n - 1} \sum_{i=1}^{n-1} \ln t_i \right)^{-1}.
     \]
-    Notice that $\tilde{\beta}$ coincides with the conditional maximum likelihood estimator of $\beta$ given $t_n$ (replacing $T$ by $t_n$ and $n$ by $n - 1$ in the fixed-window MLE $\widehat{\beta}$).
+    The estimator $\tilde{\beta}$ coincides with the conditional maximum likelihood estimator of $\beta$ given $t_n$ (replacing $T$ by $t_n$ and $n$ by $n - 1$ in the fixed-window MLE $\widehat{\beta}$).
 
     \item \textbf{Empirical distribution and Kolmogorov--Smirnov statistic:} Define the empirical cumulative distribution function $H_{n-1}$ of the transformed sample $(X_1, \dots, X_{n-1})$ by
     \[
     H_{n-1}(x) = \frac{1}{n - 1} \sum_{m=1}^{n-1} \mathbb{I}_{\{X_m \le x\}}, \quad x \ge 0,
     \]
-    and compare it with the fitted exponential cumulative distribution function $\hat{F}(x) = 1 - \exp(-\tilde{\beta} x)$ via the two-sided Kolmogorov--Smirnov (KS) statistic:
+    and compare it with the fitted exponential cumulative distribution function $\hat{F}(x) = 1 - \exp(-\tilde{\beta} x)$ via the two-sided Kolmogorov--Smirnov (KS) statistic
     \[
     D_{n-1} = \sup_{x > 0} \big| H_{n-1}(x) - \hat{F}(x) \big| = \max_{1 \le m \le n-1} \max\left( \frac{m}{n - 1} - \hat{F}(X_m), \, \hat{F}(X_m) - \frac{m - 1}{n - 1} \right).
     \]

@@ -1,7 +1,8 @@
 % ============================================================================
 % Section 3: Application (Simulation & Boeing Dataset)
 % ============================================================================
-\section{Application}
+\section{Numerical Validation and Boeing 720 Case Study}
+\sectionmark{Validation and Case Study}
 \label{sec:Application}
 \label{sec:results}
 
@@ -144,7 +145,7 @@ Figure~\ref{fig:gof_power} evaluates power against Cox--Lewis log-linear intensi
 \label{sec:application}
 \label{subsec:res_proschan}
 
-Proschan~\cite{proschan1963} reported failure intervals (in operating hours) for $13$ Boeing~720 aircraft, splitting four units at major overhauls (MO) into $17$ independent segments with clocks reset to zero. Since post-failure censoring times are absent, we take $T = T_n$ rather than discarding events on small samples ($4$ aircraft have fewer than $10$ failures). This failure-terminated horizon consumes one degree of freedom and replaces $\chi^2(2n)$ by $\chi^2(2n - 2)$ in Proposition~\ref{prop:ci_beta} (Corollary~3.20 of~\cite{cocozza1997}), inflating $\mathbb{E}[\hat{\beta}_T]$ to $\frac{n}{n-2}\beta$ ($n \ge 3$) and lowering actual $95\%$ coverage of the fixed-$T$ CI for $\beta$ to $91.8\%$ ($n = 6$), $93.6\%$ ($n = 12$), and $94.5\%$ ($n = 30$), whereas M{\o}ller's test remains exact on $m = n - 1$ variables once $Y_n = 0$ is omitted~\cite{moller1976}. We test goodness of fit first (marking segments with $n \le 3$ as untestable) and estimate parameters only on retained segments, pairing the fixed-$T$ $\chi^2(2n)$ interval for $\beta$ (Proposition~\ref{prop:ci_beta}) with the time-unit-invariant fixed-$n$ exact interval for $\alpha$, obtained by numerically inverting the exact distribution of $\hat{\beta}_{T_n}\ln(\hat{\alpha}_{T_n}/\alpha)$ (Proposition~3.21 of~\cite{cocozza1997}).
+Proschan~\cite{proschan1963} reported failure intervals (in operating hours) for $13$ Boeing~720 aircraft, splitting four units at major overhauls (MO) into $17$ independent segments with clocks reset to zero. Since post-failure censoring times are absent, we take $T = T_n$ rather than discarding events on small samples ($4$ aircraft have fewer than $10$ failures). This failure-terminated horizon consumes one degree of freedom and replaces $\chi^2(2n)$ by $\chi^2(2n - 2)$ in Proposition~\ref{prop:ci_beta} (Corollary~3.20 of~\cite{cocozza1997}), inflating $\mathbb{E}[\hat{\beta}_T]$ to $\frac{n}{n-2}\beta$ ($n \ge 3$) and lowering actual $95\%$ coverage of the fixed-$T$ CI for $\beta$ to $91.8\%$ ($n = 6$), $93.6\%$ ($n = 12$), and $94.5\%$ ($n = 30$), whereas M{\o}ller's test remains exact on $m = n - 1$ variables once $Y_n = 0$ is omitted~\cite{moller1976}. We test goodness of fit first (marking segments with $n \le 3$ as untestable) and estimate parameters only on retained segments, pairing the fixed-$T$ $\chi^2(2n)$ interval for $\beta$ (Proposition~\ref{prop:ci_beta}) with the time-unit-invariant fixed-$n$ exact interval for $\alpha$, computed by numerically inverting the exact distribution of $\hat{\beta}_{T_n}\ln(\hat{\alpha}_{T_n}/\alpha)$ (Proposition~3.21 of~\cite{cocozza1997}).
 
 \begin{table}[ht!]
   \centering
@@ -190,7 +191,7 @@ Table~\ref{tab:proschan_fit} and Figure~\ref{fig:proschan_beta} summarize parame
   \label{fig:proschan_counts}
 \end{figure}
 
-Crucially, these per-aircraft findings resolve Proschan's mixture paradox~\cite{proschan1963}: individual units behave nearly as constant-rate hPPs ($\beta \approx 1$) with strongly heterogeneous scale parameters $\hat{\alpha}_T$ spanning $\ValProschanAlphaMin~\text{h}$ (\texttt{7908 MO}) to $\ValProschanAlphaMax~\text{h}$ (\texttt{8044}), so pooling intervals across aircraft creates a spurious decreasing failure rate. Figure~\ref{fig:proschan_intensities} makes this heterogeneity visible: at the end of each segment, the fitted intensity $\hat{\lambda}(T_n) = \hat{\beta}_T\, n / T_n$ ranges from about $0.006$ (\texttt{7915}) to $0.034$ failures per hour (\texttt{7908 MO}), a fivefold spread, whereas within each segment the curves vary much less.
+These per-aircraft findings resolve Proschan's mixture paradox~\cite{proschan1963}: individual units behave nearly as constant-rate hPPs ($\beta \approx 1$) with strongly heterogeneous scale parameters $\hat{\alpha}_T$ spanning $\ValProschanAlphaMin~\text{h}$ (\texttt{7908 MO}) to $\ValProschanAlphaMax~\text{h}$ (\texttt{8044}), so pooling intervals across aircraft creates a spurious decreasing failure rate. Figure~\ref{fig:proschan_intensities} makes this heterogeneity visible: at the end of each segment, the fitted intensity $\hat{\lambda}(T_n) = \hat{\beta}_T\, n / T_n$ ranges from about $0.006$ (\texttt{7915}) to $0.034$ failures per hour (\texttt{7908 MO}), a fivefold spread, whereas within each segment the curves vary much less.
 
 \begin{figure}[htbp]
   \centering
