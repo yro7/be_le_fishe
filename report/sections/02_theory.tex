@@ -86,27 +86,12 @@ Furthermore, as $T\to+\infty$, the estimator $\widehat{\alpha}$ satisfies
 \]
 \end{proposition}
 
-The proofs of these results are presented in \cite{cocozza1997}.
-
 \begin{proposition}[Strong consistency of the estimators]
 \label{prop:consistency}
-The maximum likelihood estimators of the parameters
-$\alpha$ and $\beta$ of the power law process are strongly consistent.
-More precisely, as $T\to+\infty$, we have
-\[
-\widehat{\beta}
-\xrightarrow[T\to+\infty]{\mathrm{a.s.}}
-\beta
-\qquad \text{and} \qquad
-\widehat{\alpha}
-\xrightarrow[T\to+\infty]{\mathrm{a.s.}}
-\alpha.
-\]
+The maximum likelihood estimators are strongly consistent: as $T\to+\infty$, we have $\widehat{\beta} \xrightarrow{\mathrm{a.s.}} \beta$ and $\widehat{\alpha} \xrightarrow{\mathrm{a.s.}} \alpha$.
 \end{proposition}
 
-This result is proved in Proposition~3.7 of~\cite{cocozza1997}.
-
-Unlike $\widehat{\beta}$, the estimator $\widehat{\alpha}$ has no simple exact distribution at finite $T$~\cite{cocozza1997}, and estimating $\beta$ inflates it on average (Proposition~\ref{prop:alpha} in Appendix~\ref{app:bias_proof}). By the univariate Delta method, however, the asymptotic normality of $\ln(\widehat{\alpha})$ in Proposition~\ref{prop:law} extends to $\widehat{\alpha}$ itself (Appendix~\ref{app:delta_proof}), so that
+The proofs of these two propositions are presented in~\cite{cocozza1997}. Unlike $\widehat{\beta}$, the estimator $\widehat{\alpha}$ has no simple exact distribution at finite $T$~\cite{cocozza1997}, and estimating $\beta$ inflates it on average (Proposition~\ref{prop:alpha} in Appendix~\ref{app:bias_proof}). By the univariate Delta method, however, the asymptotic normality of $\ln(\widehat{\alpha})$ in Proposition~\ref{prop:law} extends to $\widehat{\alpha}$ itself (Appendix~\ref{app:delta_proof}), so that
 \begin{equation}
 \frac{\sqrt{\Lambda(T)}}{\ln T} \left( \widehat{\alpha} - \alpha \right) \xrightarrow[T \to +\infty]{\mathcal{L}} \mathcal{N}(0, \alpha^2).
 \label{eq:clt_alpha}
@@ -120,18 +105,11 @@ Unlike $\widehat{\beta}$, the estimator $\widehat{\alpha}$ has no simple exact d
 
 Throughout, $\delta \in (0, 1)$ denotes the risk level, so that every interval has confidence level $1 - \delta$; the usual notation $1 - \alpha$ is avoided here to prevent confusion with the scale parameter $\alpha$.
 
-% 2.4.1 Intervals for beta
-\subsubsection{Confidence Intervals for \texorpdfstring{$\beta$}{beta}}
-\label{sec:ci_beta}
-
-The exact distribution of $\widehat{\beta}$ in Proposition~\ref{prop:law} leads to an exact confidence interval for $\beta$.
+For $\beta$, the exact distribution of Proposition~\ref{prop:law} leads to an exact interval, proved in Appendix~\ref{app:ci_beta_proof}.
 
 \begin{proposition}[Confidence interval for $\beta$]
 \label{prop:ci_beta}
-Let $\widehat{\beta}$ be the maximum likelihood estimator
-of the parameter $\beta$, calculated from $n$ observed failures.
-A confidence interval at level $1-\delta$ for the parameter
-$\beta$ is given by
+Given $n \ge 1$ observed failures, a confidence interval at level $1-\delta$ for $\beta$ is
 \[
 \mathrm{CI}_{1-\delta}(\beta)
 =
@@ -146,15 +124,7 @@ where $x_{2n,p}$ denotes the quantile of order $p$ of the
 chi-square distribution with $2n$ degrees of freedom.
 \end{proposition}
 
-The proof is given in Appendix~\ref{app:ci_beta_proof}.
-
-% 2.4.2 Intervals for alpha
-\subsubsection{Asymptotic Confidence Intervals for \texorpdfstring{$\alpha$}{alpha}}
-\label{sec:ci_alpha}
-
-Since $\Lambda(T) = (T/\alpha)^{\beta}$ depends on the unknown parameters $(\alpha, \beta)$, we replace it by its estimator $\widehat{\Lambda}(T) = (T/\widehat{\alpha})^{\widehat{\beta}} = n = N(T)$ which gives observable pivotal quantities~\cite{cocozza1997} (Proposition~\ref{prop:pivots} in Appendix~\ref{app:pivots_proof}).
-
-Let $z_{1-\delta/2}$ be the quantile of order $1-\delta/2$ of the standard normal distribution $\mathcal{N}(0, 1)$.
+For $\alpha$, only asymptotic intervals are available. Since $\Lambda(T) = (T/\alpha)^{\beta}$ depends on the unknown parameters $(\alpha, \beta)$, we replace it by its estimator $\widehat{\Lambda}(T) = (T/\widehat{\alpha})^{\widehat{\beta}} = n = N(T)$, which gives observable pivotal quantities~\cite{cocozza1997} (Proposition~\ref{prop:pivots} in Appendix~\ref{app:pivots_proof}).
 
 \begin{proposition}[Asymptotic confidence intervals for $\alpha$~\cite{cocozza1997}]
 \label{prop:ci_alpha}
@@ -163,9 +133,10 @@ For $T$ large (and $n = N(T) \ge 1$), two two-sided asymptotic confidence interv
 I_{\mathrm{log}} &= \left[ \widehat{\alpha} \exp\!\left( -\frac{\ln T}{\sqrt{n}} z_{1-\delta/2} \right) \,;\, \widehat{\alpha} \exp\!\left( \frac{\ln T}{\sqrt{n}} z_{1-\delta/2} \right) \right], \label{eq:ic_alpha_log} \\
 I_{\mathrm{Wald}} &= \left[ \widehat{\alpha} \left( 1 - \frac{\ln T}{\sqrt{n}} z_{1-\delta/2} \right) \,;\, \widehat{\alpha} \left( 1 + \frac{\ln T}{\sqrt{n}} z_{1-\delta/2} \right) \right]. \label{eq:ic_alpha_wald}
 \end{empheq}
+where $z_{1-\delta/2}$ denotes the quantile of order $1-\delta/2$ of $\mathcal{N}(0, 1)$.
 \end{proposition}
 
-The algebraic derivation of these two intervals is provided in Appendix~\ref{app:ci_proof}.
+Both intervals are derived in Appendix~\ref{app:ci_proof}.
 
 % ----------------------------------------------------------------------------
 % 2.4 Goodness-of-Fit Test
@@ -173,24 +144,18 @@ The algebraic derivation of these two intervals is provided in Appendix~\ref{app
 \subsection{Goodness-of-Fit Test}
 \label{sec:goodness_of_fit}
 
-Before relying on parameter estimates and asymptotic confidence intervals, one must assess whether the power law process provides an adequate fit to the observed failure data. Following M{\o}ller~\cite{moller1976}, an exact characterization of the power law process transforms this goodness-of-fit problem into testing exponentiality via the Kolmogorov--Smirnov test with Lilliefors critical values.
-
-\subsubsection{Theoretical Foundation}
-
-Consider an observation of the process on $[0, T]$ with $N(T) = n \ge 2$ events occurring at arrival times $0 < t_1 < t_2 < \dots < t_n \le T$.
+Before relying on parameter estimates and asymptotic confidence intervals, one must assess whether the power law process provides an adequate fit to the observed failure data. Following M{\o}ller~\cite{moller1976}, an exact characterization of the power law process reduces this goodness-of-fit problem to a test of exponentiality.
 
 \begin{theorem}[\cite{moller1976}]
 \label{thm:moller}
-Let $N = (N(t))_{t \in \mathbb{R}_+}$ be an inhomogeneous Poisson process with continuous, strictly increasing cumulative intensity $\Lambda(t)$ and arrival times $0 < t_1 < t_2 < \dots$. Then $N$ is a power law process with shape parameter $\beta > 0$ if and only if, for every $n \ge 2$, the transformed variables
+Let $N = (N(t))_{t \in \mathbb{R}_+}$ be an inhomogeneous Poisson process with continuous, strictly increasing cumulative intensity $\Lambda$ and arrival times $0 < t_1 < t_2 < \dots$. Then $N$ is a power law process with shape parameter $\beta > 0$ if and only if, for every $n \ge 2$, the transformed variables
 \[
 X_m := -\ln\left(\frac{t_{n - m}}{t_n}\right), \quad m = 1, \dots, n - 1,
 \]
-are distributed as the order statistics $E_{(1)} \le E_{(2)} \le \dots \le E_{(n-1)}$ of $n - 1$ independent and identically distributed exponential random variables $E_1, \dots, E_{n-1} \sim \mathcal{E}(\beta)$ with rate parameter $\beta > 0$ (whose cumulative distribution function is $F_{\beta}(x) = 1 - e^{-\beta x}$ for $x \ge 0$, and $0$ otherwise).
+are distributed as the order statistics $E_{(1)} \le E_{(2)} \le \dots \le E_{(n-1)}$ of $n - 1$ independent and identically distributed exponential random variables with distribution $\mathcal{E}(\beta)$, that is, with rate $\beta$.
 \end{theorem}
 
 Because each ratio $t_{n-m}/t_n$ is scale-invariant, the distribution of $(X_1, \dots, X_{n-1})$ does not depend on $\alpha$. Testing whether $(t_1, \dots, t_n)$ comes from a power law process thus reduces to testing whether $X_1 < \dots < X_{n-1}$ form an ordered sample from an exponential distribution with unknown rate $\beta$~\cite{moller1976}.
-
-\subsubsection{Kolmogorov--Smirnov / Lilliefors Testing Procedure}
 
 At risk level $\delta$, we test the null hypothesis $\mathcal{H}_0$: \textit{the observed counting process $N$ is a power law process} against the alternative $\mathcal{H}_1$: \textit{$N$ is not a power law process}. The unknown rate $\beta$ is estimated by $\widehat{\beta}_{\mathrm{M}}$, the inverse of the mean of $X_1, \dots, X_{n-1}$. The empirical cumulative distribution function $H_{n-1}$ of the $X_m$ is then compared with the fitted exponential one, $\widehat{F}(x) = 1 - \exp(-\widehat{\beta}_{\mathrm{M}} x)$, through the Kolmogorov--Smirnov (KS) statistic
 \[
@@ -198,10 +163,4 @@ D_{n-1} = \sup_{x > 0} \big| H_{n-1}(x) - \widehat{F}(x) \big|.
 \]
 Because $\widehat{\beta}_{\mathrm{M}}$ is estimated from the same sample, $\widehat{F}$ is pulled closer to $H_{n-1}$, and the standard KS critical values are too conservative. We therefore reject $\mathcal{H}_0$ when $D_{n-1}$ exceeds the \emph{Lilliefors critical value} $c_{n-1, 1-\delta}$~\cite{lilliefors1969}, or equivalently when the Lilliefors $p$-value is strictly less than $\delta$. Appendix~\ref{app:moller_procedure} details each step of this procedure.
 
-\subsubsection{Graphical Complement: Fractile Diagram}
-
-Alongside the numerical statistic $D_{n-1}$, M{\o}ller~\cite{moller1976} introduces a fractile (Q--Q) plot. We use a normalized version of this plot, which consists of the points
-\[
-\left( -\ln\left(1 - \frac{m - 1/2}{n - 1}\right) \,;\, \widehat{\beta}_{\mathrm{M}} X_m \right), \quad m = 1, \dots, n - 1,
-\]
-that is, the theoretical quantiles of $\mathcal{E}(1)$ against the rescaled observations. Under $\mathcal{H}_0$, these points lie close to the diagonal and remain within the $1 - \delta$ Lilliefors acceptance band. Departures from the diagonal therefore reveal departures from the power law process.
+This test is complemented by a \emph{fractile diagram}~\cite{moller1976}, which plots the rescaled observations $\widehat{\beta}_{\mathrm{M}} X_m$ against the theoretical quantiles $-\ln\bigl(1 - \frac{m - 1/2}{n - 1}\bigr)$ of $\mathcal{E}(1)$. Under $\mathcal{H}_0$, these points lie close to the diagonal and remain within the $1 - \delta$ Lilliefors acceptance band. Departures from the diagonal therefore reveal departures from the power law process.
