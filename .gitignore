@@ -38,5 +38,4 @@ report/generated/.assets.stamp
 report.zip
 
 # Overleaf sync state
-.overleaf-base/
-.overleaf-merge-base
+.overleaf-head
