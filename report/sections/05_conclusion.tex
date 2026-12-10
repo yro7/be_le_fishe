@@ -6,10 +6,44 @@
 
 This study investigated fixed-horizon statistical inference and goodness-of-fit testing for the power law process in repairable-system reliability. Combining the exact pivotal theory and asymptotic results of Cocozza-Thivent~\cite{cocozza1997} with the exponential transformation test of M{\o}ller~\cite{moller1976}, we built a unified estimation, interval-quantification, and validation framework, verified its finite-sample properties via Monte Carlo simulation, and applied it to the Boeing 720 air-conditioning failure dataset of Proschan~\cite{proschan1963}.
 
-Our theoretical and numerical findings clarify the strengths and boundaries of fixed-horizon inference. Maximum likelihood estimators $\widehat{\beta}$ and $\widehat{\alpha}$ are strongly consistent, yet converge at markedly different rates: $\widehat{\beta}$ converges at rate $\sqrt{N(T)}$ and its exact $\chi^2(2N(T))$ confidence interval achieves nominal $95\%$ coverage even at $\mathbb{E}[N(T)] \approx 5$, whereas $\widehat{\alpha}$ suffers an additional $\ln T$ slowdown and strong asymptotic collinearity with $\widehat{\beta}$. As a result, confidence intervals for $\alpha$ remain wide even after nearly two thousand events, and the log-exponential interval is strictly preferable to the linear Gaussian form, which under-covers and produces negative lower bounds on small samples. For model validation, Lilliefors Monte Carlo calibration~\cite{lilliefors1969} is essential: it restores the nominal $5\%$ Type~I error and uniform $p$-value distribution where the uncalibrated Kolmogorov--Smirnov test rejects under $1\%$ of null trajectories. The calibrated test is powerful against decreasing intensities ($\ValPowDecLLForty\%$ to $\ValPowDecStepForty\%$ rejections at $\mathbb{E}[N(T)] = 40$), but much less so against increasing ones ($\ValPowIncMinForty\%$ to $\ValPowIncMaxForty\%$).
+Our theoretical and numerical findings highlighted the different convergence rates of the
+maximum likelihood estimators. While $\widehat{\beta}$ converges at rate $\sqrt{N(T)}$,
+$\widehat{\alpha}$ has a slower convergence rate due to the additional $\ln T$ factor.
+The exact chi-square confidence interval for $\beta$ achieved nominal 95\% coverage,
+even for small expected failure counts. For $\alpha$, the log-exponential confidence
+interval proved more reliable than the linear Gaussian approximation, particularly for
+small samples. Regarding model validation, Monte Carlo Lilliefors calibration successfully
+restored the nominal 5\% significance level. However, the test showed greater power
+against decreasing failure intensities (73\% to 82\% rejection rates) than against
+increasing ones (20\% to 26\%).
 
-On the Boeing 720 fleet, our analysis confirms and sharpens Proschan's classical conclusion~\cite{proschan1963} using formal point-process inference rather than pooled inter-arrival diagnostics. In total, $\ValProschanNKept$ of the $\ValProschanNTestable$ testable aircraft segments are retained by M{\o}ller's test at the $5\%$ level, with the single rejection (\texttt{7907}, $p = \ValProschanRejP$) consistent with multiple-testing variability. Among the $\ValProschanNKept$ retained segments, $\ValProschanNKeptHpp$ include $\beta = 1$ within their $95\%$ confidence interval, while the remaining two borderline cases (\texttt{7912} and \texttt{8044}) are partly explained by the upward bias of failure-truncated horizons. The fitted scale parameters $\widehat{\alpha}$ span a sevenfold range ($\ValProschanAlphaMin~\text{h}$ to $\ValProschanAlphaMax~\text{h}$), confirming that the apparent decreasing failure rate reported on pooled fleet intervals is a heterogeneity artifact rather than physical reliability growth.
+The application to Proschan's Boeing 720 dataset [4] provided results consistent with
+his original conclusions. Among the 14 testable aircraft segments, 13 were retained
+by Møller's test at the 5\% significance level, with only segment 7907 rejected
+($p = 0.022$). Furthermore, 11 of the 13 retained segments had confidence intervals
+for $\beta$ containing 1, suggesting that a homogeneous Poisson process could be
+appropriate. The estimated scale parameters varied considerably, from 51 to 372
+operating hours. This supports the interpretation that the decreasing failure rate
+observed in the pooled fleet data results primarily from heterogeneity between
+aircraft rather than genuine reliability improvement over time.
 
-Three methodological limitations temper these conclusions. First, the power law process assumes minimal repair with negligible repair duration, an idealization that cannot distinguish partial restoration from full component replacement during major overhauls. Second, because Proschan's records omit post-failure censoring times, setting $T = T_n$ turns a fixed-horizon scheme into a failure-truncated one, inflating $\widehat{\beta}$ by factor $n/(n - 2)$ and narrowing small-sample coverage, while post-overhaul segments ($n = 3$ to $10$) remain too short to detect subtle aging trends. Third, as demonstrated in our power study, M{\o}ller's test relies solely on the marginal distribution of $\ln(T/T_i)$ and has zero power against regular renewal processes ($k > 1$).
+Nevertheless, several limitations should be acknowledged. First, the power law
+process relies on the minimal-repair assumption, which does not fully account for
+imperfect repairs or major overhauls. Second, the absence of post-failure observation
+times in the Boeing dataset required a failure-truncated analysis, introducing an
+upward bias in the estimation of $\widehat{\beta}$ and potentially affecting
+confidence interval coverage. Finally, Møller's test has limited power against
+certain alternatives and cannot detect regular renewal processes ($k > 1$).
 
-Future work could address these gaps along four directions: (i) replacing the minimal-repair assumption with imperfect-repair or virtual-age models to quantify overhaul effectiveness directly; (ii) developing Bayesian hierarchical models with informative priors to pool strength across aircraft without conflating scale heterogeneity with time trends; (iii) incorporating operational covariates such as flight cycles or climate profiles into the intensity function; and (iv) pairing M{\o}ller's marginal test with serial-dependence diagnostics (such as Laplace or dispersion tests) to detect regular renewal behavior. For reliability engineering practice, our results carry two direct prescriptions: fleet maintenance policies should never aggregate event times across heterogeneous units without testing homogeneity first, and maintenance intervals derived from $\widehat{\alpha}$ must account for its logarithmic estimation uncertainty alongside the shape parameter $\widehat{\beta}$.
+Future research could investigate imperfect-repair and virtual-age models, develop
+Bayesian hierarchical approaches to account for heterogeneity between aircraft,
+and incorporate operational covariates such as flight cycles and climate conditions.
+Combining Møller's test with additional diagnostics of temporal dependence could
+also improve the detection of departures from the power law assumption.
+
+From a practical perspective, this study highlights the importance of analysing
+individual systems before aggregating fleet failure data, since differences between
+units can lead to misleading conclusions about reliability trends. It also emphasizes
+the need to account for parameter uncertainty, particularly the slower convergence
+of $\widehat{\alpha}$, when using statistical estimates to inform maintenance and
+reliability policies.
