@@ -435,3 +435,61 @@ By definition of $z_{1-\delta/2}$ as the quantile of order $1-\delta/2$ of $Z \s
     which directly rearranges to \eqref{eq:ic_alpha_wald}.
 \end{enumerate}
 \end{proof}
+
+% ============================================================================
+% Additional figures
+% ============================================================================
+\clearpage
+\section{Additional Figures}
+\label{app:figures}
+
+This appendix gathers the figures that support the numerical results stated in Section~\ref{sec:Application}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.75\textwidth]{fig01_convergence_ps.png}
+  \caption[Almost-sure convergence of $\widehat{\beta}$ and $\widehat{\alpha}$]{Convergence of $\widehat{\beta}$ (top) and $\widehat{\alpha}$ (bottom), computed on $[0, t]$ along three paths, toward $\beta = \ValBetaTrue$ and $\alpha = \ValAlphaTrue$ over $t \in (0, 200]$.}
+  \label{fig:conv_ps}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.80\textwidth]{fig02_normalite_beta.png}
+  \caption[Asymptotic normality of the shape MLE]{Empirical density (top) and Gaussian Q--Q plots (bottom) of $Z_\beta = \sqrt{N(T)}(\widehat{\beta}/\beta - 1)$ for $\alpha = \ValAlphaTrue$, $\beta = \ValBetaTrue$, and $M = \ValMleM$ replications across $T \in \{10, 25, 60, 150\}$. Black curves indicate the theoretical $\mathcal{N}(0, 1)$ reference.}
+  \label{fig:norm_beta}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.80\textwidth]{fig04_degenerescence_conjointe.png}
+  \caption[Joint asymptotic degeneracy of the MLE pair]{Joint scatter plots of standardized MLE pairs at $T = 150$ ($\mathbb{E}[N(T)] \approx \ValMeanNHundredFifty$, $M = \ValMleM$ replications): logarithmic form $(Z_\alpha^{\log}, Y_\beta)$ along $y = -x$ (left) and linear form $(Z_\alpha, Z_\beta)$ along $y = x$ (right).}
+  \label{fig:joint_deg}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.70\textwidth]{fig05_biais_beta_taille_finie.png}
+  \caption[Finite-sample relative bias of shape estimators]{Mean relative bias (\%) of the raw MLE $\widehat{\beta}$ (red) and the unbiased estimator $\tilde{\beta} = \frac{N(T) - 1}{N(T)}\widehat{\beta}$ (green) versus $\mathbb{E}[N(T)]$, compared with the theoretical $1/(n - 1)$ curve (dotted black).}
+  \label{fig:bias_beta}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.75\textwidth]{fig06_couverture_largeur_beta.png}
+  \caption[Empirical coverage and mean width of 95\% CIs for $\beta$]{Empirical coverage (top) and mean width (bottom) of exact $\chi^2(2N(T))$ and asymptotic Gaussian 95\% CIs for $\beta = \ValBetaTrue$.}
+  \label{fig:ci_beta}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{fig09_niveau_test_adequation.png}
+  \caption[Empirical level and $p$-value distribution under $\mathcal{H}_0$]{Empirical rejection rate at level $\delta = 0.05$ across $\beta \in \{0.5, 1, 2\}$ (top) and pooled $p$-value densities at $\mathbb{E}[N(T)] = 20$ (bottom) for calibrated~\cite{lilliefors1969} versus naive Kolmogorov tests.}
+  \label{fig:gof_level}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.66\textwidth]{fig15_proschan_intensites.png}
+  \caption[Fitted intensities of the Boeing 720 segments]{Fitted intensities $\widehat{\lambda}(t) = (\widehat{\beta}/\widehat{\alpha})(t/\widehat{\alpha})^{\widehat{\beta} - 1}$ of the $\ValProschanNKept$ retained Boeing~720 segments, drawn between the first and last observed failures (log scale; orange: $95\%$ CI of $\beta$ above $1$; data from~\cite{proschan1963}).}
+  \label{fig:proschan_intensities}
+\end{figure}

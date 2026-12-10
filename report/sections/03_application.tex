@@ -45,25 +45,11 @@ Because $\ln \widehat{\alpha} = \ln T - \widehat{\beta}^{-1}\ln N(T)$, any error
 \subsubsection{Convergence and Finite-Sample Bias of the MLE}
 \label{subsec:res_mle}
 
-Both estimators converge, as Proposition~\ref{prop:consistency} states, but $\widehat{\alpha}$ does so much more slowly than $\widehat{\beta}$ (Figure~\ref{fig:conv_ps}). At $t = 200$, after more than $2{,}800$ failures, the three simulated paths give shape estimates within $[1.45, 1.51]$, whereas the scale estimates still span $[0.85, 1.03]$.
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.75\textwidth]{fig01_convergence_ps.png}
-  \caption[Almost-sure convergence of $\widehat{\beta}$ and $\widehat{\alpha}$]{Convergence of $\widehat{\beta}$ (top) and $\widehat{\alpha}$ (bottom), computed on $[0, t]$ along three paths, toward $\beta = \ValBetaTrue$ and $\alpha = \ValAlphaTrue$ over $t \in (0, 200]$.}
-  \label{fig:conv_ps}
-\end{figure}
+Both estimators converge, as Proposition~\ref{prop:consistency} states, but $\widehat{\alpha}$ does so much more slowly than $\widehat{\beta}$ (Figure~\ref{fig:conv_ps} in Appendix~\ref{app:figures}). At $t = 200$, after more than $2{,}800$ failures, the three simulated paths give shape estimates within $[1.45, 1.51]$, whereas the scale estimates still span $[0.85, 1.03]$.
 
 The shape estimator is close to its asymptotic distribution from moderate sample sizes onward (Figure~\ref{fig:norm_beta}). The standardized statistic $Z_\beta(T) = \sqrt{N(T)}(\widehat{\beta}/\beta - 1)$ is slightly right-skewed at $T = 10$ (mean $\ValZbetaMeanTen$, standard deviation $\ValZbetaSdTen$), but matches $\mathcal{N}(0, 1)$ closely from $T = 25$, that is, from about $\ValMeanNTwentyFive$ expected failures.
 
 The scale estimator converges more slowly (Figure~\ref{fig:norm_alpha}). Its standardized statistic $Z_\alpha(T) = \frac{\sqrt{N(T)}}{\ln T}(\widehat{\alpha}/\alpha - 1)$ remains skewed even at $T = 150$ ($\ValZalphaSkewMax$, against $\ValZalphaSkewTen$ at $T = 10$). The simulations also confirm the $\ln T$ rate. Without the $\ln T$ divisor, the variance grows as $(\ln T)^2$ and reaches $\ValZalphaNaiveVarMax$ at $T = 150$. With this divisor, it stays between $\ValZalphaVarMin$ and $\ValZalphaVarMax$.
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.80\textwidth]{fig02_normalite_beta.png}
-  \caption[Asymptotic normality of the shape MLE]{Empirical density (top) and Gaussian Q--Q plots (bottom) of $Z_\beta = \sqrt{N(T)}(\widehat{\beta}/\beta - 1)$ for $\alpha = \ValAlphaTrue$, $\beta = \ValBetaTrue$, and $M = \ValMleM$ replications across $T \in \{10, 25, 60, 150\}$. Black curves indicate the theoretical $\mathcal{N}(0, 1)$ reference.}
-  \label{fig:norm_beta}
-\end{figure}
 
 \begin{figure}[htbp]
   \centering
@@ -76,38 +62,10 @@ For large $T$, the two estimators carry almost the same error, as the degenerate
 
 On small samples, the MLE overestimates $\beta$, and the factor $\frac{N(T) - 1}{N(T)}$ removes this bias (Figure~\ref{fig:bias_beta}). At $T = 10$, the relative bias is $\ValBiasRawTen\%$ for $\widehat{\beta}$, close to the theoretical value $1/(n - 1)$ of~\eqref{eq:bias_beta}, but only $\ValBiasUnbTen\%$ for $\tilde{\beta}$. Both biases drop below $1\%$ once $\mathbb{E}[N(T)] \ge \ValMeanNTwentyFive$.
 
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.80\textwidth]{fig04_degenerescence_conjointe.png}
-  \caption[Joint asymptotic degeneracy of the MLE pair]{Joint scatter plots of standardized MLE pairs at $T = 150$ ($\mathbb{E}[N(T)] \approx \ValMeanNHundredFifty$, $M = \ValMleM$ replications): logarithmic form $(Z_\alpha^{\log}, Y_\beta)$ along $y = -x$ (left) and linear form $(Z_\alpha, Z_\beta)$ along $y = x$ (right).}
-  \label{fig:joint_deg}
-\end{figure}
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.70\textwidth]{fig05_biais_beta_taille_finie.png}
-  \caption[Finite-sample relative bias of shape estimators]{Mean relative bias (\%) of the raw MLE $\widehat{\beta}$ (red) and the unbiased estimator $\tilde{\beta} = \frac{N(T) - 1}{N(T)}\widehat{\beta}$ (green) versus $\mathbb{E}[N(T)]$, compared with the theoretical $1/(n - 1)$ curve (dotted black).}
-  \label{fig:bias_beta}
-\end{figure}
-
 \subsubsection{Empirical Coverage of Confidence Intervals}
 \label{subsec:res_ci}
 
-The exact $\chi^2(2N(T))$ interval for $\beta$ (Proposition~\ref{prop:ci_beta}) is reliable at every horizon, even with only about $\ValMeanNThree$ expected failures (Figure~\ref{fig:ci_beta}). Its empirical coverage stays between $\ValCovBetaExactMin\%$ and $\ValCovBetaExactMax\%$ for $T$ from $3$ to $150$, with a Monte Carlo standard error near $\pm 1$ percentage point. The asymptotic Gaussian interval~\eqref{eq:ci_beta_asymp} deviates slightly from $95\%$ at small horizons and becomes equivalent for $T \ge 10$. On small samples, the two intervals differ mainly in shape: the exact interval extends further above $\widehat{\beta}$ than below it, whereas the Gaussian interval is symmetric (Figure~\ref{fig:ci_segments}).
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.75\textwidth]{fig06_couverture_largeur_beta.png}
-  \caption[Empirical coverage and mean width of 95\% CIs for $\beta$]{Empirical coverage (top) and mean width (bottom) of exact $\chi^2(2N(T))$ and asymptotic Gaussian 95\% CIs for $\beta = \ValBetaTrue$.}
-  \label{fig:ci_beta}
-\end{figure}
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.95\textwidth]{fig08_segments_ic_beta.png}
-  \caption[Exact versus asymptotic confidence interval segments for $\beta$]{Realized $95\%$ confidence intervals for $\beta = \ValBetaTrue$ (dashed line) across $45$ replications at $T = 5$ ($\mathbb{E}[N(T)] \approx \ValMeanNFive$): exact $\chi^2$ intervals (left) and asymptotic Gaussian intervals (right).}
-  \label{fig:ci_segments}
-\end{figure}
+The exact $\chi^2(2N(T))$ interval for $\beta$ (Proposition~\ref{prop:ci_beta}) is reliable at every horizon, even with only about $\ValMeanNThree$ expected failures (Figure~\ref{fig:ci_beta}). Its empirical coverage stays between $\ValCovBetaExactMin\%$ and $\ValCovBetaExactMax\%$ for $T$ from $3$ to $150$, with a Monte Carlo standard error near $\pm 1$ percentage point. The asymptotic Gaussian interval~\eqref{eq:ci_beta_asymp} deviates slightly from $95\%$ at small horizons and becomes equivalent for $T \ge 10$.
 
 For $\alpha$, the logarithmic interval $I_{\mathrm{log}}$ of Proposition~\ref{prop:ci_alpha} clearly outperforms the Wald interval $I_{\mathrm{Wald}}$ on small samples (Figure~\ref{fig:ci_alpha}). The logarithmic interval covers $\alpha$ in $\ValCovAlphaLogMin\%$ to $\ValCovAlphaLogMax\%$ of replications, and its bounds are always positive. By contrast, the Wald interval covers $\alpha$ in only $\ValCovAlphaLinFive\%$ of replications at $T = 5$, and its lower bound is negative in about a third of them. The two intervals have the same width from $T = 40$ onward, but $\alpha$ remains far less precisely estimated than $\beta$: at $T = 150$, the mean width is still $\ValWidthAlphaLogMax$ for $\alpha = \ValAlphaTrue$, against $\ValWidthBetaExactMax$ for $\beta = \ValBetaTrue$.
 
@@ -123,29 +81,15 @@ For $\alpha$, the logarithmic interval $I_{\mathrm{log}}$ of Proposition~\ref{pr
 
 Lilliefors calibration~\cite{lilliefors1969} is necessary for M{\o}ller's test to respect its risk level (Figure~\ref{fig:gof_level}). Applied to $Y_i = \ln(T/T_i)$ as explained in Section~\ref{subsec:num_setup}, the calibrated test rejects between $\ValGofCalMinRej\%$ and $\ValGofCalMaxRej\%$ of null trajectories in all $\ValGofNConfigs$ configurations. These rates are all inside the $95\%$ Monte Carlo band around $\delta = 0.05$, and the $p$-values are uniform on $[0, 1]$. Without calibration, the naive Kolmogorov--Smirnov test almost never rejects (at most $\ValGofNaiveMaxRej\%$ of trajectories), because the fitted rate pulls the theoretical distribution toward the sample.
 
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.95\textwidth]{fig09_niveau_test_adequation.png}
-  \caption[Empirical level and $p$-value distribution under $\mathcal{H}_0$]{Empirical rejection rate at level $\delta = 0.05$ across $\beta \in \{0.5, 1, 2\}$ (top) and pooled $p$-value densities at $\mathbb{E}[N(T)] = 20$ (bottom) for calibrated~\cite{lilliefors1969} versus naive Kolmogorov tests.}
-  \label{fig:gof_level}
-\end{figure}
-
 The calibrated test detects decreasing intensities much better than increasing ones, and it misses regular renewal processes entirely (Figure~\ref{fig:gof_power}). We consider three families of alternatives: Cox--Lewis log-linear intensities $\lambda(t) = c\,e^{\delta_{\mathrm{LL}} t/T}$~\cite{cox1966}, step changes by factor $\rho$ at $T/2$, and Weibull renewals of shape $k$ and unit mean~\cite{moller1976}. At $\mathbb{E}[N(T)] = 40$, the test rejects $\ValPowDecLLForty\%$ to $\ValPowDecStepForty\%$ of trajectories with decreasing intensity ($\delta_{\mathrm{LL}} = -3$, $\rho = 0.25$), but only $\ValPowIncMinForty\%$ to $\ValPowIncMaxForty\%$ of those with increasing intensity ($\delta_{\mathrm{LL}} \in \{2, 4\}$, $\rho = 4$). Even at $\mathbb{E}[N(T)] = 150$, the power against increasing intensities remains between $\ValPowIncMinMax\%$ and $\ValPowIncMaxMax\%$, whereas it is nearly $100\%$ against decreasing ones.
 
-For Weibull renewals, the power plateaus near $\ValPowWeibHalfMax\%$ when $k = 0.5$. It is zero for the regular renewals $k \in \{2, 3\}$: their evenly spaced failures push the arrival times toward $iT/n$ and shrink $D_n$, so no test based only on the marginal distribution of the $Y_i$ can detect them. Fractile diagrams reveal the detectable departures visually (Figure~\ref{fig:gof_fractiles}): the points follow the diagonal under $\mathcal{H}_0$, but leave the acceptance band for both decreasing intensities.
+For Weibull renewals, the power plateaus near $\ValPowWeibHalfMax\%$ when $k = 0.5$. It is zero for the regular renewals $k \in \{2, 3\}$: their evenly spaced failures push the arrival times toward $iT/n$ and shrink $D_n$, so no test based only on the marginal distribution of the $Y_i$ can detect them.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=1.00\textwidth]{fig10_puissance_test_adequation.png}
   \caption[Empirical power against out-of-model alternatives]{Empirical rejection rate of the calibrated goodness-of-fit test ($\delta = 0.05$) against Cox--Lewis log-linear intensities~\cite{cox1966} (left), step-change intensities at $T/2$ (center), and Weibull renewal processes (right).}
   \label{fig:gof_power}
-\end{figure}
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.90\textwidth]{fig11_fractiles_exemples.png}
-  \caption[Exponential fractile diagrams under null and alternative models]{Exponential fractile diagrams plotting $\widehat{\beta} Y_{(i)}$ against theoretical $\mathcal{E}(1)$ quantiles with $95\%$ Lilliefors acceptance bands for three simulated paths ($\mathbb{E}[N(T)] = 30$): PLP under $\mathcal{H}_0$ ($\beta = 1.5$, left), log-linear intensity ($\delta_{\mathrm{LL}} = -3$, center), and step change at $T/2$ ($\rho = 0.25$, right).}
-  \label{fig:gof_fractiles}
 \end{figure}
 
 \subsection{Boeing Dataset Application}
@@ -176,7 +120,7 @@ The power law process is compatible with almost all the testable segments (Table
   \label{fig:proschan_fractiles}
 \end{figure}
 
-Most retained segments show no evidence of aging: for $\ValProschanNKeptHpp$ of the $\ValProschanNKept$, the $95\%$ CI for $\beta$ contains $1$, so a homogeneous Poisson process is plausible (Table~\ref{tab:proschan_fit} and Figure~\ref{fig:proschan_beta}). Only \texttt{7912} ($\widehat{\beta} = \ValProschanBetaA$, CI $\ValProschanBetaACi$) and \texttt{8044} ($\widehat{\beta} = \ValProschanBetaB$, CI $\ValProschanBetaBCi$) suggest wear-out. This evidence is weak, because both lower bounds exceed $1$ by less than the upward bias caused by $T = T_n$. Major overhauls have no visible effect on the failure regime in the pairs \texttt{7908} and \texttt{7909}, although the post-MO samples are small ($n = 3$ to $10$).
+Most retained segments show no evidence of aging: for $\ValProschanNKeptHpp$ of the $\ValProschanNKept$, the $95\%$ CI for $\beta$ contains $1$, so a homogeneous Poisson process is plausible (Table~\ref{tab:proschan_fit}). Only \texttt{7912} ($\widehat{\beta} = \ValProschanBetaA$, CI $\ValProschanBetaACi$) and \texttt{8044} ($\widehat{\beta} = \ValProschanBetaB$, CI $\ValProschanBetaBCi$) suggest wear-out. This evidence is weak, because both lower bounds exceed $1$ by less than the upward bias caused by $T = T_n$. Major overhauls have no visible effect on the failure regime in the pairs \texttt{7908} and \texttt{7909}, although the post-MO samples are small ($n = 3$ to $10$).
 
 The fitted processes also reproduce the observed failure counts (Figure~\ref{fig:proschan_counts}). Every observed path $N(t)$ stays within the pointwise $95\%$ envelope of paths simulated from the fitted process, and only \texttt{7910} (near $500$~h) and \texttt{7912} (near $1200$~h) briefly touch its lower edge. Because the parameters are estimated from the same data, and $\widehat{\Lambda}(t) = (t/\widehat{\alpha})^{\widehat{\beta}}$ passes through $(T_n, n)$ by construction, this visual check complements M{\o}ller's test but does not replace it.
 
@@ -192,13 +136,6 @@ The fitted processes also reproduce the observed failure counts (Figure~\ref{fig
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.66\textwidth]{fig12_proschan_beta.png}
-  \caption[Estimated shape parameter $\widehat{\beta}$ per Boeing 720 segment]{Point estimates $\widehat{\beta}$ and $95\%$ confidence intervals across all $\ValProschanNSeg$ Boeing~720 segments relative to the homogeneous Poisson baseline $\beta = 1$ (dashed line; data from~\cite{proschan1963}).}
-  \label{fig:proschan_beta}
-\end{figure}
-
-\begin{figure}[htbp]
-  \centering
   \includegraphics[width=1.00\textwidth]{fig13_proschan_ajustement.png}
   \caption[Observed, fitted and simulated cumulative failures for Boeing 720 segments]{Observed cumulative failure count $N(t)$ (black step function), fitted power law cumulative intensity $\widehat{\Lambda}(t) = (t/\widehat{\alpha})^{\widehat{\beta}}$ (red curve), and pointwise $95\%$ envelope of $\ValProschanNPaths$ paths simulated from the fitted process (grey band) for the $\ValProschanNKept$ retained Boeing~720 segments (data from~\cite{proschan1963}; MO denotes post-major-overhaul segments; \texttt{7907} (rejected) and \texttt{7910 MO}, \texttt{7911 MO}, \texttt{7917} (untestable) are not shown).}
   \label{fig:proschan_counts}
@@ -206,9 +143,3 @@ The fitted processes also reproduce the observed failure counts (Figure~\ref{fig
 
 Differences between aircraft, rather than reliability growth, therefore explain the decreasing failure rate that Proschan~\cite{proschan1963} observed on pooled data. Individual units behave nearly as hPPs ($\beta \approx 1$), but their scale parameters differ strongly: $\widehat{\alpha}$ ranges from $\ValProschanAlphaMin~\text{h}$ (\texttt{7908 MO}) to $\ValProschanAlphaMax~\text{h}$ (\texttt{8044}). The fitted intensities confirm this contrast (Figure~\ref{fig:proschan_intensities}). At the end of each segment, $\widehat{\lambda}(T_n) = \widehat{\beta}\, n / T_n$ ranges from about $0.006$ (\texttt{7915}) to $0.034$ failures per hour (\texttt{7908 MO}), a fivefold spread, whereas within most segments the intensity varies by at most a factor of about two.
 
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.66\textwidth]{fig15_proschan_intensites.png}
-  \caption[Fitted intensities of the Boeing 720 segments]{Fitted intensities $\widehat{\lambda}(t) = (\widehat{\beta}/\widehat{\alpha})(t/\widehat{\alpha})^{\widehat{\beta} - 1}$ of the $\ValProschanNKept$ retained Boeing~720 segments, drawn between the first and last observed failures (log scale; orange: $95\%$ CI of $\beta$ above $1$; data from~\cite{proschan1963}).}
-  \label{fig:proschan_intensities}
-\end{figure}

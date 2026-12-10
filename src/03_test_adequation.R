@@ -328,9 +328,6 @@ run_all_gof_validation <- function(save_figs = TRUE, output_dir = "report/figure
 
   cat("3. Illustrative fractile diagrams...\n")
   p_examples <- plot_gof_examples()
-  if (save_figs) {
-    save_report_fig(file.path(output_dir, "fig11_fractiles_exemples.png"), p_examples, 0.90, 2.1)
-  }
 
   cat("\nNumerical validation of the goodness-of-fit test completed successfully!\n")
   if (save_figs) {

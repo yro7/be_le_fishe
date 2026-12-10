@@ -274,7 +274,6 @@ run_proschan <- function(save_figs = TRUE, output_dir = "report/figures") {
   p_fractiles <- plot_proschan_fractiles(segments, res)
   p_intensities <- plot_proschan_intensities(segments, res)
   if (save_figs) {
-    save_report_fig(file.path(output_dir, "fig12_proschan_beta.png"), p_beta, 0.66, 2.8)
     save_report_fig(file.path(output_dir, "fig13_proschan_ajustement.png"), p_counts, 1.00, 4.6)
     save_report_fig(file.path(output_dir, "fig14_proschan_fractiles.png"), p_fractiles, 0.90, 2.1)
     save_report_fig(file.path(output_dir, "fig15_proschan_intensites.png"), p_intensities, 0.66, 2.8)

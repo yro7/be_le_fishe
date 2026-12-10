@@ -311,9 +311,6 @@ run_all_ci_validation <- function(save_figs = TRUE, output_dir = "report/figures
   
   cat("4. Plotting CI segments for beta...\n")
   p_segments <- plot_ci_segments_beta(ci_res)
-  if (save_figs) {
-    save_report_fig(file.path(output_dir, "fig08_segments_ic_beta.png"), p_segments, 0.95, 2.2)
-  }
   
   cat("\nNumerical validation of the CIs completed successfully!\n")
   if (save_figs) {
