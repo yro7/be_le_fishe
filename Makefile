@@ -8,7 +8,7 @@ ASSETS_STAMP := report/generated/.assets.stamp
 
 all: pdf
 
-# Step 1: Execute R code -> data/generated/, report/figures/, report/tables/, report/generated/metrics.tex
+# Step 1: Execute R code -> report/figures/, report/tables/, report/generated/metrics.tex
 assets: $(ASSETS_STAMP)
 
 $(ASSETS_STAMP): $(R_SRCS)
@@ -61,5 +61,5 @@ clean:
 
 distclean: clean
 	rm -f report/main.pdf report.zip $(ASSETS_STAMP)
-	rm -rf data/generated report/generated report/tables
+	rm -rf report/generated report/tables
 	rm -f report/figures/fig*.png
