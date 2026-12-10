@@ -82,16 +82,17 @@ This choice affects the inference on $\beta$ but not M{\o}ller's test. In Propos
 
 We first test goodness of fit, treating segments with $n \le 3$ as untestable, and then estimate the parameters of the retained segments only. For $\beta$, we use the fixed-$T$ interval of Proposition~\ref{prop:ci_beta}. For $\alpha$, we use the exact fixed-$n$ interval, which does not depend on the unit of time. We compute it by numerically inverting the exact distribution of $\widehat{\beta}\ln(\widehat{\alpha}/\alpha)$ (Proposition~3.21 of~\cite{cocozza1997}).
 
-\begin{table}[ht!]
+\begin{table}[htbp]
   \centering
-  \caption[Goodness-of-fit test results for Boeing 720 segments]{Goodness-of-fit outcomes for the $\ValProschanNTestable$ testable Boeing~720 segments at level $\delta = 0.05$ ($B = \ValGofB$ Lilliefors draws, data from~\cite{proschan1963}; untestable segments \texttt{7910 MO}, \texttt{7911 MO}, and \texttt{7917} omitted).}
-  \label{tab:proschan_gof}
+  \caption[Goodness-of-fit and estimation results for Boeing 720 segments]{M{\o}ller's test at level $\delta = 0.05$ ($B = \ValGofB$ Lilliefors draws), and maximum likelihood estimates with $95\%$ confidence intervals for the retained segments, over the $\ValProschanNSeg$ Boeing~720 segments (MO: post-major-overhaul; data from~\cite{proschan1963}).}
+  \label{tab:proschan}
   \footnotesize
+  \setlength{\tabcolsep}{4pt}
   \renewcommand{\arraystretch}{0.88}
-  \input{tables/proschan_gof}
+  \input{tables/proschan_results}
 \end{table}
 
-The power law process is compatible with almost all the testable segments (Table~\ref{tab:proschan_gof}). M{\o}ller's test retains $\ValProschanNKept$ of the $\ValProschanNTestable$ segments and rejects only \texttt{7907} ($n = \ValProschanRejN$, $p = \ValProschanRejP$). Chance alone could explain this single rejection, since $0.05 \times \ValProschanNTestable = \ValProschanExpFP$ false rejections are expected when all segments follow a power law process. The rejection is also marginal: \texttt{7907} leaves the acceptance band only at its smallest quantile, whereas \texttt{7912} stays just inside the lower edge and \texttt{7913} follows the diagonal closely (Figure~\ref{fig:proschan_fractiles}).
+The power law process is compatible with almost all the testable segments (Table~\ref{tab:proschan}). M{\o}ller's test retains $\ValProschanNKept$ of the $\ValProschanNTestable$ segments and rejects only \texttt{7907} ($n = \ValProschanRejN$, $p = \ValProschanRejP$). Chance alone could explain this single rejection, since $0.05 \times \ValProschanNTestable = \ValProschanExpFP$ false rejections are expected when all segments follow a power law process. The rejection is also marginal: \texttt{7907} leaves the acceptance band only at its smallest quantile, whereas \texttt{7912} stays just inside the lower edge and \texttt{7913} follows the diagonal closely (Figure~\ref{fig:proschan_fractiles}).
 
 \begin{figure}[ht!]
   \centering
@@ -100,19 +101,9 @@ The power law process is compatible with almost all the testable segments (Table
   \label{fig:proschan_fractiles}
 \end{figure}
 
-Most retained segments show no evidence of aging: for $\ValProschanNKeptHpp$ of the $\ValProschanNKept$, the $95\%$ CI for $\beta$ contains $1$, so a homogeneous Poisson process is plausible (Table~\ref{tab:proschan_fit}). Only \texttt{7912} ($\widehat{\beta} = \ValProschanBetaA$, CI $\ValProschanBetaACi$) and \texttt{8044} ($\widehat{\beta} = \ValProschanBetaB$, CI $\ValProschanBetaBCi$) suggest wear-out. This evidence is weak, because both lower bounds exceed $1$ by less than the upward bias caused by $T = T_n$. Major overhauls have no visible effect on the failure regime in the pairs \texttt{7908} and \texttt{7909}, although the post-MO samples are small ($n = 3$ to $10$).
+Most retained segments show no evidence of aging: for $\ValProschanNKeptHpp$ of the $\ValProschanNKept$, the $95\%$ CI for $\beta$ contains $1$, so a homogeneous Poisson process is plausible (Table~\ref{tab:proschan}). Only \texttt{7912} ($\widehat{\beta} = \ValProschanBetaA$, CI $\ValProschanBetaACi$) and \texttt{8044} ($\widehat{\beta} = \ValProschanBetaB$, CI $\ValProschanBetaBCi$) suggest wear-out. This evidence is weak, because both lower bounds exceed $1$ by less than the upward bias caused by $T = T_n$. Major overhauls have no visible effect on the failure regime in the pairs \texttt{7908} and \texttt{7909}, although the post-MO samples are small ($n = 3$ to $10$).
 
 The fitted processes also reproduce the observed failure counts (Figure~\ref{fig:proschan_counts}). Every observed path $N(t)$ stays within the pointwise $95\%$ envelope of paths simulated from the fitted process, and only \texttt{7910} (near $500$~h) and \texttt{7912} (near $1200$~h) briefly touch its lower edge. Because the parameters are estimated from the same data, and $\widehat{\Lambda}(t) = (t/\widehat{\alpha})^{\widehat{\beta}}$ passes through $(T_n, n)$ by construction, this visual check complements M{\o}ller's test but does not replace it.
-
-\begin{table}[ht!]
-  \centering
-  \caption[Maximum likelihood estimates and 95\% CIs for Boeing 720 segments]{Maximum likelihood estimates and $95\%$ confidence intervals for the $\ValProschanNSeg$ Boeing~720 segments (MO: post-major-overhaul; data from~\cite{proschan1963}).}
-  \label{tab:proschan_fit}
-  \footnotesize
-  \setlength{\tabcolsep}{4pt}
-  \renewcommand{\arraystretch}{0.88}
-  \input{tables/proschan_fit}
-\end{table}
 
 \begin{figure}[htbp]
   \centering

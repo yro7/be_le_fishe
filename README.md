@@ -32,7 +32,7 @@ The compiled report is located at [`report/main.pdf`](report/main.pdf). This REA
 │   ├── figures/                  # Auto-generated English PNG plots (fig00..fig14)
 │   ├── frontmatter/              # Title page and nomenclature (acronyms & symbols)
 │   ├── sections/                 # Hand-edited report sections (01..07)
-│   ├── tables/                   # Auto-generated booktabs tables (proschan_gof.tex, proschan_fit.tex)
+│   ├── tables/                   # Auto-generated booktabs tables (proschan_results.tex)
 │   ├── generated/                # Auto-generated LaTeX macros (metrics.tex) + Make stamp
 │   └── main.pdf                  # Compiled report
 └── references/                   # Source papers, lecture notes, and project brief
@@ -120,6 +120,6 @@ report/main.pdf
   - References: [`report/references.bib`](report/references.bib)
 - **Do not edit manually** (overwritten by `src/export_report_assets.R`):
   - `report/figures/fig00..fig14.png`
-  - `report/tables/proschan_gof.tex`, `report/tables/proschan_fit.tex`
+  - `report/tables/proschan_results.tex`
   - `report/generated/metrics.tex`
   - `data/generated/`

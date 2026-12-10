@@ -4,7 +4,7 @@
 #   src/*.R + data/proschan1963.csv
 #     -> data/generated/*.csv, pipeline_results.rds
 #     -> report/figures/fig00..fig15.png
-#     -> report/tables/proschan_gof.tex, proschan_fit.tex
+#     -> report/tables/proschan_results.tex
 #     -> report/generated/metrics.tex (LaTeX macros synced with prose)
 # ==============================================================================
 
@@ -113,37 +113,22 @@ fmt_ci <- function(lo, hi, digits = 2, is_int = FALSE) {
   )
 }
 
-gof_df <- res[res$status != "untestable", ]
-gof_lines <- c(
-  "\\begin{tabular}{@{}lccccr@{}}",
+tab_lines <- c(
+  "\\begin{tabular}{@{}lrrcclcccc@{}}",
   "  \\toprule",
-  "  \\textbf{Segment} & $n$ & $m = n - 1$ & $D_m$ & \\textbf{$p$-value} & \\textbf{Decision} \\\\",
+  "  \\textbf{Segment} & $n$ & $T_n$ (h) & $D_{n-1}$ & \\textbf{$p$-value} & \\textbf{Status} & $\\widehat{\\beta}$ & \\textbf{95\\% CI ($\\beta$)} & $\\widehat{\\alpha}$ (h) & \\textbf{95\\% CI ($\\alpha$, h)} \\\\",
   "  \\midrule",
   sprintf(
-    "  %s & %d & %d & %s & %s & %s \\\\",
-    gof_df$segment, gof_df$n, gof_df$n - 1L,
-    fmt_num(gof_df$D, 3), fmt_num(gof_df$p_value, 3), gof_df$status
-  ),
-  "  \\bottomrule",
-  "\\end{tabular}"
-)
-writeLines(gof_lines, "report/tables/proschan_gof.tex")
-
-fit_lines <- c(
-  "\\begin{tabular}{@{}lrrlcccc@{}}",
-  "  \\toprule",
-  "  \\textbf{Segment} & $n$ & $T_n$ (h) & \\textbf{Status} & $\\widehat{\\beta}$ & \\textbf{95\\% CI ($\\beta$)} & $\\widehat{\\alpha}$ (h) & \\textbf{95\\% CI ($\\alpha$, h)} \\\\",
-  "  \\midrule",
-  sprintf(
-    "  %s & %d & %s & %s & %s & %s & %s & %s \\\\",
-    res$segment, res$n, fmt_int(res$T_n), res$status,
+    "  %s & %d & %s & %s & %s & %s & %s & %s & %s & %s \\\\",
+    res$segment, res$n, fmt_int(res$T_n),
+    fmt_num(res$D, 3), fmt_num(res$p_value, 3), res$status,
     fmt_num(res$beta_hat, 2), fmt_ci(res$beta_low, res$beta_up, 2, FALSE),
     fmt_int(res$alpha_hat), fmt_ci(res$alpha_low, res$alpha_up, 0, TRUE)
   ),
   "  \\bottomrule",
   "\\end{tabular}"
 )
-writeLines(fit_lines, "report/tables/proschan_fit.tex")
+writeLines(tab_lines, "report/tables/proschan_results.tex")
 
 # ------------------------------------------------------------------------------
 # 7. Export LaTeX metrics macros (report/generated/metrics.tex)
@@ -309,5 +294,5 @@ writeLines(metric_lines, "report/generated/metrics.tex")
 cat("\nPipeline export completed:\n")
 cat("  - data/generated/*.csv & pipeline_results.rds\n")
 cat("  - report/figures/fig00..fig15.png\n")
-cat("  - report/tables/proschan_gof.tex & proschan_fit.tex\n")
+cat("  - report/tables/proschan_results.tex\n")
 cat("  - report/generated/metrics.tex (", length(metrics), " macros)\n", sep = "")

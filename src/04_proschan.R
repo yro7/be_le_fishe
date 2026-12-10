@@ -153,9 +153,7 @@ plot_proschan_counts <- function(segments, res, n_paths = CONFIG$proschan$n_path
   set.seed(seed)
   kept <- res[res$status == "retained", ]
   make_label <- function(i) {
-    # Expression plotmath (labeller = label_parsed)
-    sprintf("'%s (n = %d): ' * hat(beta) == '%.2f'",
-            kept$segment[i], kept$n[i], kept$beta_hat[i])
+    sprintf("%s (n = %d)", kept$segment[i], kept$n[i])
   }
   labels <- vapply(seq_len(nrow(kept)), make_label, character(1))
   probs <- c((1 - level) / 2, (1 + level) / 2)
@@ -190,7 +188,7 @@ plot_proschan_counts <- function(segments, res, n_paths = CONFIG$proschan$n_path
     geom_ribbon(data = env, aes(x = t, ymin = lo, ymax = hi, fill = "Envelope"), alpha = 0.6) +
     geom_line(data = fit, aes(x = t, y = Lambda, color = "Fitted"), linewidth = 0.8) +
     geom_step(data = obs, aes(x = t, y = N, color = "Observed"), linewidth = 0.7) +
-    facet_wrap(~ label, scales = "free", ncol = 4, labeller = label_parsed) +
+    facet_wrap(~ label, scales = "free", ncol = 5) +
     scale_fill_manual(
       values = c("Envelope" = "grey80"),
       labels = c("Envelope" = sprintf("Pointwise %g%% envelope (%d simulated paths)",
@@ -274,7 +272,7 @@ run_proschan <- function(save_figs = TRUE, output_dir = "report/figures") {
   p_fractiles <- plot_proschan_fractiles(segments, res)
   p_intensities <- plot_proschan_intensities(segments, res)
   if (save_figs) {
-    save_report_fig(file.path(output_dir, "fig13_proschan_ajustement.png"), p_counts, 1.00, 4.6)
+    save_report_fig(file.path(output_dir, "fig13_proschan_ajustement.png"), p_counts, 1.00, 3.3)
     save_report_fig(file.path(output_dir, "fig14_proschan_fractiles.png"), p_fractiles, 0.90, 2.1)
     save_report_fig(file.path(output_dir, "fig15_proschan_intensites.png"), p_intensities, 0.66, 2.8)
     cat("Figures saved in:", normalizePath(output_dir), "\n")
