@@ -1,389 +1,137 @@
-# Illustrations des différents modes
-# et vitesses de convergence du MLE pour processus de Weibull
-# (cf Cocozza-Thivent, prop 3.7, 3.11 et 3.12)
+# Convergences du MLE (CT97, prop. 3.7, 3.11 et 3.12) : figures 0 à 5
+source("src/config.R")
+source("src/power_law.R")
 
-suppressPackageStartupMessages({
-  library(ggplot2)
-  library(patchwork)
-})
-
-# Glue config
-if (!exists("CONFIG") || !exists("mle_power_law")) {
-  src_dir <- if (file.exists("src/power_law.R")) {
-    "src"
-  } else if (file.exists("power_law.R")) {
-    "."
-  } else {
-    file.path(rprojroot::find_rstudio_root_file(), "src")
-  }
-  if (!exists("CONFIG")) source(file.path(src_dir, "config.R"))
-  if (!exists("mle_power_law")) source(file.path(src_dir, "power_law.R"))
+# Fig. 0 : intensité et moyenne cumulée du modèle -------------------------------
+betas <- c(0.5, 1, 1.5, 2, 3)
+model <- expand.grid(t = seq(0.005, 2.5, length.out = 500), beta = betas)
+plot_model <- function(y, title, ylab) {
+  ggplot(model, aes(t, {{ y }}, color = factor(beta))) +
+    geom_line(linewidth = 0.9) +
+    coord_cartesian(ylim = c(0, 6)) +
+    labs(title = title, x = expression(t / alpha), y = ylab, color = expression(beta))
 }
+p <- plot_model(beta * t^(beta - 1), expression(lambda(t)),
+                title = expression("Intensity " ~ lambda(t) == frac(beta, alpha) ~ (t / alpha)^{beta - 1})) +
+  plot_model(t^beta, expression(Lambda(t)),
+             title = expression("Cumulative mean " ~ Lambda(t) == (t / alpha)^beta)) +
+  plot_layout(guides = "collect") & theme(legend.position = "bottom")
+save_fig("fig00_plp_model.png", p, 0.80, 2.0)
 
-# 2. Fig 1 : convergence ps (Proposition 3.7)
-
-#' Simule le comportement du MLE le long d'un même path quand t croît
-#'
-#' Proposition 3.7 : Lorsque t -> +∞, alpha_hat(t) -> alpha et beta_hat(t) -> beta p.s.
-#'
-#' @param alpha_true Vraie valeur de alpha
-#' @param beta_true  Vraie valeur de beta
-#' @param T_max      Horizon maximal pour le path
-#' @param n_points   Nombre de points d'évaluation temporelle
-#' @param seed       Graine aléatoire
-#' @return data.frame contenant t, n, beta_hat, alpha_hat
-sim_trajectory_as_convergence <- function(alpha_true, beta_true, T_max,
-                                          n_points = CONFIG$mle$as_n_points, seed = NULL) {
-  if (!is.null(seed)) set.seed(seed)
-  
-  w_all <- sim_power_law_process(alpha_true, beta_true, T_max)
-  while (length(w_all) < CONFIG$mle$as_min_events) {
-    w_all <- sim_power_law_process(alpha_true, beta_true, T_max)
-  }
-  
-  t_min <- max(w_all[3], T_max * 0.01)
-  t_grid <- seq(t_min, T_max, length.out = n_points)
-  
-  res <- vector("list", length(t_grid))
-  for (k in seq_along(t_grid)) {
-    t_curr <- t_grid[k]
-    w_sub <- w_all[w_all <= t_curr]
-    est <- mle_power_law(w_sub, t_curr)
-    res[[k]] <- data.frame(
-      t = t_curr,
-      n = est$n,
-      beta_hat = est$beta_hat,
-      beta_tilde = est$beta_tilde,
-      alpha_hat = est$alpha_hat
-    )
-  }
-  
-  do.call(rbind, res)
-}
-
-# Génère le graphique de convergence p-sûrement pour plusieurs trajectoires
-plot_as_convergence <- function(alpha_true = CONFIG$model$alpha_true,
-                                beta_true = CONFIG$model$beta_true,
-                                T_max = CONFIG$mle$as_T_max,
-                                n_traj = CONFIG$mle$as_n_traj) {
-  traj_list <- vector("list", n_traj)
-  for (i in seq_len(n_traj)) {
-    df_i <- sim_trajectory_as_convergence(alpha_true, beta_true, T_max, seed = CONFIG$mle$as_seed_base + i)
-    df_i$traj_id <- paste0("Trajectory ", i)
-    traj_list[[i]] <- df_i
-  }
-  df_traj <- do.call(rbind, traj_list)
-  
-  theme_clean <- theme_report()
-  
-  p_beta <- ggplot(df_traj, aes(x = t, y = beta_hat, color = traj_id)) +
+# Fig. 1 : convergence p.s. le long de trajectoires (prop. 3.7) -----------------
+paths <- do.call(rbind, lapply(seq_len(CONFIG$mle$path_n), function(i) {
+  set.seed(CONFIG$mle$path_seed + i)
+  times <- sim_power_law_process(ALPHA, BETA, CONFIG$mle$path_T)
+  horizon <- seq(max(times[3], CONFIG$mle$path_T / 100), CONFIG$mle$path_T, length.out = 400)
+  est <- sapply(horizon, function(t) unlist(mle_power_law(times[times <= t], t)))
+  data.frame(path = paste("Trajectory", i), horizon, t(est))
+}))
+plot_paths <- function(estimate, truth, symbol) {
+  ggplot(paths, aes(horizon, {{ estimate }}, color = path)) +
     geom_line(alpha = 0.85, linewidth = 0.7) +
-    geom_hline(yintercept = beta_true, linetype = "dashed", color = "black", linewidth = 0.8) +
-    labs(
-      title = expression("Almost sure convergence of " ~ hat(beta)(t)),
-      x = "Observation horizon t",
-      y = expression(hat(beta)(t)),
-      color = "Trajectory"
-    ) +
+    geom_hline(yintercept = truth, linetype = "dashed", linewidth = 0.8) +
     scale_color_manual(values = unname(PAL[c("data", "alt", "other")])) +
-    theme_clean
-  
-  p_alpha <- ggplot(df_traj, aes(x = t, y = alpha_hat, color = traj_id)) +
-    geom_line(alpha = 0.85, linewidth = 0.7) +
-    geom_hline(yintercept = alpha_true, linetype = "dashed", color = "black", linewidth = 0.8) +
-    labs(
-      title = expression("Almost sure convergence of " ~ hat(alpha)(t)),
-      x = "Observation horizon t",
-      y = expression(hat(alpha)(t)),
-      color = "Trajectory"
-    ) +
-    scale_color_manual(values = unname(PAL[c("data", "alt", "other")])) +
-    theme_clean
-  
-  p_combined <- p_beta / p_alpha + plot_layout(guides = "collect") & theme(legend.position = "bottom")
-  return(p_combined)
+    labs(title = bquote("Almost sure convergence of " ~ hat(.(symbol))(t)),
+         x = "Observation horizon t", y = bquote(hat(.(symbol))(t)), color = "Trajectory")
 }
+p <- plot_paths(beta_hat, BETA, quote(beta)) / plot_paths(alpha_hat, ALPHA, quote(alpha)) +
+  plot_layout(guides = "collect") & theme(legend.position = "bottom")
+save_fig("fig01_convergence_ps.png", p, 0.75, 2.8)
 
-# 3. Monte Carlo pour l'asymptotique (Prop. 3.11 et 3.12)
+# Monte-Carlo : M estimations par horizon T -------------------------------------
+set.seed(CONFIG$mle$seed)
+mc <- do.call(rbind, lapply(CONFIG$mle$T_values, function(T_end) {
+  est <- replicate(CONFIG$mle$M, {
+    times <- sim_at_least(2, function() sim_power_law_process(ALPHA, BETA, T_end))
+    unlist(mle_power_law(times, T_end))
+  })
+  data.frame(T_end, label = sprintf("T = %g (E[N] ~ %.0f)", T_end, (T_end / ALPHA)^BETA), t(est))
+}))
+mc <- transform(mc,
+  label = factor(label, levels = unique(label)),
+  z_beta = sqrt(n) * (beta_hat / BETA - 1),
+  y_beta = sqrt(n) * (BETA / beta_hat - 1),
+  z_alpha = sqrt(n) / log(T_end) * (alpha_hat / ALPHA - 1),
+  z_alpha_log = sqrt(n) / log(T_end) * log(alpha_hat / ALPHA),
+  z_alpha_naive = sqrt(n) * (alpha_hat / ALPHA - 1)
+)
 
-#' Lance une simulation Monte-Carlo sur plusieurs horizons T
-#' 
-#' @param alpha_true Vrai alpha (défaut : CONFIG$model)
-#' @param beta_true  Vrai beta (défaut : CONFIG$model)
-#' @param T_values   Horizons T testés
-#' @param M          Nombre de réplications par horizon
-#' @param min_n      Nombre minimal d'événements par trajectoire
-#' @param seed       Graine aléatoire
-#' @return data.frame structuré
-monte_carlo_mle <- function(alpha_true = CONFIG$model$alpha_true,
-                            beta_true = CONFIG$model$beta_true,
-                            T_values = CONFIG$mle$T_values,
-                            M = CONFIG$mle$M, min_n = CONFIG$mle$min_n,
-                            seed = CONFIG$mle$seed) {
-  set.seed(seed)
-  
-  records <- vector("list", length(T_values) * M)
-  idx <- 1
-  
-  for (T_curr in T_values) {
-    mean_N <- (T_curr / alpha_true)^beta_true
-    log_T <- log(T_curr)
-    
-    for (m in seq_len(M)) {
-      w <- sim_power_law_process(alpha_true, beta_true, T_curr)
-      while (length(w) < min_n) {
-        w <- sim_power_law_process(alpha_true, beta_true, T_curr)
-      }
-      
-      est <- mle_power_law(w, T_curr)
-      n <- est$n
-      sqrt_n <- sqrt(n)
-      
-      z_beta <- sqrt_n * (est$beta_hat / beta_true - 1)
-      y_beta <- sqrt_n * (beta_true / est$beta_hat - 1)
-      
-      z_alpha <- (sqrt_n / log_T) * (est$alpha_hat / alpha_true - 1)
-      z_alpha_log <- (sqrt_n / log_T) * log(est$alpha_hat / alpha_true)
-      z_alpha_naive <- sqrt_n * (est$alpha_hat / alpha_true - 1)
-      
-      records[[idx]] <- list(
-        T_val = T_curr,
-        mean_N = round(mean_N, 1),
-        T_label = paste0("T = ", T_curr, " (E[N] ~ ", round(mean_N), ")"),
-        n = n,
-        beta_hat = est$beta_hat,
-        beta_tilde = est$beta_tilde,
-        alpha_hat = est$alpha_hat,
-        z_beta = z_beta,
-        y_beta = y_beta,
-        z_alpha = z_alpha,
-        z_alpha_log = z_alpha_log,
-        z_alpha_naive = z_alpha_naive
-      )
-      idx <- idx + 1
-    }
-  }
-  
-  df_res <- do.call(rbind.data.frame, records)
-  df_res$T_label <- factor(df_res$T_label, levels = unique(df_res$T_label))
-  return(df_res)
-}
-
-# 4. Fig 2 : normalité nsymptotique (Proposition 3.11 & 3.12)
-
-#' Graphique de normalité asymptotique pour beta_hat
-plot_normality_beta <- function(mc_df) {
-  theme_clean <- theme_report()
-  
-  p_hist <- ggplot(mc_df, aes(x = z_beta)) +
-    geom_histogram(aes(y = after_stat(density)), bins = 35, fill = PAL[["data"]], color = "white", alpha = 0.65) +
-    stat_function(fun = dnorm, args = list(mean = 0, sd = 1), color = PAL[["ref"]], linewidth = 0.9) +
-    facet_wrap(~ T_label, scales = "free_y", nrow = 2) +
+# Fig. 2 et 3 : normalité asymptotique (prop. 3.11 et 3.12) ---------------------
+plot_density <- function(z, title, xlab) {
+  ggplot(mc, aes({{ z }})) +
+    geom_histogram(aes(y = after_stat(density)), bins = 35, fill = PAL["data"],
+                   color = "white", alpha = 0.65) +
+    stat_function(fun = dnorm, linewidth = 0.9) +
+    facet_wrap(~ label, scales = "free_y", nrow = 2) +
     xlim(-4, 4) +
-    labs(
-      title = expression("Empirical density of " ~ Z[beta] == sqrt(N(t)) * (frac(hat(beta), beta) - 1)),
-      x = expression(Z[beta]),
-      y = "Density"
-    ) +
-    theme_clean
-  
-  p_qq <- ggplot(mc_df, aes(sample = z_beta)) +
-    stat_qq(color = PAL[["data"]], alpha = 0.35, size = 0.8) +
-    stat_qq_line(color = PAL[["ref"]], linewidth = 0.8) +
-    facet_wrap(~ T_label, nrow = 2) +
-    labs(
-      title = expression("Gaussian QQ-plot of " ~ Z[beta]),
-      x = "Theoretical quantiles N(0, 1)",
-      y = "Empirical quantiles"
-    ) +
-    theme_clean
-  
-  p_combined <- p_hist / p_qq
-  return(p_combined)
+    labs(title = title, x = xlab, y = "Density")
 }
+p_qq <- ggplot(mc, aes(sample = z_beta)) +
+  stat_qq(color = PAL["data"], alpha = 0.35, size = 0.8) +
+  stat_qq_line(linewidth = 0.8) +
+  facet_wrap(~ label, nrow = 2) +
+  labs(title = expression("Gaussian QQ-plot of " ~ Z[beta]),
+       x = "Theoretical quantiles N(0, 1)", y = "Empirical quantiles")
+p <- plot_density(
+  z_beta, xlab = expression(Z[beta]),
+  title = expression("Empirical density of " ~ Z[beta] == sqrt(N(t)) * (frac(hat(beta), beta) - 1))
+) / p_qq
+save_fig("fig02_normalite_beta.png", p, 0.80, 3.7)
 
-#' Graphique de normalité asymptotique pour alpha_hat et effet du facteur log(T)
-plot_normality_alpha <- function(mc_df) {
-  theme_clean <- theme_report()
-  
-  p_hist_log <- ggplot(mc_df, aes(x = z_alpha)) +
-    geom_histogram(aes(y = after_stat(density)), bins = 35, fill = PAL[["data"]], color = "white", alpha = 0.65) +
-    stat_function(fun = dnorm, args = list(mean = 0, sd = 1), color = PAL[["ref"]], linewidth = 0.9) +
-    facet_wrap(~ T_label, scales = "free_y", nrow = 2) +
-    xlim(-4, 4) +
-    labs(
-      title = expression("Empirical density of " ~ Z[alpha] == frac(sqrt(N(t)), log(t)) * (frac(hat(alpha), alpha) - 1)),
-      x = expression(Z[alpha]),
-      y = "Density"
-    ) +
-    theme_clean
-  
-  var_stats <- aggregate(
-    cbind(var_correct = mc_df$z_alpha, var_naive = mc_df$z_alpha_naive),
-    by = list(T_val = mc_df$T_val, mean_N = mc_df$mean_N),
-    FUN = var
-  )
-  
-  p_var <- ggplot(var_stats, aes(x = T_val)) +
-    geom_line(aes(y = var_correct, color = "With log(T) divisor"), linewidth = 1) +
-    geom_point(aes(y = var_correct, color = "With log(T) divisor"), size = 3) +
-    geom_line(aes(y = var_naive, color = "Without log(T) divisor"), linewidth = 1, linetype = "dashed") +
-    geom_point(aes(y = var_naive, color = "Without log(T) divisor"), size = 3) +
-    geom_hline(yintercept = 1, linetype = "dotted", color = "black", linewidth = 0.7) +
-    scale_color_manual(values = c("With log(T) divisor" = PAL[["good"]],
-                                  "Without log(T) divisor" = PAL[["bad"]])) +
-    labs(
-      title = "Empirical variance vs observation horizon T",
-      x = "Observation horizon T",
-      y = "Empirical variance",
-      color = "Normalisation"
-    ) +
-    theme_clean +
-    theme(legend.position = "bottom")
-  
-  p_combined <- p_hist_log / p_var
-  return(p_combined)
-}
+variances <- aggregate(cbind(z_alpha, z_alpha_naive) ~ T_end, mc, var)
+variances <- data.frame(
+  T_end = variances$T_end, variance = c(variances$z_alpha, variances$z_alpha_naive),
+  norm = rep(c("With log(T) divisor", "Without log(T) divisor"), each = nrow(variances))
+)
+p_var <- ggplot(variances, aes(T_end, variance, color = norm, linetype = norm)) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 3) +
+  geom_hline(yintercept = 1, linetype = "dotted", linewidth = 0.7) +
+  scale_color_manual(values = unname(PAL[c("good", "bad")])) +
+  labs(title = "Empirical variance vs observation horizon T", x = "Observation horizon T",
+       y = "Empirical variance", color = "Normalisation", linetype = "Normalisation")
+p <- plot_density(
+  z_alpha, xlab = expression(Z[alpha]),
+  title = expression("Empirical density of " ~ Z[alpha] == frac(sqrt(N(t)), log(t)) * (frac(hat(alpha), alpha) - 1))
+) / p_var
+save_fig("fig03_normalite_alpha_vitesse_log.png", p, 0.80, 3.7)
 
-# 5. figure 3 : dégénérescence asymptotique conjointe (Prop 3.11 et 3.12)
-
-plot_joint_degeneracy <- function(mc_df) {
-  theme_clean <- theme_report() + theme(legend.position = "none")
-  
-  max_T_label <- levels(mc_df$T_label)[length(levels(mc_df$T_label))]
-  df_sub <- mc_df[mc_df$T_label == max_T_label, ]
-  
-  cor_neg <- cor(df_sub$z_alpha_log, df_sub$y_beta)
-  cor_pos <- cor(df_sub$z_alpha, df_sub$z_beta)
-  
-  # 1. Cas Prop 3.11 3.a : (X, -X)
-  p_neg <- ggplot(df_sub, aes(x = z_alpha_log, y = y_beta)) +
-    geom_point(alpha = 0.35, color = PAL[["data"]], size = 1.2) +
-    geom_abline(intercept = 0, slope = -1, color = "black", linewidth = 1, linetype = "solid") +
+# Fig. 4 : dégénérescence de la loi jointe (prop. 3.11) -------------------------
+mc_last <- mc[mc$T_end == max(mc$T_end), ]
+plot_joint <- function(x, y, slope, title, xlab, ylab) {
+  ggplot(mc_last, aes({{ x }}, {{ y }})) +
+    geom_point(alpha = 0.35, color = PAL["data"], size = 1.2) +
+    geom_abline(slope = slope, linewidth = 1) +
     xlim(-3.5, 3.5) + ylim(-3.5, 3.5) +
-    labs(
-      title = expression("Form (3.a): " ~ paste("(", Z[alpha]^log, ", ", Y[beta], ")")),
-      x = expression(Z[alpha]^log == frac(sqrt(N), log(T)) * log(hat(alpha)/alpha)),
-      y = expression(Y[beta] == sqrt(N) * (frac(beta, hat(beta)) - 1))
-    ) +
-    theme_clean
-  
-  # 2. Cas Prop 3.11 3.b : (X, X)
-  p_pos <- ggplot(df_sub, aes(x = z_alpha, y = z_beta)) +
-    geom_point(alpha = 0.35, color = PAL[["data"]], size = 1.2) +
-    geom_abline(intercept = 0, slope = 1, color = "black", linewidth = 1, linetype = "solid") +
-    xlim(-3.5, 3.5) + ylim(-3.5, 3.5) +
-    labs(
-      title = expression("Form (3.b): " ~ paste("(", Z[alpha], ", ", Z[beta], ")")),
-      x = expression(Z[alpha] == frac(sqrt(N), log(T)) * (frac(hat(alpha), alpha) - 1)),
-      y = expression(Z[beta] == sqrt(N) * (frac(hat(beta), beta) - 1))
-    ) +
-    theme_clean
-  
-  p_combined <- p_neg + p_pos
-  
-  return(p_combined)
+    labs(title = title, x = xlab, y = ylab)
 }
+p <- plot_joint(
+  z_alpha_log, y_beta, -1,
+  expression("Form (3.a): " ~ paste("(", Z[alpha]^log, ", ", Y[beta], ")")),
+  expression(Z[alpha]^log == frac(sqrt(N), log(T)) * log(hat(alpha)/alpha)),
+  expression(Y[beta] == sqrt(N) * (frac(beta, hat(beta)) - 1))
+) + plot_joint(
+  z_alpha, z_beta, 1,
+  expression("Form (3.b): " ~ paste("(", Z[alpha], ", ", Z[beta], ")")),
+  expression(Z[alpha] == frac(sqrt(N), log(T)) * (frac(hat(alpha), alpha) - 1)),
+  expression(Z[beta] == sqrt(N) * (frac(hat(beta), beta) - 1))
+)
+save_fig("fig04_degenerescence_conjointe.png", p, 0.80, 2.4)
 
-# 6. fig 4 : Biais à taille finie de beta_hat vs beta_tilde
-
-plot_finite_sample_bias <- function(mc_df, beta_true = CONFIG$model$beta_true) {
-  theme_clean <- theme_report()
-  
-  bias_summary <- aggregate(
-    cbind(
-      mean_beta_hat = mc_df$beta_hat,
-      mean_beta_tilde = mc_df$beta_tilde,
-      mean_N = mc_df$n
-    ),
-    by = list(T_val = mc_df$T_val, T_label = mc_df$T_label),
-    FUN = function(x) mean(x, na.rm = TRUE)
-  )
-  
-  bias_summary$bias_hat <- (bias_summary$mean_beta_hat - beta_true) / beta_true
-  bias_summary$bias_tilde <- (bias_summary$mean_beta_tilde - beta_true) / beta_true
-  bias_summary$theo_bias_hat <- 1 / (bias_summary$mean_N - 1)
-  
-  p_bias <- ggplot(bias_summary, aes(x = mean_N)) +
-    geom_line(aes(y = bias_hat * 100, color = "hat"), linewidth = 1) +
-    geom_point(aes(y = bias_hat * 100, color = "hat"), size = 3) +
-    geom_line(aes(y = theo_bias_hat * 100, color = "theo"), linetype = "dotted", linewidth = 1) +
-    geom_line(aes(y = bias_tilde * 100, color = "tilde"), linewidth = 1) +
-    geom_point(aes(y = bias_tilde * 100, color = "tilde"), size = 3) +
-    geom_hline(yintercept = 0, linetype = "dashed", color = "black") +
-    scale_color_manual(values = c(
-      "hat" = PAL[["bad"]],
-      "theo" = PAL[["ref"]],
-      "tilde" = PAL[["good"]]
-    ), labels = c(
-      "hat" = expression("Raw MLE " ~ hat(beta)),
-      "theo" = "Theoretical curve 1 / (n - 1)",
-      "tilde" = expression("Unbiased estimator " ~ tilde(beta))
-    )) +
-    labs(
-      x = expression("Mean number of observed events " ~ E(N(T))),
-      y = "Mean relative bias (%)",
-      color = "Estimator"
-    ) +
-    theme_clean
-  
-  return(p_bias)
-}
-
-run_all_illustrations <- function(save_figs = TRUE, output_dir = "report/figures") {
-  cat("Illustrations of MLE convergence\n")
-  
-  if (save_figs && !dir.exists(output_dir)) {
-    dir.create(output_dir, recursive = TRUE)
-  }
-  
-  alpha_true <- CONFIG$model$alpha_true
-  beta_true <- CONFIG$model$beta_true
-  
-  p_as <- plot_as_convergence(alpha_true = alpha_true, beta_true = beta_true)
-  if (save_figs) {
-    save_report_fig(file.path(output_dir, "fig01_convergence_ps.png"), p_as, 0.75, 2.8)
-  }
-  
-  mc_data <- monte_carlo_mle(alpha_true = alpha_true, beta_true = beta_true)
-  
-  p_beta_norm <- plot_normality_beta(mc_data)
-  if (save_figs) {
-    save_report_fig(file.path(output_dir, "fig02_normalite_beta.png"), p_beta_norm, 0.80, 3.7)
-  }
-  
-  p_alpha_norm <- plot_normality_alpha(mc_data)
-  if (save_figs) {
-    save_report_fig(file.path(output_dir, "fig03_normalite_alpha_vitesse_log.png"), p_alpha_norm, 0.80, 3.7)
-  }
-  
-  p_joint <- plot_joint_degeneracy(mc_data)
-  if (save_figs) {
-    save_report_fig(file.path(output_dir, "fig04_degenerescence_conjointe.png"), p_joint, 0.80, 2.4)
-  }
-  
-  p_bias <- plot_finite_sample_bias(mc_data, beta_true = beta_true)
-  if (save_figs) {
-    save_report_fig(file.path(output_dir, "fig05_biais_beta_taille_finie.png"), p_bias, 0.70, 2.1)
-  }
-  
-  if (save_figs) {
-    cat("Figures saved to:", normalizePath(output_dir), "\n")
-  }
-  
-  invisible(list(
-    mc_data = mc_data,
-    plots = list(
-      p_as = p_as,
-      p_beta_norm = p_beta_norm,
-      p_alpha_norm = p_alpha_norm,
-      p_joint = p_joint,
-      p_bias = p_bias
-    )
-  ))
-}
-
-# pour CLI
-if (sys.nframe() == 0) {
-  run_all_illustrations(save_figs = TRUE)
-}
+# Fig. 5 : biais de beta_hat à taille finie -------------------------------------
+bias <- aggregate(cbind(n, beta_hat, beta_tilde) ~ T_end, mc, mean)
+bias <- data.frame(
+  n = bias$n, estimator = rep(c("hat", "theo", "tilde"), each = nrow(bias)),
+  percent = 100 * c(bias$beta_hat / BETA - 1, 1 / (bias$n - 1), bias$beta_tilde / BETA - 1)
+)
+labels <- c(expression("Raw MLE " ~ hat(beta)), "Theoretical curve 1 / (n - 1)",
+            expression("Unbiased estimator " ~ tilde(beta)))
+p <- ggplot(bias, aes(n, percent, color = estimator, linetype = estimator)) +
+  geom_line(linewidth = 1) +
+  geom_point(data = subset(bias, estimator != "theo"), size = 3) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  scale_linetype_manual(values = c("solid", "dotted", "solid"), labels = labels) +
+  scale_color_manual(values = unname(PAL[c("bad", "ref", "good")]), labels = labels) +
+  labs(x = expression("Mean number of observed events " ~ E(N(T))),
+       y = "Mean relative bias (%)", color = "Estimator", linetype = "Estimator")
+save_fig("fig05_biais_beta_taille_finie.png", p, 0.70, 2.1)
