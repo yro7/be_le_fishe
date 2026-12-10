@@ -189,6 +189,8 @@ plot_proschan_counts <- function(segments, res, n_paths = CONFIG$proschan$n_path
     geom_line(data = fit, aes(x = t, y = Lambda, color = "Fitted"), linewidth = 0.8) +
     geom_step(data = obs, aes(x = t, y = N, color = "Observed"), linewidth = 0.7) +
     facet_wrap(~ label, scales = "free", ncol = 5) +
+    scale_x_continuous(breaks = function(l) pretty(l, n = 3)) +
+    scale_y_continuous(breaks = function(l) pretty(l, n = 3)) +
     scale_fill_manual(
       values = c("Envelope" = "grey80"),
       labels = c("Envelope" = sprintf("Pointwise %g%% envelope (%d simulated paths)",
