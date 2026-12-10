@@ -147,11 +147,7 @@ plot_ci_comparison_beta <- function(ci_res) {
   df <- ci_res$summary
   level <- ci_res$level
   
-  theme_clean <- theme_bw(base_size = 11) +
-    theme(
-      plot.title = element_text(face = "bold", size = 12),
-      legend.position = "bottom"
-    )
+  theme_clean <- theme_report()
   
   # 1. Taux de couverture empirique
   p_cov <- ggplot(df, aes(x = mean_N)) +
@@ -160,8 +156,8 @@ plot_ci_comparison_beta <- function(ci_res) {
     geom_line(aes(y = coverage_beta_asymp * 100, color = "Asymptotic (Gaussian)"), linewidth = 1, linetype = "dashed") +
     geom_point(aes(y = coverage_beta_asymp * 100, color = "Asymptotic (Gaussian)"), size = 2.5) +
     geom_hline(yintercept = level * 100, linetype = "dotted", color = "black", linewidth = 0.8) +
-    scale_color_manual(values = c("Exact (chi-squared)" = "#31a354",
-                                  "Asymptotic (Gaussian)" = "firebrick")) +
+    scale_color_manual(values = c("Exact (chi-squared)" = PAL[["good"]],
+                                  "Asymptotic (Gaussian)" = PAL[["bad"]])) +
     ylim(75, 100) +
     labs(
       title = bquote("Empirical coverage rate for " ~ beta ~ " (nominal " * .(100 * level) * "%)"),
@@ -177,8 +173,8 @@ plot_ci_comparison_beta <- function(ci_res) {
     geom_point(aes(y = width_beta_exact, color = "Exact (chi-squared)"), size = 2.5) +
     geom_line(aes(y = width_beta_asymp, color = "Asymptotic (Gaussian)"), linewidth = 1, linetype = "dashed") +
     geom_point(aes(y = width_beta_asymp, color = "Asymptotic (Gaussian)"), size = 2.5) +
-    scale_color_manual(values = c("Exact (chi-squared)" = "#31a354",
-                                  "Asymptotic (Gaussian)" = "firebrick")) +
+    scale_color_manual(values = c("Exact (chi-squared)" = PAL[["good"]],
+                                  "Asymptotic (Gaussian)" = PAL[["bad"]])) +
     labs(
       title = expression("Mean width of the confidence interval for " ~ beta),
       x = expression("Mean number of events " ~ E(N(T))),
@@ -196,11 +192,7 @@ plot_ci_comparison_alpha <- function(ci_res) {
   df <- ci_res$summary
   level <- ci_res$level
   
-  theme_clean <- theme_bw(base_size = 11) +
-    theme(
-      plot.title = element_text(face = "bold", size = 12),
-      legend.position = "bottom"
-    )
+  theme_clean <- theme_report()
   
   # 1. Taux de couverture empirique
   p_cov <- ggplot(df, aes(x = mean_N)) +
@@ -209,8 +201,8 @@ plot_ci_comparison_alpha <- function(ci_res) {
     geom_line(aes(y = coverage_alpha_lin * 100, color = "Linear form"), linewidth = 1, linetype = "dashed") +
     geom_point(aes(y = coverage_alpha_lin * 100, color = "Linear form"), size = 2.5) +
     geom_hline(yintercept = level * 100, linetype = "dotted", color = "black", linewidth = 0.8) +
-    scale_color_manual(values = c("Log-exponential form" = "#2b8cbe",
-                                  "Linear form" = "#e6550d")) +
+    scale_color_manual(values = c("Log-exponential form" = PAL[["good"]],
+                                  "Linear form" = PAL[["bad"]])) +
     ylim(80, 100) +
     labs(
       title = bquote("Empirical coverage rate for " ~ alpha ~ " (nominal " * .(100 * level) * "%)"),
@@ -226,8 +218,8 @@ plot_ci_comparison_alpha <- function(ci_res) {
     geom_point(aes(y = width_alpha_log, color = "Log-exponential form"), size = 2.5) +
     geom_line(aes(y = width_alpha_lin, color = "Linear form"), linewidth = 1, linetype = "dashed") +
     geom_point(aes(y = width_alpha_lin, color = "Linear form"), size = 2.5) +
-    scale_color_manual(values = c("Log-exponential form" = "#2b8cbe",
-                                  "Linear form" = "#e6550d")) +
+    scale_color_manual(values = c("Log-exponential form" = PAL[["good"]],
+                                  "Linear form" = PAL[["bad"]])) +
     labs(
       title = expression("Mean width of the confidence interval for " ~ alpha),
       x = expression("Mean number of events " ~ E(N(T))),
@@ -253,18 +245,14 @@ plot_ci_segments_beta <- function(ci_res, T_target = CONFIG$ci$T_segments,
   n_shown <- nrow(df_sample)
   mean_N_shown <- round((df_sample$T_val[1] / ci_res$alpha_true)^beta_true)
   
-  theme_clean <- theme_bw(base_size = 11) +
-    theme(
-      plot.title = element_text(face = "bold", size = 11),
-      legend.position = "bottom"
-    )
+  theme_clean <- theme_report()
   
   # Segments Exacts
   p_exact <- ggplot(df_sample, aes(x = rep)) +
     geom_linerange(aes(ymin = be_low, ymax = be_up, color = be_cov), linewidth = 0.8) +
     geom_point(aes(y = beta_hat), size = 1.2, color = "grey20") +
     geom_hline(yintercept = beta_true, linetype = "dashed", color = "black", linewidth = 0.8) +
-    scale_color_manual(values = c("TRUE" = "#31a354", "FALSE" = "firebrick"),
+    scale_color_manual(values = c("TRUE" = PAL[["good"]], "FALSE" = PAL[["bad"]]),
                        labels = c("TRUE" = "Covered", "FALSE" = "Not covered")) +
     labs(
       title = bquote("Exact CIs (chi-squared) over " * .(n_shown) * " replications (" ~ E(N) ~ " ~ " * .(mean_N_shown) * ")"),
@@ -279,7 +267,7 @@ plot_ci_segments_beta <- function(ci_res, T_target = CONFIG$ci$T_segments,
     geom_linerange(aes(ymin = ba_low, ymax = ba_up, color = ba_cov), linewidth = 0.8) +
     geom_point(aes(y = beta_hat), size = 1.2, color = "grey20") +
     geom_hline(yintercept = beta_true, linetype = "dashed", color = "black", linewidth = 0.8) +
-    scale_color_manual(values = c("TRUE" = "#31a354", "FALSE" = "firebrick"),
+    scale_color_manual(values = c("TRUE" = PAL[["good"]], "FALSE" = PAL[["bad"]]),
                        labels = c("TRUE" = "Covered", "FALSE" = "Not covered")) +
     labs(
       title = bquote("Asymptotic CIs (Gaussian) over " * .(n_shown) * " replications (" ~ E(N) ~ " ~ " * .(mean_N_shown) * ")"),
@@ -289,7 +277,8 @@ plot_ci_segments_beta <- function(ci_res, T_target = CONFIG$ci$T_segments,
     ) +
     theme_clean
   
-  p_combined <- p_exact + p_asymp + plot_layout(guides = "collect") & theme(legend.position = "bottom")
+  p_combined <- p_exact + p_asymp + plot_layout(guides = "collect") &
+    theme(legend.position = "bottom", plot.title = element_text(size = rel(0.85)))
   return(p_combined)
 }
 
@@ -311,19 +300,19 @@ run_all_ci_validation <- function(save_figs = TRUE, output_dir = "report/figures
   cat("2. Comparing coverage and width for beta...\n")
   p_beta <- plot_ci_comparison_beta(ci_res)
   if (save_figs) {
-    ggsave(file.path(output_dir, "fig06_couverture_largeur_beta.png"), p_beta, width = 8.5, height = 7, dpi = 200)
+    save_report_fig(file.path(output_dir, "fig06_couverture_largeur_beta.png"), p_beta, 0.75, 2.9)
   }
   
   cat("3. Comparing coverage and width for alpha...\n")
   p_alpha <- plot_ci_comparison_alpha(ci_res)
   if (save_figs) {
-    ggsave(file.path(output_dir, "fig07_couverture_largeur_alpha.png"), p_alpha, width = 8.5, height = 7, dpi = 200)
+    save_report_fig(file.path(output_dir, "fig07_couverture_largeur_alpha.png"), p_alpha, 0.75, 2.9)
   }
   
   cat("4. Plotting CI segments for beta...\n")
   p_segments <- plot_ci_segments_beta(ci_res)
   if (save_figs) {
-    ggsave(file.path(output_dir, "fig08_segments_ic_beta.png"), p_segments, width = 9.5, height = 4.5, dpi = 200)
+    save_report_fig(file.path(output_dir, "fig08_segments_ic_beta.png"), p_segments, 0.95, 2.2)
   }
   
   cat("\nNumerical validation of the CIs completed successfully!\n")

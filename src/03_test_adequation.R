@@ -172,14 +172,7 @@ monte_carlo_gof_power <- function(mean_N_values = CONFIG$gof$mean_N_values,
 
 # 4. graphs
 
-theme_gof <- function() {
-  theme_bw(base_size = 11) +
-    theme(
-      plot.title = element_text(face = "bold", size = 12),
-      plot.subtitle = element_text(color = "grey30", size = 10),
-      legend.position = "bottom"
-    )
-}
+theme_gof <- function() theme_report()
 
 #' Niveau empirique (calibré vs naïf) et histogrammes des p-valeurs sous H0
 plot_gof_level <- function(level_res, mean_N_hist = CONFIG$gof$mean_N_hist) {
@@ -203,8 +196,8 @@ plot_gof_level <- function(level_res, mean_N_hist = CONFIG$gof$mean_N_hist) {
     geom_line(linewidth = 0.9) +
     geom_point(size = 2.3) +
     scale_x_log10() +
-    scale_color_manual(values = c("Calibrated (Lilliefors MC)" = "#31a354",
-                                  "Naive (Kolmogorov distribution)" = "firebrick")) +
+    scale_color_manual(values = c("Calibrated (Lilliefors MC)" = PAL[["good"]],
+                                  "Naive (Kolmogorov distribution)" = PAL[["bad"]])) +
     labs(
       title = paste0("Empirical level of the test under H0 (nominal ", 100 * risk, "%)"),
       subtitle = paste0("M = ", M, " replications per point; grey band: 95% Monte Carlo fluctuation"),
@@ -212,7 +205,8 @@ plot_gof_level <- function(level_res, mean_N_hist = CONFIG$gof$mean_N_hist) {
       y = "Rejection rate (%)",
       color = "Calibration", linetype = expression(beta), shape = expression(beta)
     ) +
-    theme_gof()
+    theme_gof() +
+    theme(legend.box = "vertical", legend.spacing.y = unit(0, "pt"))
 
   df_p <- level_res$pvalues[level_res$pvalues$mean_N == mean_N_hist, ]
   p_hist <- ggplot(df_p, aes(x = p_value, fill = method)) +
@@ -220,8 +214,8 @@ plot_gof_level <- function(level_res, mean_N_hist = CONFIG$gof$mean_N_hist) {
                    color = "white", boundary = 0) +
     geom_hline(yintercept = 1, linetype = "dashed") +
     facet_wrap(~ method) +
-    scale_fill_manual(values = c("Calibrated (Lilliefors MC)" = "#31a354",
-                                 "Naive (Kolmogorov distribution)" = "firebrick"), guide = "none") +
+    scale_fill_manual(values = c("Calibrated (Lilliefors MC)" = PAL[["good"]],
+                                 "Naive (Kolmogorov distribution)" = PAL[["bad"]]), guide = "none") +
     labs(
       title = paste0("Distribution of p-values under H0 (E[N(T)] = ", mean_N_hist,
                      ", all beta pooled)"),
@@ -244,8 +238,6 @@ plot_gof_power <- function(power_res) {
     scale_x_log10() +
     ylim(0, 100) +
     labs(
-      title = paste0("Empirical power of the calibrated test (level ", 100 * risk, "%)"),
-      subtitle = paste0("M = ", power_res$M, " replications per point"),
       x = expression("Mean number of observed events " ~ bar(n) ~ " (log scale)"),
       y = "Rejection rate (%)",
       color = "Parameter"
@@ -286,7 +278,7 @@ plot_gof_fractile <- function(w, T_end = NULL, title = NULL, B = CONFIG$gof$B,
     geom_point(aes(y = obs), size = 1.8) +
     labs(
       title = title,
-      subtitle = sprintf("n = %d ; beta_hat = %.3f ; D = %.3f ; p-value = %.3f",
+      subtitle = sprintf("n = %d ; beta_hat = %.3f\nD = %.3f ; p-value = %.3f",
                          m, res$beta_hat, res$D, res$p_value),
       x = "Theoretical quantile Exp(1)",
       y = expression(hat(beta) %*% Y[(i)])
@@ -324,20 +316,20 @@ run_all_gof_validation <- function(save_figs = TRUE, output_dir = "report/figure
   level_res <- monte_carlo_gof_level(M = M_level, B = B)
   p_level <- plot_gof_level(level_res)
   if (save_figs) {
-    ggsave(file.path(output_dir, "fig09_niveau_test_adequation.png"), p_level, width = 9, height = 8, dpi = 200)
+    save_report_fig(file.path(output_dir, "fig09_niveau_test_adequation.png"), p_level, 0.75, 3.3)
   }
 
   cat("2. Power against the alternatives (M =", M_power, "replications per point)...\n")
   power_res <- monte_carlo_gof_power(M = M_power, B = B)
   p_power <- plot_gof_power(power_res)
   if (save_figs) {
-    ggsave(file.path(output_dir, "fig10_puissance_test_adequation.png"), p_power, width = 11, height = 4.5, dpi = 200)
+    save_report_fig(file.path(output_dir, "fig10_puissance_test_adequation.png"), p_power, 0.90, 2.2)
   }
 
   cat("3. Illustrative fractile diagrams...\n")
   p_examples <- plot_gof_examples()
   if (save_figs) {
-    ggsave(file.path(output_dir, "fig11_fractiles_exemples.png"), p_examples, width = 12, height = 4.5, dpi = 200)
+    save_report_fig(file.path(output_dir, "fig11_fractiles_exemples.png"), p_examples, 0.90, 2.1)
   }
 
   cat("\nNumerical validation of the goodness-of-fit test completed successfully!\n")

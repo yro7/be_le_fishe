@@ -67,3 +67,38 @@ CONFIG <- list(
     n_paths  = 2000    # trajectoires simulées pour l'enveloppe de la fig. 13
   )
 )
+
+# ------------------------------------------------------------------------------
+# Figures : thème, palette et export communs (aspect uniforme dans le rapport)
+# ------------------------------------------------------------------------------
+# Chaque figure est enregistrée à sa taille finale dans le PDF divisée par FIG_SCALE :
+# une police de 11 pt dans R s'affiche donc à la même taille (~8 pt) dans toutes les figures.
+# width_frac doit être égal à la largeur de \includegraphics (en fraction de \textwidth).
+TEXTWIDTH_IN <- 6.38  # \textwidth du rapport (A4, marges de 2,4 cm)
+FIG_SCALE    <- 0.75
+
+# Palette : vert = méthode retenue (exacte, calibrée, sans biais), rouge = méthode naïve
+# ou asymptotique, noir = référence théorique, bleu/orange/violet = catégories neutres.
+PAL <- c(good = "#31a354", bad = "firebrick", ref = "black",
+         data = "#3182bd", alt = "#e6550d", other = "#756bb1")
+
+theme_report <- function(base_size = 11) {
+  theme_bw(base_size = base_size) +
+    theme(
+      plot.title = element_text(size = rel(1), face = "plain"),
+      plot.subtitle = element_text(size = rel(0.85), colour = "grey30"),
+      strip.background = element_rect(fill = "grey92", colour = NA),
+      strip.text = element_text(size = rel(0.85), face = "plain"),
+      legend.position = "bottom",
+      legend.margin = margin(0, 0, 0, 0),
+      legend.box.spacing = unit(4, "pt"),
+      plot.margin = margin(4, 6, 4, 4)
+    )
+}
+
+#' @param width_frac Largeur finale en fraction de \textwidth (= \includegraphics)
+#' @param height_in  Hauteur finale dans le PDF, en pouces
+save_report_fig <- function(path, plot, width_frac, height_in) {
+  ggsave(path, plot, width = width_frac * TEXTWIDTH_IN / FIG_SCALE,
+         height = height_in / FIG_SCALE, dpi = 300)
+}

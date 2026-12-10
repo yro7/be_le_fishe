@@ -57,7 +57,7 @@ p_Lambda <- ggplot(df_model, aes(t, Lambda, color = beta)) +
 
 p_model <- (p_lambda | p_Lambda) + plot_layout(guides = "collect") &
   theme(legend.position = "bottom")
-ggsave("report/figures/fig00_plp_model.png", p_model, width = 10, height = 4.2, dpi = 250)
+save_report_fig("report/figures/fig00_plp_model.png", p_model, 0.80, 2.0)
 
 # ------------------------------------------------------------------------------
 # 1-4. Execute simulation studies and Proschan empirical analysis

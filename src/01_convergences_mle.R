@@ -74,12 +74,7 @@ plot_as_convergence <- function(alpha_true = CONFIG$model$alpha_true,
   }
   df_traj <- do.call(rbind, traj_list)
   
-  theme_clean <- theme_bw(base_size = 11) +
-    theme(
-      plot.title = element_text(face = "bold", size = 12),
-      plot.subtitle = element_text(color = "grey30", size = 10),
-      legend.position = "bottom"
-    )
+  theme_clean <- theme_report()
   
   p_beta <- ggplot(df_traj, aes(x = t, y = beta_hat, color = traj_id)) +
     geom_line(alpha = 0.85, linewidth = 0.7) +
@@ -90,6 +85,7 @@ plot_as_convergence <- function(alpha_true = CONFIG$model$alpha_true,
       y = expression(hat(beta)(t)),
       color = "Trajectory"
     ) +
+    scale_color_manual(values = unname(PAL[c("data", "alt", "other")])) +
     theme_clean
   
   p_alpha <- ggplot(df_traj, aes(x = t, y = alpha_hat, color = traj_id)) +
@@ -101,6 +97,7 @@ plot_as_convergence <- function(alpha_true = CONFIG$model$alpha_true,
       y = expression(hat(alpha)(t)),
       color = "Trajectory"
     ) +
+    scale_color_manual(values = unname(PAL[c("data", "alt", "other")])) +
     theme_clean
   
   p_combined <- p_beta / p_alpha + plot_layout(guides = "collect") & theme(legend.position = "bottom")
@@ -176,17 +173,11 @@ monte_carlo_mle <- function(alpha_true = CONFIG$model$alpha_true,
 
 #' Graphique de normalité asymptotique pour beta_hat
 plot_normality_beta <- function(mc_df) {
-  theme_clean <- theme_bw(base_size = 11) +
-    theme(
-      plot.title = element_text(face = "bold", size = 12),
-      plot.subtitle = element_text(color = "grey30", size = 10),
-      strip.background = element_rect(fill = "grey92", color = NA),
-      strip.text = element_text(face = "bold")
-    )
+  theme_clean <- theme_report()
   
   p_hist <- ggplot(mc_df, aes(x = z_beta)) +
-    geom_histogram(aes(y = after_stat(density)), bins = 35, fill = "#3182bd", color = "white", alpha = 0.65) +
-    stat_function(fun = dnorm, args = list(mean = 0, sd = 1), color = "red3", linewidth = 0.9) +
+    geom_histogram(aes(y = after_stat(density)), bins = 35, fill = PAL[["data"]], color = "white", alpha = 0.65) +
+    stat_function(fun = dnorm, args = list(mean = 0, sd = 1), color = PAL[["ref"]], linewidth = 0.9) +
     facet_wrap(~ T_label, scales = "free_y", nrow = 2) +
     xlim(-4, 4) +
     labs(
@@ -197,8 +188,8 @@ plot_normality_beta <- function(mc_df) {
     theme_clean
   
   p_qq <- ggplot(mc_df, aes(sample = z_beta)) +
-    stat_qq(color = "#3182bd", alpha = 0.35, size = 0.8) +
-    stat_qq_line(color = "red3", linewidth = 0.8) +
+    stat_qq(color = PAL[["data"]], alpha = 0.35, size = 0.8) +
+    stat_qq_line(color = PAL[["ref"]], linewidth = 0.8) +
     facet_wrap(~ T_label, nrow = 2) +
     labs(
       title = expression("Gaussian QQ-plot of " ~ Z[beta]),
@@ -213,17 +204,11 @@ plot_normality_beta <- function(mc_df) {
 
 #' Graphique de normalité asymptotique pour alpha_hat et effet du facteur log(T)
 plot_normality_alpha <- function(mc_df) {
-  theme_clean <- theme_bw(base_size = 11) +
-    theme(
-      plot.title = element_text(face = "bold", size = 12),
-      plot.subtitle = element_text(color = "grey30", size = 10),
-      strip.background = element_rect(fill = "grey92", color = NA),
-      strip.text = element_text(face = "bold")
-    )
+  theme_clean <- theme_report()
   
   p_hist_log <- ggplot(mc_df, aes(x = z_alpha)) +
-    geom_histogram(aes(y = after_stat(density)), bins = 35, fill = "#31a354", color = "white", alpha = 0.65) +
-    stat_function(fun = dnorm, args = list(mean = 0, sd = 1), color = "red3", linewidth = 0.9) +
+    geom_histogram(aes(y = after_stat(density)), bins = 35, fill = PAL[["data"]], color = "white", alpha = 0.65) +
+    stat_function(fun = dnorm, args = list(mean = 0, sd = 1), color = PAL[["ref"]], linewidth = 0.9) +
     facet_wrap(~ T_label, scales = "free_y", nrow = 2) +
     xlim(-4, 4) +
     labs(
@@ -245,8 +230,8 @@ plot_normality_alpha <- function(mc_df) {
     geom_line(aes(y = var_naive, color = "Without log(T) divisor"), linewidth = 1, linetype = "dashed") +
     geom_point(aes(y = var_naive, color = "Without log(T) divisor"), size = 3) +
     geom_hline(yintercept = 1, linetype = "dotted", color = "black", linewidth = 0.7) +
-    scale_color_manual(values = c("With log(T) divisor" = "#31a354",
-                                  "Without log(T) divisor" = "firebrick")) +
+    scale_color_manual(values = c("With log(T) divisor" = PAL[["good"]],
+                                  "Without log(T) divisor" = PAL[["bad"]])) +
     labs(
       title = "Empirical variance vs observation horizon T",
       x = "Observation horizon T",
@@ -263,12 +248,7 @@ plot_normality_alpha <- function(mc_df) {
 # 5. figure 3 : dégénérescence asymptotique conjointe (Prop 3.11 et 3.12)
 
 plot_joint_degeneracy <- function(mc_df) {
-  theme_clean <- theme_bw(base_size = 11) +
-    theme(
-      plot.title = element_text(face = "bold", size = 11),
-      plot.subtitle = element_text(color = "grey30", size = 9),
-      legend.position = "none"
-    )
+  theme_clean <- theme_report() + theme(legend.position = "none")
   
   max_T_label <- levels(mc_df$T_label)[length(levels(mc_df$T_label))]
   df_sub <- mc_df[mc_df$T_label == max_T_label, ]
@@ -278,7 +258,7 @@ plot_joint_degeneracy <- function(mc_df) {
   
   # 1. Cas Prop 3.11 3.a : (X, -X)
   p_neg <- ggplot(df_sub, aes(x = z_alpha_log, y = y_beta)) +
-    geom_point(alpha = 0.35, color = "#756bb1", size = 1.2) +
+    geom_point(alpha = 0.35, color = PAL[["data"]], size = 1.2) +
     geom_abline(intercept = 0, slope = -1, color = "black", linewidth = 1, linetype = "solid") +
     xlim(-3.5, 3.5) + ylim(-3.5, 3.5) +
     labs(
@@ -290,7 +270,7 @@ plot_joint_degeneracy <- function(mc_df) {
   
   # 2. Cas Prop 3.11 3.b : (X, X)
   p_pos <- ggplot(df_sub, aes(x = z_alpha, y = z_beta)) +
-    geom_point(alpha = 0.35, color = "#e6550d", size = 1.2) +
+    geom_point(alpha = 0.35, color = PAL[["data"]], size = 1.2) +
     geom_abline(intercept = 0, slope = 1, color = "black", linewidth = 1, linetype = "solid") +
     xlim(-3.5, 3.5) + ylim(-3.5, 3.5) +
     labs(
@@ -300,13 +280,7 @@ plot_joint_degeneracy <- function(mc_df) {
     ) +
     theme_clean
   
-  p_combined <- p_neg + p_pos +
-    plot_annotation(
-      title = "Joint limiting distribution of the pair of estimators",
-      theme = theme(
-        plot.title = element_text(face = "bold", size = 13)
-      )
-    )
+  p_combined <- p_neg + p_pos
   
   return(p_combined)
 }
@@ -314,11 +288,7 @@ plot_joint_degeneracy <- function(mc_df) {
 # 6. fig 4 : Biais à taille finie de beta_hat vs beta_tilde
 
 plot_finite_sample_bias <- function(mc_df, beta_true = CONFIG$model$beta_true) {
-  theme_clean <- theme_bw(base_size = 11) +
-    theme(
-      plot.title = element_text(face = "bold", size = 12),
-      legend.position = "bottom"
-    )
+  theme_clean <- theme_report()
   
   bias_summary <- aggregate(
     cbind(
@@ -342,16 +312,15 @@ plot_finite_sample_bias <- function(mc_df, beta_true = CONFIG$model$beta_true) {
     geom_point(aes(y = bias_tilde * 100, color = "tilde"), size = 3) +
     geom_hline(yintercept = 0, linetype = "dashed", color = "black") +
     scale_color_manual(values = c(
-      "hat" = "firebrick",
-      "theo" = "black",
-      "tilde" = "#31a354"
+      "hat" = PAL[["bad"]],
+      "theo" = PAL[["ref"]],
+      "tilde" = PAL[["good"]]
     ), labels = c(
       "hat" = expression("Raw MLE " ~ hat(beta)),
       "theo" = "Theoretical curve 1 / (n - 1)",
       "tilde" = expression("Unbiased estimator " ~ tilde(beta))
     )) +
     labs(
-      title = expression("Mean relative bias as a function of " ~ E(N(T))),
       x = expression("Mean number of observed events " ~ E(N(T))),
       y = "Mean relative bias (%)",
       color = "Estimator"
@@ -373,29 +342,29 @@ run_all_illustrations <- function(save_figs = TRUE, output_dir = "report/figures
   
   p_as <- plot_as_convergence(alpha_true = alpha_true, beta_true = beta_true)
   if (save_figs) {
-    ggsave(file.path(output_dir, "fig01_convergence_ps.png"), p_as, width = 8.5, height = 7, dpi = 200)
+    save_report_fig(file.path(output_dir, "fig01_convergence_ps.png"), p_as, 0.75, 2.8)
   }
   
   mc_data <- monte_carlo_mle(alpha_true = alpha_true, beta_true = beta_true)
   
   p_beta_norm <- plot_normality_beta(mc_data)
   if (save_figs) {
-    ggsave(file.path(output_dir, "fig02_normalite_beta.png"), p_beta_norm, width = 8.5, height = 7, dpi = 200)
+    save_report_fig(file.path(output_dir, "fig02_normalite_beta.png"), p_beta_norm, 0.80, 3.7)
   }
   
   p_alpha_norm <- plot_normality_alpha(mc_data)
   if (save_figs) {
-    ggsave(file.path(output_dir, "fig03_normalite_alpha_vitesse_log.png"), p_alpha_norm, width = 8.5, height = 7, dpi = 200)
+    save_report_fig(file.path(output_dir, "fig03_normalite_alpha_vitesse_log.png"), p_alpha_norm, 0.80, 3.7)
   }
   
   p_joint <- plot_joint_degeneracy(mc_data)
   if (save_figs) {
-    ggsave(file.path(output_dir, "fig04_degenerescence_conjointe.png"), p_joint, width = 9.5, height = 5, dpi = 200)
+    save_report_fig(file.path(output_dir, "fig04_degenerescence_conjointe.png"), p_joint, 0.80, 2.4)
   }
   
   p_bias <- plot_finite_sample_bias(mc_data, beta_true = beta_true)
   if (save_figs) {
-    ggsave(file.path(output_dir, "fig05_biais_beta_taille_finie.png"), p_bias, width = 8, height = 4.5, dpi = 200)
+    save_report_fig(file.path(output_dir, "fig05_biais_beta_taille_finie.png"), p_bias, 0.70, 2.1)
   }
   
   if (save_figs) {

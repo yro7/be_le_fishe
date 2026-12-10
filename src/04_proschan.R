@@ -117,7 +117,7 @@ analyze_proschan <- function(segments = load_segments(), level = CONFIG$conf_lev
 
 # 3. graphs
 
-phase_colors <- c("before" = "#2b8cbe", "after" = "#e6550d")
+phase_colors <- c("before" = PAL[["data"]], "after" = PAL[["alt"]])
 
 #' beta_hat et IC par segment, avec la référence beta = 1 (hPP)
 plot_proschan_beta <- function(res, level = CONFIG$conf_level) {
@@ -136,8 +136,6 @@ plot_proschan_beta <- function(res, level = CONFIG$conf_level) {
     scale_y_discrete(drop = FALSE) +
     scale_color_manual(values = phase_colors) +
     labs(
-      title = expression("Estimate of " ~ beta ~ " per segment"),
-      subtitle = sprintf("\"Exact\" %g%% CI with T = T_n; MO: after major overhaul", 100 * level),
       x = expression(hat(beta) ~ " (log scale)"),
       y = NULL,
       color = "Overhaul"
@@ -197,17 +195,16 @@ plot_proschan_counts <- function(segments, res, n_paths = CONFIG$proschan$n_path
                                       100 * level, n_paths))
     ) +
     scale_color_manual(
-      values = c("Observed" = "grey15", "Fitted" = "firebrick"),
+      values = c("Observed" = "grey15", "Fitted" = PAL[["bad"]]),
       labels = c("Observed" = expression(N[t] ~ " observed"),
                  "Fitted" = expression(hat(Lambda)(t) ~ " fitted"))
     ) +
     labs(
-      title = "Cumulative number of failures: observed, fitted and simulated under the fitted model",
-      subtitle = "Kept segments; parameters estimated on the same data (visual check, not a test)",
       x = "Time since the start of the segment (h)", y = "Cumulative failures",
       color = NULL, fill = NULL
     ) +
-    theme_gof()
+    theme_gof() +
+    theme(strip.text = element_text(size = rel(0.65)))
 }
 
 #' Intensités estimées de tous les segments retenus sur un même graphe
@@ -235,13 +232,11 @@ plot_proschan_intensities <- function(segments, res) {
     scale_y_log10() +
     scale_x_continuous(expand = expansion(mult = c(0.02, 0.13))) +
     scale_color_manual(
-      values = c("hPP plausible" = "#2b8cbe", "wear-out" = "#e6550d"),
+      values = c("hPP plausible" = PAL[["data"]], "wear-out" = PAL[["alt"]]),
       labels = c("hPP plausible" = expression(1 %in% "95% CI of" ~ beta),
                  "wear-out" = expression("95% CI of" ~ beta ~ "above 1"))
     ) +
     labs(
-      title = expression(bold("Fitted intensities") ~ hat(lambda)(t) ~ bold("of the kept segments")),
-      subtitle = "Each curve drawn between the first and last observed failures; log scale on the intensity",
       x = "Time since the start of the segment (h)",
       y = expression(hat(lambda)(t) ~ " (failures per hour, log scale)"),
       color = NULL
@@ -277,10 +272,10 @@ run_proschan <- function(save_figs = TRUE, output_dir = "report/figures") {
   p_fractiles <- plot_proschan_fractiles(segments, res)
   p_intensities <- plot_proschan_intensities(segments, res)
   if (save_figs) {
-    ggsave(file.path(output_dir, "fig12_proschan_beta.png"), p_beta, width = 8.5, height = 6, dpi = 200)
-    ggsave(file.path(output_dir, "fig13_proschan_ajustement.png"), p_counts, width = 12, height = 9, dpi = 200)
-    ggsave(file.path(output_dir, "fig14_proschan_fractiles.png"), p_fractiles, width = 12, height = 4.5, dpi = 200)
-    ggsave(file.path(output_dir, "fig15_proschan_intensites.png"), p_intensities, width = 8.5, height = 6, dpi = 200)
+    save_report_fig(file.path(output_dir, "fig12_proschan_beta.png"), p_beta, 0.66, 2.8)
+    save_report_fig(file.path(output_dir, "fig13_proschan_ajustement.png"), p_counts, 0.95, 3.8)
+    save_report_fig(file.path(output_dir, "fig14_proschan_fractiles.png"), p_fractiles, 0.90, 2.1)
+    save_report_fig(file.path(output_dir, "fig15_proschan_intensites.png"), p_intensities, 0.66, 2.8)
     cat("Figures saved in:", normalizePath(output_dir), "\n")
   }
 
