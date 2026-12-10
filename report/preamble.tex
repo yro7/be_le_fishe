@@ -45,6 +45,14 @@
 \graphicspath{{assets/}{figures/}}
 \usepackage{booktabs}
 \usepackage{float}
+% Float placement: let figures share pages with text (no half-empty float pages)
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.85}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
 \usepackage{enumitem}
 
 % Caption styling: clear, bold label, proper spacing
@@ -72,6 +80,12 @@
 \titleformat{\subsubsection}
   {\normalsize\bfseries\color{DarkSlate}}
   {\thesubsubsection}{0.6em}{}
+% Numbered run-in paragraph headings (guidelines: number titles and sub-titles)
+\setcounter{secnumdepth}{4}
+\titleformat{\paragraph}[runin]
+  {\normalsize\bfseries\color{DarkSlate}}
+  {\theparagraph}{0.6em}{}
+\titlespacing*{\paragraph}{0pt}{0.6em}{0.6em}
 
 % --- Headers & Footers ---
 \usepackage{fancyhdr}
@@ -93,7 +107,7 @@ Reliability}
   urlcolor=INSARed,
   plainpages=false,
   pdfpagelabels,
-  pdfauthor={Marin, Amelie Pujol, Hazar Hamouda},
+  pdfauthor={Marin Decanini, Amelie Pujol, Hazar Hamouda},
   pdftitle={The Power Law Process and Reliability}
 ]{hyperref}
 
