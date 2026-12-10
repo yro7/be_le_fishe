@@ -52,11 +52,8 @@ confint_power_law <- function(est, T_end) {
 # Loi exacte du pivot beta_hat * log(alpha_hat / alpha) quand T = T_n (CT97, prop. 3.21) :
 #   P(pivot <= x) = E[F(2 exp(R (x + log n)))],  F = f.d.r. du chi2(2n),  R ~ Gamma(n - 1, n)
 p_alpha_pivot <- function(x, n) {
-  integrand <- function(p) {
-    r <- qgamma(p, shape = n - 1, rate = n)
-    pchisq(2 * exp(r * (x + log(n))), df = 2 * n)
-  }
-  integrate(integrand, 0, 1, rel.tol = 1e-8, subdivisions = 1000L)$value
+  integrate(function(r) pchisq(2 * exp(r * (x + log(n))), df = 2 * n) * dgamma(r, n - 1, rate = n),
+            0, Inf, rel.tol = 1e-8)$value
 }
 
 # IC exact de alpha quand T = T_n : on inverse numériquement la loi du pivot
