@@ -14,15 +14,15 @@ even for small expected failure counts. For $\alpha$, the log-exponential confid
 interval proved more reliable than the linear Gaussian approximation, particularly for
 small samples. Regarding model validation, Monte Carlo Lilliefors calibration successfully
 restored the nominal 5\% significance level. However, the test showed greater power
-against decreasing failure intensities (73\% to 82\% rejection rates) than against
-increasing ones (20\% to 26\%).
+against decreasing failure intensities ($\ValPowDecLLForty\%$ to $\ValPowDecStepForty\%$ rejection rates) than against
+increasing ones ($\ValPowIncMinForty\%$ to $\ValPowIncMaxForty\%$).
 
-The application to Proschan's Boeing 720 dataset [4] provided results consistent with
-his original conclusions. Among the 14 testable aircraft segments, 13 were retained
+The application to Proschan's Boeing 720 dataset~\cite{proschan1963} provided results consistent with
+his original conclusions. Among the $\ValProschanNTestable$ testable aircraft segments, $\ValProschanNKept$ were retained
 by Møller's test at the 5\% significance level, with only segment 7907 rejected
-($p = 0.022$). Furthermore, 11 of the 13 retained segments had confidence intervals
+($p = \ValProschanRejP$). Furthermore, $\ValProschanNKeptHpp$ of the $\ValProschanNKept$ retained segments had confidence intervals
 for $\beta$ containing 1, suggesting that a homogeneous Poisson process could be
-appropriate. The estimated scale parameters varied considerably, from 51 to 372
+appropriate. The estimated scale parameters varied considerably, from $\ValProschanAlphaMin$ to $\ValProschanAlphaMax$
 operating hours. This supports the interpretation that the decreasing failure rate
 observed in the pooled fleet data results primarily from heterogeneity between
 aircraft rather than genuine reliability improvement over time.
@@ -41,7 +41,7 @@ and incorporate operational covariates such as flight cycles and climate conditi
 Combining Møller's test with additional diagnostics of temporal dependence could
 also improve the detection of departures from the power law assumption.
 
-From a practical perspective, this study highlights the importance of analysing
+From a practical perspective, this study highlights the importance of analyzing
 individual systems before aggregating fleet failure data, since differences between
 units can lead to misleading conclusions about reliability trends. It also emphasizes
 the need to account for parameter uncertainty, particularly the slower convergence
