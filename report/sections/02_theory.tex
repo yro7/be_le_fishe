@@ -36,7 +36,6 @@ From Definition~\ref{def:plp}, the failure count $N(t)$ follows $\mathcal{P}\big
 
 When $\beta \neq 1$, inter-arrival times $W_i$ are neither independent nor identically distributed; a power law process is therefore not a renewal process~\cite{moller1976}.
 
-\newpage
 % ----------------------------------------------------------------------------
 % 2.2 Estimation of the parameters alpha and beta
 % ----------------------------------------------------------------------------
@@ -107,22 +106,11 @@ More precisely, as $T\to+\infty$, we have
 
 This result is proved in Proposition~3.7 of~\cite{cocozza1997}.
 
-Unlike $\widehat{\beta}$—whose exact conditional distribution is chi-squared with $2n$ degrees of freedom—no simple closed-form exact distribution is available for $\widehat{\alpha}$ at finite $T$, and the estimator is undefined on $\{N(T) = 0\}$~\cite{cocozza1997}. Moreover, estimating $\beta$ inflates $\widehat{\alpha}$ on average, as stated in Proposition~\ref{prop:alpha}.
-
-\begin{proposition}
-\label{prop:alpha}
-For any $n \ge 2$, conditionally on $\{N(T) = n\}$,
-\[
-\mathbb{E}\big[\widehat{\alpha} \mid N(T) = n\big] > \alpha \left( \frac{\Lambda(T)}{n} \right)^{1/\beta},
-\]
-where the right-hand side $T n^{-1/\beta}$ is the value that $\widehat{\alpha}$ would take if $\beta$ were known. Furthermore, as $T \to +\infty$,
+Unlike $\widehat{\beta}$, the estimator $\widehat{\alpha}$ has no simple exact distribution at finite $T$~\cite{cocozza1997}, and estimating $\beta$ inflates it on average (Proposition~\ref{prop:alpha} in Appendix~\ref{app:bias_proof}). By the univariate Delta method, however, the asymptotic normality of $\ln(\widehat{\alpha})$ in Proposition~\ref{prop:law} extends to $\widehat{\alpha}$ itself (Appendix~\ref{app:delta_proof}), so that
 \begin{equation}
 \frac{\sqrt{\Lambda(T)}}{\ln T} \left( \widehat{\alpha} - \alpha \right) \xrightarrow[T \to +\infty]{\mathcal{L}} \mathcal{N}(0, \alpha^2).
 \label{eq:clt_alpha}
 \end{equation}
-\end{proposition}
-
-The inequality is proved in Appendix~\ref{app:bias_proof}. This inequality alone does not compare $\mathbb{E}[\widehat{\alpha} \mid N(T) = n]$ with $\alpha$, since $T n^{-1/\beta} = \alpha$ only when $n = \Lambda(T)$; moreover, the unconditional expectation $\mathbb{E}[\widehat{\alpha}]$ is not defined, because $\widehat{\alpha}$ does not exist on $\{N(T) = 0\}$. Nevertheless, by Proposition~\ref{prop:consistency}, $\widehat{\alpha}$ is strongly, hence weakly, consistent ($\widehat{\alpha} \xrightarrow[T \to +\infty]{\mathbb{P}} \alpha$). The asymptotic normality~\eqref{eq:clt_alpha} follows from that of $\ln(\widehat{\alpha})$ in Proposition~\ref{prop:law} by the univariate Delta method (see Appendix~\ref{app:delta_proof}).
 
 % ----------------------------------------------------------------------------
 % 2.4 Confidence intervals
@@ -164,34 +152,20 @@ The proof is given in Appendix~\ref{app:ci_beta_proof}.
 \subsubsection{Asymptotic Confidence Intervals for \texorpdfstring{$\alpha$}{alpha}}
 \label{sec:ci_alpha}
 
-Since $\Lambda(T) = (T/\alpha)^{\beta}$ depends on the unknown parameters $(\alpha, \beta)$, we replace it by its estimator $\widehat{\Lambda}(T) = (T/\widehat{\alpha})^{\widehat{\beta}} = n = N(T)$ to construct observable pivotal quantities~\cite{cocozza1997}.
+Since $\Lambda(T) = (T/\alpha)^{\beta}$ depends on the unknown parameters $(\alpha, \beta)$, we replace it by its estimator $\widehat{\Lambda}(T) = (T/\widehat{\alpha})^{\widehat{\beta}} = n = N(T)$ which gives observable pivotal quantities~\cite{cocozza1997} (Proposition~\ref{prop:pivots} in Appendix~\ref{app:pivots_proof}).
 
-\begin{proposition}[Asymptotic pivotal quantities for $\alpha$~\cite{cocozza1997}]
-\label{prop:pivots}
-Let $Z \sim \mathcal{N}(0, 1)$. As $T \to +\infty$,
-\begin{align}
-\frac{\sqrt{n}}{\ln T} \ln\left(\frac{\widehat{\alpha}}{\alpha}\right) &\xrightarrow[T \to +\infty]{\mathcal{L}} Z, \label{eq:pivot_log_alpha} \\
-\frac{\sqrt{n}}{\ln T} \left(\frac{\widehat{\alpha}}{\alpha} - 1\right) &\xrightarrow[T \to +\infty]{\mathcal{L}} Z, \label{eq:pivot_alpha} \\
-\frac{\sqrt{n}}{\widehat{\alpha} \ln T} \left(\widehat{\alpha} - \alpha\right) &\xrightarrow[T \to +\infty]{\mathcal{L}} Z. \label{eq:pivot_wald_alpha}
-\end{align}
-\end{proposition}
-
-The proof of these asymptotic pivots is detailed in Appendix~\ref{app:pivots_proof}.
-
-Following~\cite{cocozza1997}, let $z_{1-\delta/2}$ be the quantile of order $1-\delta/2$ of the standard normal distribution $\mathcal{N}(0, 1)$, so that $\mathbb{P}(-z_{1-\delta/2} \le Z \le z_{1-\delta/2}) = 1-\delta$.
+Let $z_{1-\delta/2}$ be the quantile of order $1-\delta/2$ of the standard normal distribution $\mathcal{N}(0, 1)$.
 
 \begin{proposition}[Asymptotic confidence intervals for $\alpha$~\cite{cocozza1997}]
 \label{prop:ci_alpha}
-For $T$ large (and $n = N(T) \ge 1$), three two-sided asymptotic confidence intervals for $\alpha$ at asymptotic level $1-\delta$ are given by
+For $T$ large (and $n = N(T) \ge 1$), two two-sided asymptotic confidence intervals for $\alpha$ at asymptotic level $1-\delta$ are given by
 \begin{empheq}{align}
 I_{\mathrm{log}} &= \left[ \widehat{\alpha} \exp\!\left( -\frac{\ln T}{\sqrt{n}} z_{1-\delta/2} \right) \,;\, \widehat{\alpha} \exp\!\left( \frac{\ln T}{\sqrt{n}} z_{1-\delta/2} \right) \right], \label{eq:ic_alpha_log} \\
-I_{\mathrm{inv}} &= \left[ \frac{\widehat{\alpha}}{1 + \frac{\ln T}{\sqrt{n}} z_{1-\delta/2}} \,;\, \frac{\widehat{\alpha}}{1 - \frac{\ln T}{\sqrt{n}} z_{1-\delta/2}} \right], \label{eq:ic_alpha_inv} \\
-I_{\mathrm{Wald}} &= \left[ \widehat{\alpha} \left( 1 - \frac{\ln T}{\sqrt{n}} z_{1-\delta/2} \right) \,;\, \widehat{\alpha} \left( 1 + \frac{\ln T}{\sqrt{n}} z_{1-\delta/2} \right) \right], \label{eq:ic_alpha_wald}
+I_{\mathrm{Wald}} &= \left[ \widehat{\alpha} \left( 1 - \frac{\ln T}{\sqrt{n}} z_{1-\delta/2} \right) \,;\, \widehat{\alpha} \left( 1 + \frac{\ln T}{\sqrt{n}} z_{1-\delta/2} \right) \right]. \label{eq:ic_alpha_wald}
 \end{empheq}
-where $I_{\mathrm{inv}}$ is valid when $\frac{\ln T}{\sqrt{n}} z_{1-\delta/2} < 1$.
 \end{proposition}
 
-The algebraic derivation of these three intervals is provided in Appendix~\ref{app:ci_proof}.
+The algebraic derivation of these two intervals is provided in Appendix~\ref{app:ci_proof}.
 
 % ----------------------------------------------------------------------------
 % 2.4 Goodness-of-Fit Test
@@ -203,9 +177,7 @@ Before relying on parameter estimates and asymptotic confidence intervals, one m
 
 \subsubsection{Theoretical Foundation}
 
-In M{\o}ller~\cite{moller1976}, the power law process is studied under the name \textit{Rasch--Weibull process} with cumulative intensity $m(t) = \lambda t^{\gamma}$ and intensity function $\nu(t) = \lambda \gamma t^{\gamma - 1}$, which corresponds to our parameterization $\Lambda(t) = (t/\alpha)^{\beta}$ through $\gamma = \beta$ and $\lambda = \alpha^{-\beta}$.
-
-Consider an observation of the process on $[0, T]$ with $N(T) = n \ge 2$ events occurring at arrival times $0 < t_1 < t_2 < \dots < t_n \le T$ (denoted $W_1 < \dots < W_n$ in~\cite{moller1976}, kept as $t_1 < \dots < t_n$ here for consistency of notation).
+Consider an observation of the process on $[0, T]$ with $N(T) = n \ge 2$ events occurring at arrival times $0 < t_1 < t_2 < \dots < t_n \le T$.
 
 \begin{theorem}[\cite{moller1976}]
 \label{thm:moller}
@@ -216,46 +188,15 @@ X_m := -\ln\left(\frac{t_{n - m}}{t_n}\right), \quad m = 1, \dots, n - 1,
 are distributed as the order statistics $E_{(1)} \le E_{(2)} \le \dots \le E_{(n-1)}$ of $n - 1$ independent and identically distributed exponential random variables $E_1, \dots, E_{n-1} \sim \mathcal{E}(\beta)$ with rate parameter $\beta > 0$ (whose cumulative distribution function is $F_{\beta}(x) = 1 - e^{-\beta x}$ for $x \ge 0$, and $0$ otherwise).
 \end{theorem}
 
-The key advantage of this characterization~\cite{moller1976} is twofold:
-\begin{enumerate}
-    \item \textbf{Elimination of the scale parameter $\alpha$:} Because each ratio $t_{n-m}/t_n$ is scale-invariant, the distribution of $(X_1, \dots, X_{n-1})$ does not depend on $\alpha$.
-    \item \textbf{Reduction to a classical univariate test:} Testing whether $(t_1, \dots, t_n)$ comes from a power law process reduces to testing whether the $n - 1$ transformed values $X_1 < X_2 < \dots < X_{n-1}$ form an ordered sample from an exponential distribution $\mathcal{E}(\beta)$ with unknown rate $\beta > 0$.
-\end{enumerate}
+Because each ratio $t_{n-m}/t_n$ is scale-invariant, the distribution of $(X_1, \dots, X_{n-1})$ does not depend on $\alpha$. Testing whether $(t_1, \dots, t_n)$ comes from a power law process thus reduces to testing whether $X_1 < \dots < X_{n-1}$ form an ordered sample from an exponential distribution with unknown rate $\beta$~\cite{moller1976}.
 
 \subsubsection{Kolmogorov--Smirnov / Lilliefors Testing Procedure}
 
-We wish to test the null hypothesis $\mathcal{H}_0$: \textit{the observed counting process $N$ is a power law process} against the alternative $\mathcal{H}_1$: \textit{$N$ is not a power law process}, at risk level $\delta \in (0, 1)$. Given an observed sample $0 < t_1 < \dots < t_n \le T$ ($n \ge 2$), the testing procedure consists of four steps:
-
-\begin{enumerate}
-    \item \textbf{Logarithmic ratio transformation:} Compute the $n - 1$ ordered transformed statistics
-    \[
-    X_m = -\ln\left(\frac{t_{n - m}}{t_n}\right), \quad m = 1, \dots, n - 1,
-    \]
-    which satisfy $0 < X_1 < X_2 < \dots < X_{n-1}$ almost surely.
-
-    \item \textbf{Estimation of the unknown rate $\beta$:} Under $\mathcal{H}_0$, the $X_m$'s behave as order statistics from $\mathcal{E}(\beta)$, whose mean is $\beta^{-1}$. Following~\cite{moller1976}, the unknown rate parameter $\beta$ is estimated by the inverse of the sample mean of $(X_1, \dots, X_{n-1})$:
-    \[
-    \widehat{\beta}_{\mathrm{M}} = \left( \frac{1}{n - 1} \sum_{m=1}^{n-1} X_m \right)^{-1} = \left( \ln t_n - \frac{1}{n - 1} \sum_{i=1}^{n-1} \ln t_i \right)^{-1}.
-    \]
-    The estimator $\widehat{\beta}_{\mathrm{M}}$ coincides with the conditional maximum likelihood estimator of $\beta$ given $t_n$ (replacing $T$ by $t_n$ and $n$ by $n - 1$ in the fixed-window MLE $\widehat{\beta}$).
-
-    \item \textbf{Empirical distribution and Kolmogorov--Smirnov statistic:} Define the empirical cumulative distribution function $H_{n-1}$ of the transformed sample $(X_1, \dots, X_{n-1})$ by
-    \[
-    H_{n-1}(x) = \frac{1}{n - 1} \sum_{m=1}^{n-1} \mathbb{I}_{\{X_m \le x\}}, \quad x \ge 0,
-    \]
-    and compare it with the fitted exponential cumulative distribution function $\widehat{F}(x) = 1 - \exp(-\widehat{\beta}_{\mathrm{M}} x)$ via the two-sided Kolmogorov--Smirnov (KS) statistic
-    \[
-    D_{n-1} = \sup_{x > 0} \big| H_{n-1}(x) - \widehat{F}(x) \big| = \max_{1 \le m \le n-1} \max\left( \frac{m}{n - 1} - \widehat{F}(X_m), \, \widehat{F}(X_m) - \frac{m - 1}{n - 1} \right).
-    \]
-
-    \item \textbf{Lilliefors critical values and decision rule:} Because the rate parameter $\widehat{\beta}_{\mathrm{M}}$ is estimated from the sample rather than specified under $\mathcal{H}_0$, the fitted distribution $\widehat{F}$ is pulled closer to the empirical distribution $H_{n-1}$, making the standard Kolmogorov--Smirnov critical values overly conservative (they would lead to under-rejecting $\mathcal{H}_0$). As highlighted in~\cite{moller1976}, one must therefore use the \textbf{Lilliefors critical values} $c_{n-1, 1-\delta}$~\cite{lilliefors1969} tailored for testing exponentiality with an unknown parameter.
-    
-    At risk level $\delta \in (0, 1)$, we reject $\mathcal{H}_0$ whenever
-    \[
-    D_{n-1} > c_{n-1, 1-\delta},
-    \]
-    or equivalently when the Lilliefors $p$-value (computed either from tabulated quantiles or via Monte Carlo simulation under $\mathcal{E}(1)$) is strictly less than $\delta$.
-\end{enumerate}
+At risk level $\delta$, we test the null hypothesis $\mathcal{H}_0$: \textit{the observed counting process $N$ is a power law process} against the alternative $\mathcal{H}_1$: \textit{$N$ is not a power law process}. The unknown rate $\beta$ is estimated by $\widehat{\beta}_{\mathrm{M}}$, the inverse of the mean of $X_1, \dots, X_{n-1}$. The empirical cumulative distribution function $H_{n-1}$ of the $X_m$ is then compared with the fitted exponential one, $\widehat{F}(x) = 1 - \exp(-\widehat{\beta}_{\mathrm{M}} x)$, through the Kolmogorov--Smirnov (KS) statistic
+\[
+D_{n-1} = \sup_{x > 0} \big| H_{n-1}(x) - \widehat{F}(x) \big|.
+\]
+Because $\widehat{\beta}_{\mathrm{M}}$ is estimated from the same sample, $\widehat{F}$ is pulled closer to $H_{n-1}$, and the standard KS critical values are too conservative. We therefore reject $\mathcal{H}_0$ when $D_{n-1}$ exceeds the \emph{Lilliefors critical value} $c_{n-1, 1-\delta}$~\cite{lilliefors1969}, or equivalently when the Lilliefors $p$-value is strictly less than $\delta$. Appendix~\ref{app:moller_procedure} details each step of this procedure.
 
 \subsubsection{Graphical Complement: Fractile Diagram}
 

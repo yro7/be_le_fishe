@@ -18,34 +18,14 @@ In this section, $T_1 < \dots < T_{N(T)}$ denote the failure times on $[0, T]$, 
 
 \paragraph{Simulation by Time Change.} Since $\Lambda$ increases strictly on $[0, \infty)$ with inverse $\Lambda^{-1}(s) = \alpha s^{1/\beta}$, the transformed points $(T_k/\alpha)^\beta$ form a unit-rate hPP~\cite{cocozza1997, albert2026}. We therefore draw unit-exponential increments $E_j \sim \mathcal{E}(1)$, accumulate $S_k = \sum_{j=1}^k E_j$ until exceeding $\Lambda(T) = (T/\alpha)^\beta$, and transform the retained points $S_k \le \Lambda(T)$ via $T_k = \alpha S_k^{1/\beta}$.
 
-\paragraph{Complementary Results.} The simulation study also checks the following results of Cocozza-Thivent~\cite{cocozza1997}, which complement Section~\ref{sec:theoretical_study}. Conditionally on $\{N(T) = n\}$ with $n \ge 2$, the exact distribution of Proposition~\ref{prop:law} gives
-\begin{equation}
-  \label{eq:bias_beta}
-  \mathbb{E}\bigl[\widehat{\beta} \mid N(T) = n\bigr] = \frac{n}{n - 1}\,\beta,
-\end{equation}
-so $\widehat{\beta}$ is positively biased, whereas $\tilde{\beta} = \frac{N(T) - 1}{N(T)}\widehat{\beta}$ is conditionally unbiased. Moreover, as $T \to \infty$, we have $\sqrt{N(T)}\bigl(\widehat{\beta}/\beta - 1\bigr) \xrightarrow{\mathcal{L}} Z \sim \mathcal{N}(0, 1)$, which yields the asymptotic interval
-\begin{equation}
-  \label{eq:ci_beta_asymp}
-  I_{\beta,\mathrm{asymp}} = \left[ \max\!\left(0,\, \widehat{\beta} \Bigl(1 - \frac{z_{1 - \delta/2}}{\sqrt{N(T)}}\Bigr)\right),\; \widehat{\beta} \Bigl(1 + \frac{z_{1 - \delta/2}}{\sqrt{N(T)}}\Bigr) \right].
-\end{equation}
-The two estimators are also asymptotically perfectly correlated:
-\begin{equation}
-  \label{eq:joint_deg}
-  \begin{gathered}
-  \left(\frac{\sqrt{N(T)}}{\ln T}\ln\frac{\widehat{\alpha}}{\alpha},\; \sqrt{N(T)}\Bigl(\frac{\beta}{\widehat{\beta}} - 1\Bigr)\right) \xrightarrow{\mathcal{L}} (Z, -Z),\\
-  \left(\frac{\sqrt{N(T)}}{\ln T}\Bigl(\frac{\widehat{\alpha}}{\alpha} - 1\Bigr),\; \sqrt{N(T)}\Bigl(\frac{\widehat{\beta}}{\beta} - 1\Bigr)\right) \xrightarrow{\mathcal{L}} (Z, Z).
-  \end{gathered}
-\end{equation}
-Because $\ln \widehat{\alpha} = \ln T - \widehat{\beta}^{-1}\ln N(T)$, any error on $\beta$ is amplified by $\ln T$ in $\widehat{\alpha}$, which explains its slower rate $\sqrt{\Lambda(T)}/\ln T$ in Proposition~\ref{prop:law}.
+\paragraph{Additional Checks.} Besides the results of Section~\ref{sec:theoretical_study}, the simulations check the bias of $\widehat{\beta}$, its asymptotic interval, and the joint limit of $(\widehat{\alpha}, \widehat{\beta})$, which are stated in Appendix~\ref{app:complementary}. They also apply M{\o}ller's test to the $n$ variables $Y_i = \ln(T/T_i)$ rather than to the $n - 1$ variables $X_m$, because each path is observed on a fixed window $[0, T]$ (Appendix~\ref{app:fixed_horizon}).
 
-\paragraph{Goodness-of-Fit Test under a Fixed Horizon.} Section~\ref{sec:goodness_of_fit} states M{\o}ller's test for observation stopped at the $n$-th failure ($n - 1$ variables $X_m$). For simulated paths observed on a fixed window $[0, T]$, conditionally on $\{N(T) = n\}$, the variables $Y_i = \ln(T/T_i)$, $i = 1, \dots, n$, are distributed as the order statistics of $n$ independent $\mathcal{E}(\beta)$ variables~\cite{cocozza1997}. We therefore apply the same Kolmogorov--Smirnov procedure to the $m = n$ variables $Y_i$ with fitted rate $\widehat{\beta}$. Since $\mathcal{E}(\beta)$ is a scale family and the rate estimator is scale-equivariant, the null distribution of $D_m$ depends only on $m$, so Lilliefors critical values and $p$-values are calibrated by Monte Carlo draws from $\mathcal{E}(1)$~\cite{lilliefors1969}.
-
-\paragraph{Monte Carlo Settings.} Unless stated otherwise, trajectories are simulated on $[0, T]$ via the time-change method with $\alpha = \ValAlphaTrue$ and $\beta = \ValBetaTrue$ (wear-out regime). Estimation and interval validation use $M = \ValMleM$ replications per horizon; the goodness-of-fit study uses $M = \ValGofMLevel$ replications under $\mathcal{H}_0$ and $M = \ValGofMPower$ per alternative, with $B = \ValGofB$ Lilliefors draws (cached per sample size $m$) in R via the \texttt{KScorrect} package~\cite{kscorrect}.
+\paragraph{Monte Carlo Settings.} Unless stated otherwise, trajectories are simulated on $[0, T]$ via the time-change method with $\alpha = \ValAlphaTrue$ and $\beta = \ValBetaTrue$ (wear-out regime). Estimation and interval validation use $M = \ValMleM$ replications per horizon; the goodness-of-fit study uses $M = \ValGofMLevel$ replications under $\mathcal{H}_0$ and $M = \ValGofMPower$ per alternative, with $B = \ValGofB$ Lilliefors draws (cached per sample size $m$) in R via the \texttt{KScorrect} package~\cite{kscorrect}. Figures~\ref{fig:conv_ps} to~\ref{fig:proschan_intensities} are given in Appendix~\ref{app:figures}.
 
 \subsubsection{Convergence and Finite-Sample Bias of the MLE}
 \label{subsec:res_mle}
 
-Both estimators converge, as Proposition~\ref{prop:consistency} states, but $\widehat{\alpha}$ does so much more slowly than $\widehat{\beta}$ (Figure~\ref{fig:conv_ps} in Appendix~\ref{app:figures}). At $t = 200$, after more than $2{,}800$ failures, the three simulated paths give shape estimates within $[1.45, 1.51]$, whereas the scale estimates still span $[0.85, 1.03]$.
+Both estimators converge, as Proposition~\ref{prop:consistency} states, but $\widehat{\alpha}$ does so much more slowly than $\widehat{\beta}$ (Figure~\ref{fig:conv_ps}). At $t = 200$, after more than $2{,}800$ failures, the three simulated paths give shape estimates within $[1.45, 1.51]$, whereas the scale estimates still span $[0.85, 1.03]$.
 
 The shape estimator is close to its asymptotic distribution from moderate sample sizes onward (Figure~\ref{fig:norm_beta}). The standardized statistic $Z_\beta(T) = \sqrt{N(T)}(\widehat{\beta}/\beta - 1)$ is slightly right-skewed at $T = 10$ (mean $\ValZbetaMeanTen$, standard deviation $\ValZbetaSdTen$), but matches $\mathcal{N}(0, 1)$ closely from $T = 25$, that is, from about $\ValMeanNTwentyFive$ expected failures.
 
@@ -60,7 +40,7 @@ The scale estimator converges more slowly (Figure~\ref{fig:norm_alpha}). Its sta
 
 For large $T$, the two estimators carry almost the same error, as the degenerate limit~\eqref{eq:joint_deg} predicts. At $T = 150$, the standardized pairs concentrate along a line, with empirical correlations of $\ValCorrLogMax$ in logarithmic form and $\ValCorrLinMax$ in linear form (Figure~\ref{fig:joint_deg}).
 
-On small samples, the MLE overestimates $\beta$, and the factor $\frac{N(T) - 1}{N(T)}$ removes this bias (Figure~\ref{fig:bias_beta}). At $T = 10$, the relative bias is $\ValBiasRawTen\%$ for $\widehat{\beta}$, close to the theoretical value $1/(n - 1)$ of~\eqref{eq:bias_beta}, but only $\ValBiasUnbTen\%$ for $\tilde{\beta}$. Both biases drop below $1\%$ once $\mathbb{E}[N(T)] \ge \ValMeanNTwentyFive$.
+On small samples, the MLE overestimates $\beta$, and the estimator $\tilde{\beta} = \frac{N(T) - 1}{N(T)}\widehat{\beta}$ removes this bias (Figure~\ref{fig:bias_beta}). At $T = 10$, the relative bias is $\ValBiasRawTen\%$ for $\widehat{\beta}$, close to the theoretical value $1/(n - 1)$ of~\eqref{eq:bias_beta}, but only $\ValBiasUnbTen\%$ for $\tilde{\beta}$. Both biases drop below $1\%$ once $\mathbb{E}[N(T)] \ge \ValMeanNTwentyFive$.
 
 \subsubsection{Empirical Coverage of Confidence Intervals}
 \label{subsec:res_ci}
@@ -79,7 +59,7 @@ For $\alpha$, the logarithmic interval $I_{\mathrm{log}}$ of Proposition~\ref{pr
 \subsubsection{Level and Power of the Goodness-of-Fit Test}
 \label{subsec:res_gof}
 
-Lilliefors calibration~\cite{lilliefors1969} is necessary for M{\o}ller's test to respect its risk level (Figure~\ref{fig:gof_level}). Applied to $Y_i = \ln(T/T_i)$ as explained in Section~\ref{subsec:num_setup}, the calibrated test rejects between $\ValGofCalMinRej\%$ and $\ValGofCalMaxRej\%$ of null trajectories in all $\ValGofNConfigs$ configurations. These rates are all inside the $95\%$ Monte Carlo band around $\delta = 0.05$, and the $p$-values are uniform on $[0, 1]$. Without calibration, the naive Kolmogorov--Smirnov test almost never rejects (at most $\ValGofNaiveMaxRej\%$ of trajectories), because the fitted rate pulls the theoretical distribution toward the sample.
+Lilliefors calibration~\cite{lilliefors1969} is necessary for M{\o}ller's test to respect its risk level (Figure~\ref{fig:gof_level}). Applied to the variables $Y_i$, the calibrated test rejects between $\ValGofCalMinRej\%$ and $\ValGofCalMaxRej\%$ of null trajectories in all $\ValGofNConfigs$ configurations. These rates are all inside the $95\%$ Monte Carlo band around $\delta = 0.05$, and the $p$-values are uniform on $[0, 1]$. Without calibration, the naive Kolmogorov--Smirnov test almost never rejects (at most $\ValGofNaiveMaxRej\%$ of trajectories), because the fitted rate pulls the theoretical distribution toward the sample.
 
 The calibrated test detects decreasing intensities much better than increasing ones, and it misses regular renewal processes entirely (Figure~\ref{fig:gof_power}). We consider three families of alternatives: Cox--Lewis log-linear intensities $\lambda(t) = c\,e^{\delta_{\mathrm{LL}} t/T}$~\cite{cox1966}, step changes by factor $\rho$ at $T/2$, and Weibull renewals of shape $k$ and unit mean~\cite{moller1976}. At $\mathbb{E}[N(T)] = 40$, the test rejects $\ValPowDecLLForty\%$ to $\ValPowDecStepForty\%$ of trajectories with decreasing intensity ($\delta_{\mathrm{LL}} = -3$, $\rho = 0.25$), but only $\ValPowIncMinForty\%$ to $\ValPowIncMaxForty\%$ of those with increasing intensity ($\delta_{\mathrm{LL}} \in \{2, 4\}$, $\rho = 4$). Even at $\mathbb{E}[N(T)] = 150$, the power against increasing intensities remains between $\ValPowIncMinMax\%$ and $\ValPowIncMaxMax\%$, whereas it is nearly $100\%$ against decreasing ones.
 
