@@ -30,16 +30,27 @@
   \textbf{Symbol} & \textbf{Definition} \\
   \midrule
   $T$                             & Fixed observation horizon ($T > 0$) \\
-  $N_t$                           & Number of failures observed on $[0, t]$ \\
-  $T_1 < \dots < T_{N_T}$         & Successive failure times on $[0, T]$ \\
+  $N(t)$                           & Number of failures observed on $[0, t]$ \\
+  $T_1 < \dots < T_{N(T)}$         & Successive failure times on $[0, T]$ \\
   $W_i$                           & Inter-arrival times ($W_1 = T_1$, $W_i = T_i - T_{i-1}$ for $i \ge 2$) \\
   $\lambda(s)$                    & Intensity function of the Poisson process at time $s$ \\
   $\Lambda(t)$                    & Cumulative intensity function, $\Lambda(t) = \int_0^t \lambda(s)\,\mathrm{d}s$ \\
   $\alpha, \beta$                 & Scale ($\alpha > 0$) and shape ($\beta > 0$) parameters of the power law process \\
-  $\hat{\alpha}_T, \hat{\beta}_T$ & Maximum likelihood estimators of $\alpha$ and $\beta$ over $[0, T]$ \\
-  $\tilde{\beta}_T$               & Unbiased shape estimator, $\tilde{\beta}_T = \frac{N_T - 1}{N_T}\hat{\beta}_T$ \\
-  $\delta$                        & Significance level ($\delta \in (0, 1)$); confidence level $1 - \delta$ \\
+  $\widehat{\alpha}, \widehat{\beta}$ & Maximum likelihood estimators of $\alpha$ and $\beta$ over $[0, T]$ \\
+  $\tilde{\beta}$               & Unbiased shape estimator, $\tilde{\beta} = \frac{N(T) - 1}{N(T)}\widehat{\beta}$ \\
+  $\delta$                        & Risk level ($\delta \in (0, 1)$); confidence level $1 - \delta$ \\
   $x_{d, \eta}$                   & Quantile of order $\eta$ of the $\chi^2(d)$ distribution \\
   $z_{\eta}$                      & Quantile of order $\eta$ of the standard normal distribution $\mathcal{N}(0, 1)$ \\
+  $Z$                             & Standard normal random variable, $Z \sim \mathcal{N}(0, 1)$ \\
+  $X_m$                           & Transformed failure times, $X_m = \ln(t_n / t_{n-m})$ (horizon $t_n$) \\
+  $Y_i$                           & Transformed failure times, $Y_i = \ln(T / T_i)$ (horizon $T$) \\
+  $\widehat{\beta}_{\mathrm{M}}$  & M{\o}ller's estimator of $\beta$, inverse of the mean of $X_1, \dots, X_{n-1}$ \\
+  $D_m$                           & Kolmogorov--Smirnov statistic computed from $m$ variables \\
+  $c_{m, 1-\delta}$               & Lilliefors critical value of $D_m$ at risk level $\delta$ \\
+  $M$                             & Number of Monte Carlo replications \\
+  $B$                             & Number of Monte Carlo draws in the Lilliefors calibration \\
+  $\delta_{\mathrm{LL}}$          & Slope of the log-linear alternative, $\lambda(t) = c\,e^{\delta_{\mathrm{LL}} t/T}$ \\
+  $\rho$                          & Intensity ratio of the step-change alternative at $T/2$ \\
+  $k$                             & Shape parameter of the Weibull renewal alternative \\
   \bottomrule
 \end{tabular}
