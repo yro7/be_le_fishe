@@ -2,8 +2,7 @@
 source("src/config.R")
 source("src/power_law.R")
 
-# 1. Alternatives (hors modèle). Le test ne dépend pas de l'unité de temps : les deux
-#    premières sont simulées sur [0, 1]. ----------------------------------------
+# 1. Alternatives (hors modèle), simulées sur [0, 1] -----------------------------
 
 # Poisson d'intensité c exp(delta t), E[N] = mean_N (Cox & Lewis, 1966)
 sim_loglinear <- function(delta, mean_N) {
@@ -17,21 +16,22 @@ sim_changepoint <- function(rho, mean_N) {
   ifelse(runif(n) < 1 / (1 + rho), runif(n, 0, 0.5), runif(n, 0.5, 1))
 }
 
-# Renouvellement à inter-arrivées de Weibull d'espérance 1, sur [0, T_end]
-sim_weibull_renewal <- function(shape, T_end) {
-  draw <- function() cumsum(rweibull(ceiling(1.5 * T_end) + 10, shape, 1 / gamma(1 + 1 / shape)))
+# Renouvellement à inter-arrivées de Weibull d'espérance 1 sur [0, mean_N], ramené à [0, 1]
+sim_weibull_renewal <- function(shape, mean_N) {
+  draw <- function() cumsum(rweibull(ceiling(1.5 * mean_N) + 10, shape, 1 / gamma(1 + 1 / shape)))
   times <- draw()
-  while (max(times) <= T_end) times <- c(times, max(times) + draw())
-  times[times <= T_end]
+  while (max(times) <= mean_N) times <- c(times, max(times) + draw())
+  times[times <= mean_N] / mean_N
 }
 
 # 2. Monte-Carlo ----------------------------------------------------------------
 
 # Teste M trajectoires : une ligne par trajectoire (n, p-valeurs calibrée et naïve)
-simulate_tests <- function(M, T_end, simulate) {
+# T = 1 sans perte de généralité : les Y_i = log(T / T_i) ne dépendent pas de l'unité de temps
+simulate_tests <- function(M, simulate) {
   as.data.frame(t(replicate(M, {
     times <- sim_at_least(3, simulate)
-    gof <- gof_power_law(times, T_end)
+    gof <- gof_power_law(times, T_end = 1)
     c(n = length(times), p_cal = gof$p_value, p_naive = gof$p_value_naive)
   })))
 }
@@ -40,9 +40,8 @@ simulate_tests <- function(M, T_end, simulate) {
 set.seed(CONFIG$gof$seed_level)
 h0 <- expand.grid(mean_N = CONFIG$gof$mean_N_values, beta = CONFIG$gof$level_betas)
 h0_tests <- do.call(rbind, Map(function(mean_N, beta) {
-  T_end <- ALPHA * mean_N^(1 / beta)  # horizon tel que E[N(T)] = mean_N
-  tests <- simulate_tests(CONFIG$gof$M_level, T_end,
-                          function() sim_power_law_process(ALPHA, beta, T_end))
+  alpha <- mean_N^(-1 / beta)  # échelle telle que E[N(1)] = mean_N
+  tests <- simulate_tests(CONFIG$gof$M_level, function() sim_power_law_process(alpha, beta, 1))
   data.frame(beta, mean_N, n = tests$n, p_value = c(tests$p_cal, tests$p_naive),
              method = rep(c("Calibrated (Lilliefors MC)", "Naive (Kolmogorov distribution)"),
                           each = nrow(tests)))
@@ -51,23 +50,19 @@ level_res <- aggregate(cbind(n, reject = 100 * (p_value <= RISK)) ~ method + bet
                        h0_tests, mean)
 
 # Puissance du test calibré contre les trois familles d'alternatives
-power_row <- function(family, param, mean_N, T_end, simulate) {
-  tests <- simulate_tests(CONFIG$gof$M_power, T_end, simulate)
-  data.frame(family, param, mean_N, n = mean(tests$n), reject = 100 * mean(tests$p_cal <= RISK))
+power_rows <- function(family, symbol, values, mean_N, simulate) {
+  do.call(rbind, lapply(values, function(v) {
+    tests <- simulate_tests(CONFIG$gof$M_power, function() simulate(v, mean_N))
+    data.frame(family, param = paste(symbol, "=", v), mean_N, n = mean(tests$n),
+               reject = 100 * mean(tests$p_cal <= RISK))
+  }))
 }
 set.seed(CONFIG$gof$seed_power)
-power_res <- data.frame()
-for (mean_N in CONFIG$gof$mean_N_values) {
-  for (delta in CONFIG$gof$deltas)
-    power_res <- rbind(power_res, power_row("Log-linear intensity", paste("delta =", delta), mean_N,
-                                            1, function() sim_loglinear(delta, mean_N)))
-  for (rho in CONFIG$gof$rhos)
-    power_res <- rbind(power_res, power_row("Intensity change at T/2", paste("rho =", rho), mean_N,
-                                            1, function() sim_changepoint(rho, mean_N)))
-  for (k in CONFIG$gof$shapes)
-    power_res <- rbind(power_res, power_row("Weibull renewal", paste("k =", k), mean_N,
-                                            mean_N, function() sim_weibull_renewal(k, mean_N)))
-}
+power_res <- do.call(rbind, lapply(CONFIG$gof$mean_N_values, function(mean_N) rbind(
+  power_rows("Log-linear intensity", "delta", CONFIG$gof$deltas, mean_N, sim_loglinear),
+  power_rows("Intensity change at T/2", "rho", CONFIG$gof$rhos, mean_N, sim_changepoint),
+  power_rows("Weibull renewal", "k", CONFIG$gof$shapes, mean_N, sim_weibull_renewal)
+)))
 power_res$family <- factor(power_res$family, levels = unique(power_res$family))
 
 # 3. Figures --------------------------------------------------------------------
