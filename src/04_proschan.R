@@ -12,25 +12,20 @@ df <- read.csv("data/proschan1963.csv")
 df$segment <- paste0(df$plane, ifelse(df$after_overhaul == "True", " MO", ""))
 segments <- lapply(split(df$interval, factor(df$segment, unique(df$segment))), cumsum)
 
-# 2. Test d'adéquation, puis estimation et IC si le modèle est retenu -------------
-analyze_segment <- function(name) {
+# 2. Test d'adéquation, estimation et IC ; estimations masquées si le modèle n'est pas retenu
+res <- do.call(rbind, lapply(names(segments), function(name) {
   times <- segments[[name]]
   T_n <- max(times)
   gof <- gof_power_law(times)
-  row <- data.frame(segment = name, n = length(times), T_n, D = gof$D, p_value = gof$p_value,
-                    status = "untestable", beta_hat = NA, beta_low = NA, beta_up = NA,
-                    alpha_hat = NA, alpha_low = NA, alpha_up = NA)
-  if (is.na(gof$p_value)) return(row)
-  row$status <- if (gof$p_value <= RISK) "rejected" else "retained"
-  if (row$status == "retained") {
-    est <- mle_power_law(times, T_n)
-    row[c("beta_hat", "beta_low", "beta_up")] <-
-      as.list(c(est$beta_hat, confint_power_law(est, T_n)["beta_exact", ]))
-    row[c("alpha_hat", "alpha_low", "alpha_up")] <- as.list(c(est$alpha_hat, confint_alpha_exact(est)))
-  }
-  row
-}
-res <- do.call(rbind, lapply(names(segments), analyze_segment))
+  est <- mle_power_law(times, T_n)
+  ci_beta <- confint_power_law(est, T_n)["beta_exact", ]
+  ci_alpha <- confint_alpha_exact(est)
+  data.frame(segment = name, n = est$n, T_n, D = gof$D, p_value = gof$p_value,
+             beta_hat = est$beta_hat, beta_low = ci_beta[1], beta_up = ci_beta[2],
+             alpha_hat = est$alpha_hat, alpha_low = ci_alpha[1], alpha_up = ci_alpha[2])
+}))
+res$status <- ifelse(is.na(res$p_value), "untestable", ifelse(res$p_value <= RISK, "rejected", "retained"))
+res[res$status != "retained", grep("^(beta|alpha)_", names(res))] <- NA
 kept <- res[res$status == "retained", ]
 
 # 3. Figures ----------------------------------------------------------------------
