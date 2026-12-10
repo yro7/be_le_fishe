@@ -43,7 +43,7 @@ N(T)\sim\mathcal{P}\left(
 \right).
 \]
 
-For a non-homogeneous Poisson process, when observing the events $t_1,\ldots,t_n$ over $[0,T]$, the likelihood is
+For a inhomogeneous Poisson process, when observing the events $t_1,\ldots,t_n$ over $[0,T]$, the likelihood is
 \[
 L(\alpha,\beta)
 =
@@ -199,9 +199,7 @@ To ensure that these are indeed the maximum likelihood estimators, we check the 
 
 We set
 \[
-A=\left(\frac{T}{\alpha}\right)^\beta,
-\qquad
-L=\ln\left(\frac{T}{\alpha}\right).
+A=\left(\frac{T}{\alpha}\right)^\beta.
 \]
 The second derivative with respect to $\alpha$ is
 \[
@@ -313,7 +311,7 @@ Let $x_{2n,p}$ be the quantile of order $p$ of a chi-square distribution with $2
 
 At level $1-\delta$, we have
 \[
-P\left(
+\mathbb{P}\left(
 x_{2n,\delta/2}
 \leq
 \frac{2n\beta}{\widehat{\beta}}
@@ -325,7 +323,7 @@ x_{2n,1-\delta/2}
 
 We deduce that
 \[
-P\left(
+\mathbb{P}\left(
 \frac{\widehat{\beta}\, x_{2n,\delta/2}}{2n}
 \leq \beta \leq
 \frac{\widehat{\beta}\, x_{2n,1-\delta/2}}{2n}
@@ -351,7 +349,7 @@ Therefore, finally, at confidence level $1-\delta$, the confidence interval for 
 \label{app:bias_proof}
 
 \begin{proof}
-Conditionally on $\{N(T) = n\}$ ($n \ge 2$), the estimator $\widehat{\alpha} = T \exp(-\ln n / \widehat{\beta})$ is a strictly convex function of $\widehat{\beta}^{-1}$, since $x \mapsto T \exp(-x \ln n)$ has strictly positive second derivative $T (\ln n)^2 \exp(-x \ln n) > 0$ for all $n \ge 2$. 
+Conditionally on $\{N(T) = n\}$ ($n \ge 2$), the estimator $\widehat{\alpha} = T \exp(-\ln n / \widehat{\beta})$ is a strictly convex function of $\widehat{\beta}^{-1}$. Indeed, the second derivative of $x \mapsto T \exp(-x \ln n)$ is $T (\ln n)^2 \exp(-x \ln n)$, which is positive for all $n \ge 2$. 
 
 By Proposition 3.5 of \cite{cocozza1997}, conditionally on $\{N(T) = n\}$, the rescaled statistic $\frac{2 n \beta}{\widehat{\beta}}$ follows a chi-squared distribution $\chi^2(2n)$ with $2n$ degrees of freedom. Since the expectation of a $\chi^2(2n)$ random variable equals its degrees of freedom $2n$, it follows that
 \[
@@ -382,7 +380,7 @@ Applying this result to $Y_T = \ln \widehat{\alpha}$, $x_0 = \ln \alpha$, $\sigm
 \]
 \end{proof}
 
-\subsection{Proof of the Asymptotic Pivotal Quantities (Proposition 3.12 of \cite{cocozza1997})}
+\subsection{Proof of the Asymptotic Pivotal Quantities (Proposition 3.12 of \texorpdfstring{\cite{cocozza1997}}{Cocozza-Thivent})}
 \label{app:pivots_proof}
 
 \begin{proof}
@@ -407,7 +405,7 @@ Slutsky's Lemma combined with Proposition~\ref{prop:law} yields \eqref{eq:pivot_
 and applying Slutsky's Lemma to \eqref{eq:clt_alpha} yields \eqref{eq:pivot_alpha}. Finally, since $\widehat{\alpha} \xrightarrow[T \to +\infty]{\mathrm{a.s.}} \alpha$ (Proposition 3.7 of \cite{cocozza1997}) implies $\frac{\alpha}{\widehat{\alpha}} \xrightarrow[T \to +\infty]{\mathbb{P}} 1$, multiplying \eqref{eq:pivot_alpha} by $\frac{\alpha}{\widehat{\alpha}}$ and invoking Slutsky's Lemma once more gives \eqref{eq:pivot_wald_alpha}.
 \end{proof}
 
-\subsection{Derivation of the Asymptotic Confidence Intervals (Corollary 3.13 of \cite{cocozza1997})}
+\subsection{Derivation of the Asymptotic Confidence Intervals (Corollary 3.13 of \texorpdfstring{\cite{cocozza1997}}{Cocozza-Thivent})}
 \label{app:ci_proof}
 
 \begin{proof}

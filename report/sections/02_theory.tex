@@ -11,11 +11,11 @@
 \subsection{The Power Law Process}
 \label{subsec:model_def}
 
-Let $N = (N_t)_{t \ge 0}$ denote a counting process recording cumulative failures on $[0, t]$, with arrival times $0 < T_1 < T_2 < \dots$ and inter-arrival times $W_1 = T_1$ and $W_i = T_i - T_{i-1}$ for $i \ge 2$. Under minimal repair, each repair restores the system instantaneously to its pre-failure state, so the failure rate depends solely on system age $s$~\cite{cocozza1997}.
+Let $N = (N(t))_{t \ge 0}$ denote a counting process recording cumulative failures on $[0, t]$, with arrival times $0 < T_1 < T_2 < \dots$ and inter-arrival times $W_1 = T_1$ and $W_i = T_i - T_{i-1}$ for $i \ge 2$. Under minimal repair, each repair restores the system instantaneously to its pre-failure state, so the failure rate depends solely on system age $s$~\cite{cocozza1997}.
 
 \begin{definition}[Power law process \cite{cocozza1997}]
   \label{def:plp}
-  Let $\alpha > 0$ and $\beta > 0$. An inhomogeneous Poisson process $(N_t)_{t \ge 0}$ is called a \emph{power law process} (or Weibull process) with scale parameter $\alpha$ and shape parameter $\beta$ if its intensity function $\lambda$ and cumulative intensity function $\Lambda$ are given by
+  Let $\alpha > 0$ and $\beta > 0$. An inhomogeneous Poisson process $(N(t))_{t \ge 0}$ is called a \emph{power law process} with scale parameter $\alpha$ and shape parameter $\beta$ if its intensity function $\lambda$ and cumulative intensity function $\Lambda$ are given by
   \begin{equation}
     \label{eq:plp_intensity}
     \lambda(s) = \frac{\beta}{\alpha}\left(\frac{s}{\alpha}\right)^{\beta - 1},
@@ -25,7 +25,7 @@ Let $N = (N_t)_{t \ge 0}$ denote a counting process recording cumulative failure
   for all $s > 0$ and $t \ge 0$.
 \end{definition}
 
-From Definition~\ref{def:plp}, the failure count $N_t$ follows $\mathcal{P}\bigl((t/\alpha)^\beta\bigr)$ with mean $\mathbb{E}[N_t] = \Lambda(t) = (t/\alpha)^\beta$. The scale parameter $\alpha > 0$ carries the unit of time and satisfies $\Lambda(\alpha) = 1$ (characteristic horizon for one expected failure, with $T_1 \sim \mathcal{W}(\alpha, \beta)$). The dimensionless shape parameter $\beta > 0$ governs monotonicity via $\lambda'(s) = \frac{\beta(\beta - 1)}{\alpha^2}(s/\alpha)^{\beta - 2}$: $\beta < 1$ gives decreasing intensity (burn-in or \emph{reliability growth}), $\beta = 1$ recovers an hPP ($\lambda \equiv 1/\alpha$), and $\beta > 1$ gives increasing intensity (\emph{wear-out} or aging, linear for $\beta = 2$). Figure~\ref{fig:plp_model} illustrates these regimes against normalized time $t/\alpha$.
+From Definition~\ref{def:plp}, the failure count $N(t)$ follows $\mathcal{P}\bigl((t/\alpha)^\beta\bigr)$ with mean $\mathbb{E}[N(t)] = \Lambda(t) = (t/\alpha)^\beta$. The scale parameter $\alpha > 0$ carries the unit of time and satisfies $\Lambda(\alpha) = 1$ (characteristic horizon for one expected failure, with $T_1 \sim \mathcal{W}(\alpha, \beta)$). The dimensionless shape parameter $\beta > 0$ governs monotonicity via $\lambda'(s) = \frac{\beta(\beta - 1)}{\alpha^2}(s/\alpha)^{\beta - 2}$: $\beta < 1$ gives decreasing intensity (burn-in or \emph{reliability growth}), $\beta = 1$ recovers an hPP ($\lambda \equiv 1/\alpha$), and $\beta > 1$ gives increasing intensity (\emph{wear-out} or aging, linear for $\beta = 2$). Figure~\ref{fig:plp_model} illustrates these regimes against normalized time $t/\alpha$.
 
 \begin{figure}[htbp]
   \centering
@@ -47,7 +47,7 @@ The maximum likelihood estimators have a closed form.
 
 \begin{proposition}
 \label{prop:mle}
-Let $0<t_1<\cdots<t_n\leq T$ be the failure times observed over the interval $[0,T]$, with $n = N(T) \ge 1$. The maximum likelihood estimators of the parameters $\alpha$ and $\beta$ of the Weibull process exist, are unique, and are given by
+Let $0<t_1<\cdots<t_n\leq T$ be the failure times observed over the interval $[0,T]$, with $n = N(T) \ge 1$. The maximum likelihood estimators of the parameters $\alpha$ and $\beta$ of the power law process exist, are unique, and are given by
 \[
 \boxed{
 \widehat{\alpha}
@@ -83,14 +83,13 @@ Let $n \ge 1$. Conditionally on $\{N(T) = n\}$, the estimator $\widehat{\beta}$ 
 \sim \chi^2(2n)
 }\,.
 \]
-Furthermore, as $t\to+\infty$, the estimator $\widehat{\alpha}$ satisfies
+Furthermore, as $T\to+\infty$, the estimator $\widehat{\alpha}$ satisfies
 \[
-\frac{\sqrt{\Lambda(t)}}{\ln(t)}
+\frac{\sqrt{\Lambda(T)}}{\ln T}
 \left(\ln(\widehat{\alpha})-\ln(\alpha)\right)
-\xrightarrow{\mathcal{L}}
-\mathcal{N}(0,1),
+\xrightarrow[T\to+\infty]{\mathcal{L}}
+\mathcal{N}(0,1).
 \]
-where the cumulative intensity is defined by $\Lambda(t) = \int_0^t \lambda(s)\,ds = (t/\alpha)^\beta$.
 \end{proposition}
 
 The proofs of these results are presented in \cite{cocozza1997}.
@@ -98,15 +97,15 @@ The proofs of these results are presented in \cite{cocozza1997}.
 \begin{proposition}[Strong consistency of the estimators]
 \label{prop:consistency}
 The maximum likelihood estimators of the parameters
-$\alpha$ and $\beta$ of the Weibull process are strongly consistent.
-More precisely, as $t\to+\infty$, we have almost surely
+$\alpha$ and $\beta$ of the power law process are strongly consistent.
+More precisely, as $T\to+\infty$, we have
 \[
 \widehat{\beta}
-\xrightarrow[t\to+\infty]{\mathrm{a.s.}}
+\xrightarrow[T\to+\infty]{\mathrm{a.s.}}
 \beta
 \qquad \text{and} \qquad
 \widehat{\alpha}
-\xrightarrow[t\to+\infty]{\mathrm{a.s.}}
+\xrightarrow[T\to+\infty]{\mathrm{a.s.}}
 \alpha.
 \]
 \end{proposition}
@@ -231,7 +230,7 @@ The key advantage of this characterization~\cite{moller1976} is twofold:
 
 \subsubsection{Kolmogorov--Smirnov / Lilliefors Testing Procedure}
 
-We wish to test the null hypothesis $\mathcal{H}_0$: \textit{the observed counting process $N$ is a power law process} against the alternative $\mathcal{H}_1$: \textit{$N$ is not a power law process}, at significance level $\delta \in (0, 1)$. Given an observed sample $0 < t_1 < \dots < t_n \le T$ ($n \ge 2$), the testing procedure consists of four steps:
+We wish to test the null hypothesis $\mathcal{H}_0$: \textit{the observed counting process $N$ is a power law process} against the alternative $\mathcal{H}_1$: \textit{$N$ is not a power law process}, at risk level $\delta \in (0, 1)$. Given an observed sample $0 < t_1 < \dots < t_n \le T$ ($n \ge 2$), the testing procedure consists of four steps:
 
 \begin{enumerate}
     \item \textbf{Logarithmic ratio transformation:} Compute the $n - 1$ ordered transformed statistics
@@ -242,22 +241,22 @@ We wish to test the null hypothesis $\mathcal{H}_0$: \textit{the observed counti
 
     \item \textbf{Estimation of the unknown rate $\beta$:} Under $\mathcal{H}_0$, the $X_m$'s behave as order statistics from $\mathcal{E}(\beta)$, whose mean is $\beta^{-1}$. Following~\cite{moller1976}, the unknown rate parameter $\beta$ is estimated by the inverse of the sample mean of $(X_1, \dots, X_{n-1})$:
     \[
-    \tilde{\beta} = \left( \frac{1}{n - 1} \sum_{m=1}^{n-1} X_m \right)^{-1} = \left( \ln t_n - \frac{1}{n - 1} \sum_{i=1}^{n-1} \ln t_i \right)^{-1}.
+    \widehat{\beta}_{\mathrm{M}} = \left( \frac{1}{n - 1} \sum_{m=1}^{n-1} X_m \right)^{-1} = \left( \ln t_n - \frac{1}{n - 1} \sum_{i=1}^{n-1} \ln t_i \right)^{-1}.
     \]
-    The estimator $\tilde{\beta}$ coincides with the conditional maximum likelihood estimator of $\beta$ given $t_n$ (replacing $T$ by $t_n$ and $n$ by $n - 1$ in the fixed-window MLE $\widehat{\beta}$).
+    The estimator $\widehat{\beta}_{\mathrm{M}}$ coincides with the conditional maximum likelihood estimator of $\beta$ given $t_n$ (replacing $T$ by $t_n$ and $n$ by $n - 1$ in the fixed-window MLE $\widehat{\beta}$).
 
     \item \textbf{Empirical distribution and Kolmogorov--Smirnov statistic:} Define the empirical cumulative distribution function $H_{n-1}$ of the transformed sample $(X_1, \dots, X_{n-1})$ by
     \[
     H_{n-1}(x) = \frac{1}{n - 1} \sum_{m=1}^{n-1} \mathbb{I}_{\{X_m \le x\}}, \quad x \ge 0,
     \]
-    and compare it with the fitted exponential cumulative distribution function $\hat{F}(x) = 1 - \exp(-\tilde{\beta} x)$ via the two-sided Kolmogorov--Smirnov (KS) statistic
+    and compare it with the fitted exponential cumulative distribution function $\widehat{F}(x) = 1 - \exp(-\widehat{\beta}_{\mathrm{M}} x)$ via the two-sided Kolmogorov--Smirnov (KS) statistic
     \[
-    D_{n-1} = \sup_{x > 0} \big| H_{n-1}(x) - \hat{F}(x) \big| = \max_{1 \le m \le n-1} \max\left( \frac{m}{n - 1} - \hat{F}(X_m), \, \hat{F}(X_m) - \frac{m - 1}{n - 1} \right).
+    D_{n-1} = \sup_{x > 0} \big| H_{n-1}(x) - \widehat{F}(x) \big| = \max_{1 \le m \le n-1} \max\left( \frac{m}{n - 1} - \widehat{F}(X_m), \, \widehat{F}(X_m) - \frac{m - 1}{n - 1} \right).
     \]
 
-    \item \textbf{Lilliefors critical values and decision rule:} Because the rate parameter $\tilde{\beta}$ is estimated from the sample rather than specified under $\mathcal{H}_0$, the fitted distribution $\hat{F}$ is pulled closer to the empirical distribution $H_{n-1}$, making the standard Kolmogorov--Smirnov critical values overly conservative (they would lead to under-rejecting $\mathcal{H}_0$). As highlighted in~\cite{moller1976}, one must therefore use the \textbf{Lilliefors critical values} $c_{n-1, 1-\delta}$~\cite{lilliefors1969} tailored for testing exponentiality with an unknown parameter.
+    \item \textbf{Lilliefors critical values and decision rule:} Because the rate parameter $\widehat{\beta}_{\mathrm{M}}$ is estimated from the sample rather than specified under $\mathcal{H}_0$, the fitted distribution $\widehat{F}$ is pulled closer to the empirical distribution $H_{n-1}$, making the standard Kolmogorov--Smirnov critical values overly conservative (they would lead to under-rejecting $\mathcal{H}_0$). As highlighted in~\cite{moller1976}, one must therefore use the \textbf{Lilliefors critical values} $c_{n-1, 1-\delta}$~\cite{lilliefors1969} tailored for testing exponentiality with an unknown parameter.
     
-    At significance level $\delta \in (0, 1)$, we reject $\mathcal{H}_0$ whenever
+    At risk level $\delta \in (0, 1)$, we reject $\mathcal{H}_0$ whenever
     \[
     D_{n-1} > c_{n-1, 1-\delta},
     \]
@@ -266,8 +265,8 @@ We wish to test the null hypothesis $\mathcal{H}_0$: \textit{the observed counti
 
 \subsubsection{Graphical Complement: Fractile Diagram}
 
-Alongside the numerical statistic $D_{n-1}$, M{\o}ller~\cite{moller1976} introduces a fractile (Q--Q) plot consisting of the points
+Alongside the numerical statistic $D_{n-1}$, M{\o}ller~\cite{moller1976} introduces a fractile (Q--Q) plot. We use a normalized version of this plot, which consists of the points
 \[
-\left( X_m \,;\, -\ln\left(1 - \frac{m - 1/2}{n - 1}\right) \right), \quad m = 1, \dots, n - 1.
+\left( -\ln\left(1 - \frac{m - 1/2}{n - 1}\right) \,;\, \widehat{\beta}_{\mathrm{M}} X_m \right), \quad m = 1, \dots, n - 1,
 \]
-Under $\mathcal{H}_0$, these points align linearly through the origin with slope $\tilde{\beta}$ and remain within the $1 - \delta$ Lilliefors acceptance bands, providing a direct visual diagnostic of departures from the power law model.
+that is, the theoretical quantiles of $\mathcal{E}(1)$ against the rescaled observations. Under $\mathcal{H}_0$, these points lie close to the diagonal and remain within the $1 - \delta$ Lilliefors acceptance band. Departures from the diagonal therefore reveal departures from the power law process.
