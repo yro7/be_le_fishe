@@ -11,10 +11,8 @@ plot_model <- function(y, title, ylab) {
     coord_cartesian(ylim = c(0, 6)) +
     labs(title = title, x = expression(t / alpha), y = ylab, color = expression(beta))
 }
-p <- plot_model(beta * t^(beta - 1), expression(lambda(t)),
-                title = expression("Intensity " ~ lambda(t) == frac(beta, alpha) ~ (t / alpha)^{beta - 1})) +
-  plot_model(t^beta, expression(Lambda(t)),
-             title = expression("Cumulative mean " ~ Lambda(t) == (t / alpha)^beta)) +
+p <- plot_model(beta * t^(beta - 1), "Intensity", expression(lambda(t))) +
+  plot_model(t^beta, "Cumulative mean", expression(Lambda(t))) +
   plot_layout(guides = "collect") & theme(legend.position = "bottom")
 save_fig("fig00_plp_model.png", p, 0.80, 2.0)
 
