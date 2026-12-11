@@ -522,6 +522,24 @@ In M{\o}ller~\cite{moller1976}, the power law process is studied under the name 
 
 Section~\ref{sec:goodness_of_fit} states M{\o}ller's test for observation stopped at the $n$-th failure ($n - 1$ variables $X_m$). For simulated paths observed on a fixed window $[0, T]$, conditionally on $\{N(T) = n\}$, the variables $Y_i = \ln(T/T_i)$, $i = 1, \dots, n$, are distributed as the order statistics of $n$ independent $\mathcal{E}(\beta)$ variables~\cite{cocozza1997}. We therefore apply the same Kolmogorov--Smirnov procedure to the $m = n$ variables $Y_i$ with fitted rate $\widehat{\beta}$. Since $\mathcal{E}(\beta)$ is a scale family and the rate estimator is scale-equivariant, the null distribution of $D_m$ depends only on $m$, so Lilliefors critical values and $p$-values are calibrated by Monte Carlo draws from $\mathcal{E}(1)$~\cite{lilliefors1969}.
 
+\subsection{Exact Confidence Interval for \texorpdfstring{$\alpha$}{alpha} at the \texorpdfstring{$n$}{n}-th Failure}
+\label{app:alpha_exact}
+
+When observation stops at the $n$-th failure ($T = T_n$, $n \ge 2$), the distribution of $\widehat{\beta}\ln(\widehat{\alpha}/\alpha)$ depends only on $n$ (Proposition~3.21 of~\cite{cocozza1997}). Since $\widehat{\alpha} = T_n\, n^{-1/\widehat{\beta}}$,
+\[
+\widehat{\beta}\,\ln\frac{\widehat{\alpha}}{\alpha} = \frac{\ln S}{R} - \ln n,
+\qquad S = \Bigl(\frac{T_n}{\alpha}\Bigr)^{\beta}, \quad R = \frac{\beta}{\widehat{\beta}},
+\]
+where $S$ and $R$ are independent, with $2S \sim \chi^2(2n)$ and $2nR \sim \chi^2(2n - 2)$. Let $s_{n,p}$ denote the quantile of order $p$ of this distribution. An exact confidence interval for $\alpha$ at level $1 - \delta$ is then
+\[
+\left[
+\widehat{\alpha}\, \exp\!\left(-\frac{s_{n,1-\delta/2}}{\widehat{\beta}}\right)
+\ ;\
+\widehat{\alpha}\, \exp\!\left(-\frac{s_{n,\delta/2}}{\widehat{\beta}}\right)
+\right].
+\]
+We compute $s_{n,p}$ by numerically inverting $\mathbb{P}\bigl(\widehat{\beta}\ln(\widehat{\alpha}/\alpha) \le x\bigr) = \mathbb{E}\bigl[F_{2n}\bigl(2\, e^{R(x + \ln n)}\bigr)\bigr]$, where $F_{2n}$ is the cumulative distribution function of $\chi^2(2n)$.
+
 % ============================================================================
 % Additional figures
 % ============================================================================
