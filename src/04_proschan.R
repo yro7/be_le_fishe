@@ -74,7 +74,7 @@ p_counts <- ggplot(fits, aes(t)) +
   theme(strip.text = element_text(size = rel(0.8), margin = margin(2, 0, 2, 0)))
 save_fig("fig13_proschan_ajustement.png", p_counts, 1.00, 3.3)
 
-# Fig. 14 : diagrammes des fractiles (Møller, 1976). Sous H0, les beta_hat Y_(i) suivent la
+# Fig. 14 : diagrammes des fractiles (Møller, 1976). Sous H0, les beta_hat_M X_m suivent la
 # bissectrice ; la bande est celle du test : |H - F| <= d  <=>  F^{-1}(H - d) <= x <= F^{-1}(H + d).
 plot_fractile <- function(name) {
   gof <- gof_power_law(segments[[name]])
@@ -91,7 +91,7 @@ plot_fractile <- function(name) {
     coord_cartesian(ylim = c(0, 1.15 * max(pts$obs, pts$theo))) +
     labs(title = sprintf("Segment %s (%s)", name, s$status),
          subtitle = sprintf("n = %d; D = %.3f; p-value = %.3f", s$n, s$D, s$p_value),
-         x = "Theoretical quantile Exp(1)", y = expression(hat(beta) %*% Y[(i)]))
+         x = "Theoretical quantile Exp(1)", y = expression(hat(beta)[M] * X[m]))
 }
 save_fig("fig14_proschan_fractiles.png",
          wrap_plots(lapply(CONFIG$proschan$examples, plot_fractile), nrow = 1), 0.90, 2.1)
